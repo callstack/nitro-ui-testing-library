@@ -12,7 +12,6 @@
     "./bun-setup": "./src/setup/bun.ts"
   },
   "scripts": {
-    "preinstall": "./scripts/vendor-test-renderer.sh",
     "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
     "test:jest": "jest",
     "test:vitest": "vitest run",

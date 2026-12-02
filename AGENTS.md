@@ -30,16 +30,19 @@ reviewed steps, rather than copying it wholesale.
   entry.
 - **test-renderer:** built from a pinned `main` commit into `vendor/` until a
   release includes `createRefValue` (see `vendor/README.md`). The tarball isn't
-  committed: the `preinstall` script (`scripts/vendor-test-renderer.sh`) builds
-  it, which needs `git`, network access and `npm`. Switch to the npm release
-  once it's out. `preinstall` must be gone before the package is published.
+  committed: `scripts/vendor-test-renderer.sh` builds it, which needs `git`,
+  network access and `npm`. Run it before `bun install`, which reads the
+  tarball before any install script runs (a `preinstall` script only works
+  when Bun's cache already has it, so it fails on a fresh CI machine). Switch
+  to the npm release once it's out, and drop the script and its CI steps.
 
 ## Common tasks
 
 This repo uses [Bun](https://bun.com) as its package manager, like the rest of
 the NitroUI ecosystem.
 
-- Install dependencies: `bun install`. `bunfig.toml` sets the isolated linker,
+- Install dependencies: `./scripts/vendor-test-renderer.sh && bun install`.
+  The script skips the build when the tarball exists. `bunfig.toml` sets the isolated linker,
   so code can only import dependencies declared in `package.json`. Don't switch
   it to hoisted to work around a missing dependency: declare the dependency.
 - Typecheck: `bun run typecheck`

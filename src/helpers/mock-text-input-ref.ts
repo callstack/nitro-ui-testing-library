@@ -120,11 +120,6 @@ export class MockTextInputRef {
   }
 }
 
-function subscribe<T>(listeners: Set<Listener<T>>, listener: Listener<T>) {
-  listeners.add(listener)
-  return { remove: () => void listeners.delete(listener) }
-}
-
 /**
  * Creates a `MockTextInputRef`. Methods of NitroUI's base `View` that it
  * doesn't model (`animate`, `setScale`, ...) fall back to no-op native stubs,
@@ -153,4 +148,9 @@ export function getMockTextInputRef(host: TestInstance): MockTextInputRef | unde
  */
 export function getTextInputValue(host: TestInstance): string {
   return getMockTextInputRef(host)?.text ?? host.props.initialText ?? ''
+}
+
+function subscribe<T>(listeners: Set<Listener<T>>, listener: Listener<T>) {
+  listeners.add(listener)
+  return { remove: () => void listeners.delete(listener) }
 }

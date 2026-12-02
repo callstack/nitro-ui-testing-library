@@ -12,12 +12,12 @@ export type ByTextOptions = TextMatchOptions
  * only takes string children, so unlike React Native there's no nesting to
  * account for.
  */
-const queryAllByText =
-  (container: TestInstance): QueryAllByQuery<TextMatch, ByTextOptions> =>
-  (text, options) =>
+function queryAllByText(container: TestInstance): QueryAllByQuery<TextMatch, ByTextOptions> {
+  return (text, options) =>
     container.queryAll(
       (node) => node.type === HOST_TEXT && matches(text, getTextContent(node), options),
     )
+}
 
 const { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy } = makeQueries(
   queryAllByText,

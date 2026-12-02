@@ -24,90 +24,6 @@ type MatcherContext = {
 
 type MatcherResult = { pass: boolean; message: () => string }
 
-/**
- * The first line of a failure message, e.g. `expect(element).not.toHaveProp(name)`.
- * Written by hand: `utils.matcherHint` takes different arguments on each runner.
- */
-function hint(context: MatcherContext, matcher: string, args = '', received = 'element') {
-  return `expect(${received})${context.isNot ? '.not' : ''}.${matcher}(${args})`
-}
-
-function isTestInstance(value: unknown): value is TestInstance {
-  return (
-    value != null &&
-    typeof value === 'object' &&
-    'type' in value &&
-    'props' in value &&
-    'children' in value &&
-    'queryAll' in value
-  )
-}
-
-function checkTestInstance(context: MatcherContext, matcher: string, received: unknown) {
-  if (!isTestInstance(received)) {
-    throw new Error(
-      `${hint(context, matcher)}\n\n` +
-        'received value must be an element returned by a query.\n' +
-        `Received: ${context.utils.printReceived(received)}`,
-    )
-  }
-}
-
-function printElement(element: TestInstance | null) {
-  if (element == null) return 'null'
-  const json = element.toJSON()
-  return json == null ? 'null' : formatJson(json)
-}
-
-function expectedReceived(
-  context: MatcherContext,
-  description: string,
-  expected: unknown,
-  received: unknown,
-) {
-  return (
-    `Expected element ${context.isNot ? 'not ' : ''}to ${description}:\n` +
-    `  ${context.utils.printExpected(expected)}\n` +
-    `Received:\n  ${context.utils.printReceived(received)}`
-  )
-}
-
-function getRoot(element: TestInstance): TestInstance {
-  let root = element
-  while (root.parent) root = root.parent
-  return root
-}
-
-/** The latest render's container, or `null` if it was unmounted. */
-function getScreenContainer(): TestInstance | null {
-  try {
-    return getRenderResult()?.container ?? null
-  } catch {
-    return null
-  }
-}
-
-/** Picks the entries of `actual` that `expected` checks, for failure messages. */
-function pick(actual: unknown, expected: Record<string, unknown>) {
-  if (actual == null || typeof actual !== 'object') return actual
-  const picked: Record<string, unknown> = {}
-  for (const key of Object.keys(expected)) {
-    if (key in actual) picked[key] = (actual as Record<string, unknown>)[key]
-  }
-  return picked
-}
-
-function matchesSubset(
-  context: MatcherContext,
-  actual: unknown,
-  expected: Record<string, unknown>,
-): boolean {
-  const record = actual != null && typeof actual === 'object' ? actual : {}
-  return Object.entries(expected).every(([key, value]) =>
-    context.equals((record as Record<string, unknown>)[key], value),
-  )
-}
-
 /** Passes when the element is part of the latest rendered tree. */
 export function toBeOnTheScreen(this: MatcherContext, element: TestInstance | null): MatcherResult {
   if (element !== null || !this.isNot) checkTestInstance(this, 'toBeOnTheScreen', element)
@@ -260,6 +176,90 @@ export function toHaveLayout(
       `${hint(this, 'toHaveLayout', 'layout')}\n\n` +
       expectedReceived(this, 'have layout', layout, pick(actual, layout)),
   }
+}
+
+/**
+ * The first line of a failure message, e.g. `expect(element).not.toHaveProp(name)`.
+ * Written by hand: `utils.matcherHint` takes different arguments on each runner.
+ */
+function hint(context: MatcherContext, matcher: string, args = '', received = 'element') {
+  return `expect(${received})${context.isNot ? '.not' : ''}.${matcher}(${args})`
+}
+
+function isTestInstance(value: unknown): value is TestInstance {
+  return (
+    value != null &&
+    typeof value === 'object' &&
+    'type' in value &&
+    'props' in value &&
+    'children' in value &&
+    'queryAll' in value
+  )
+}
+
+function checkTestInstance(context: MatcherContext, matcher: string, received: unknown) {
+  if (!isTestInstance(received)) {
+    throw new Error(
+      `${hint(context, matcher)}\n\n` +
+        'received value must be an element returned by a query.\n' +
+        `Received: ${context.utils.printReceived(received)}`,
+    )
+  }
+}
+
+function printElement(element: TestInstance | null) {
+  if (element == null) return 'null'
+  const json = element.toJSON()
+  return json == null ? 'null' : formatJson(json)
+}
+
+function expectedReceived(
+  context: MatcherContext,
+  description: string,
+  expected: unknown,
+  received: unknown,
+) {
+  return (
+    `Expected element ${context.isNot ? 'not ' : ''}to ${description}:\n` +
+    `  ${context.utils.printExpected(expected)}\n` +
+    `Received:\n  ${context.utils.printReceived(received)}`
+  )
+}
+
+function getRoot(element: TestInstance): TestInstance {
+  let root = element
+  while (root.parent) root = root.parent
+  return root
+}
+
+/** The latest render's container, or `null` if it was unmounted. */
+function getScreenContainer(): TestInstance | null {
+  try {
+    return getRenderResult()?.container ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Picks the entries of `actual` that `expected` checks, for failure messages. */
+function pick(actual: unknown, expected: Record<string, unknown>) {
+  if (actual == null || typeof actual !== 'object') return actual
+  const picked: Record<string, unknown> = {}
+  for (const key of Object.keys(expected)) {
+    if (key in actual) picked[key] = (actual as Record<string, unknown>)[key]
+  }
+  return picked
+}
+
+function matchesSubset(
+  context: MatcherContext,
+  actual: unknown,
+  expected: Record<string, unknown>,
+): boolean {
+  const record = actual != null && typeof actual === 'object' ? actual : {}
+  return Object.entries(expected).every(([key, value]) =>
+    context.equals((record as Record<string, unknown>)[key], value),
+  )
 }
 
 export const matchers = {

@@ -11,12 +11,14 @@ export type ByDisplayValueOptions = TextMatchOptions
  * Finds host `TextInput` elements whose current text matches: `defaultValue`,
  * plus any edits made through the input's ref.
  */
-const queryAllByDisplayValue =
-  (container: TestInstance): QueryAllByQuery<TextMatch, ByDisplayValueOptions> =>
-  (value, options) =>
+function queryAllByDisplayValue(
+  container: TestInstance,
+): QueryAllByQuery<TextMatch, ByDisplayValueOptions> {
+  return (value, options) =>
     container.queryAll(
       (node) => node.type === HOST_TEXT_INPUT && matches(value, getTextInputValue(node), options),
     )
+}
 
 const { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy } = makeQueries(
   queryAllByDisplayValue,

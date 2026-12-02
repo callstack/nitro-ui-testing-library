@@ -154,3 +154,11 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   `<type>: <lowercase summary>`, e.g. `feat: add render helper`.
   Common types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`.
 - Code style matches upstream NitroUI: single quotes, no semicolons, enforced by oxfmt.
+- Put the most important code first: what a reader opens the file for (a
+  query's matching logic, the matchers, `render`), then the helpers it uses,
+  then wiring such as the `makeQueries(...)` call and its bindings, or the
+  object that lists the matchers. Types come before any code, exported and
+  private. Function declarations are hoisted, so code can call functions
+  defined further down; prefer them over `const` arrow functions. Never read a
+  `const` or `let` declared further down, even from inside a function: module
+  state and constants go at the top, and a base class before its subclasses.

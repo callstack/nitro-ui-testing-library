@@ -32,20 +32,6 @@ export type UnboundQueries<Arg, Options> = {
   findAllBy: Bind<FindAllByQuery<Arg, Options>>
 }
 
-/** Appends the rendered screen, so a failed query shows what was there. */
-function withElementTree(message: string): string {
-  const json = getRenderResult()?.toJSON()
-  return json == null ? message : `${message}\n\n${formatJson(json)}`
-}
-
-function appendElementTree(error: Error): Error {
-  const message = error.message
-  error.message = withElementTree(message)
-  // Jest prints the stack, which starts with the message.
-  error.stack = error.stack?.replace(message, error.message)
-  return error
-}
-
 /**
  * Builds every query variant from one `queryAll` implementation, in the spirit
  * of Testing Library's `buildQueries`.
@@ -112,4 +98,18 @@ export function makeQueries<Arg, Options>(
     }
 
   return { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy }
+}
+
+/** Appends the rendered screen, so a failed query shows what was there. */
+function withElementTree(message: string): string {
+  const json = getRenderResult()?.toJSON()
+  return json == null ? message : `${message}\n\n${formatJson(json)}`
+}
+
+function appendElementTree(error: Error): Error {
+  const message = error.message
+  error.message = withElementTree(message)
+  // Jest prints the stack, which starts with the message.
+  error.stack = error.stack?.replace(message, error.message)
+  return error
 }

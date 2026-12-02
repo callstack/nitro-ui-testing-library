@@ -6,6 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
+    "preinstall": "./scripts/vendor-test-renderer.sh",
     "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
     "test:jest": "jest",
     "test:vitest": "vitest run",
@@ -13,6 +14,9 @@
     "typecheck": "tsc --noEmit",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "test-renderer": "file:./vendor/test-renderer-1.3.1-main-b5f87c5.tgz"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
@@ -22,11 +26,18 @@
     "@types/bun": "^1.4.5",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
+    "@types/react": "19.3.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
+    "nitro-ui-renderer": "0.3.0",
     "oxfmt": "^0.81.0",
+    "react": "19.3.0",
     "typescript": "7.0.2",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "nitro-ui-renderer": ">=0.3.0",
+    "react": "^19.3.0"
   },
   "packageManager": "bun@1.4.5"
 }

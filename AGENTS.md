@@ -17,6 +17,23 @@ This repository is being ported, step by step, from the proof of concept at
 Treat the POC as read-only reference: port code here deliberately, in small
 reviewed steps, rather than copying it wholesale.
 
+## Supported versions
+
+- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.3.0).
+  NitroUI and this library are both 0.x and change quickly, so raise the
+  minimum supported version (the `peerDependencies` range and the exact
+  devDependency) whenever we move to a newer NitroUI. Don't keep compatibility
+  code for older NitroUI versions.
+- **React:** pin the devDependency to the exact version `nitro-ui-renderer`
+  depends on (currently 19.3.0). A second React copy breaks hooks. After
+  changing dependencies, check that `node_modules/.bun` has only one `react@`
+  entry.
+- **test-renderer:** built from a pinned `main` commit into `vendor/` until a
+  release includes `createRefValue` (see `vendor/README.md`). The tarball isn't
+  committed: the `preinstall` script (`scripts/vendor-test-renderer.sh`) builds
+  it, which needs `git`, network access and `npm`. Switch to the npm release
+  once it's out. `preinstall` must be gone before the package is published.
+
 ## Common tasks
 
 This repo uses [Bun](https://bun.com) as its package manager, like the rest of

@@ -21,8 +21,19 @@ class GestureRecognizer {
   isEnabled = true
   numberOfTouches = 0
   state: number = GestureState.Possible
+  #disposed = false
 
-  dispose() {}
+  /**
+   * On a device, `dispose()` detaches the recognizer from its view for good.
+   * Not part of NitroUI's API: lets hit testing treat it as detached.
+   */
+  get isDisposed(): boolean {
+    return this.#disposed
+  }
+
+  dispose() {
+    this.#disposed = true
+  }
 }
 
 class TapGestureRecognizer extends GestureRecognizer {

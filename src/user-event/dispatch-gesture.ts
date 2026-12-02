@@ -32,7 +32,8 @@ type Recognizer = InstanceType<typeof FakeGestureRecognizer> & {
  *   `isUserInteractionEnabled={false}`: then it lands on the parent of the
  *   highest such view, so only recognizers above it can see it.
  * - Recognizers that `accepts` the gesture are tried from the deepest view
- *   up. Disabled ones are skipped, and so are ones whose
+ *   up. Disposed ones are detached on a device, so they're ignored. Disabled
+ *   ones are skipped, and so are ones whose
  *   `gestureRecognizerShouldBegin` returns `false`. The first one left
  *   runs.
  *
@@ -50,9 +51,14 @@ export async function dispatchGesture<R extends Recognizer>(
   const reachable = chain.slice(blockedAt + 1)
 
   let found = false
+  let foundDisposed = false
   for (const host of reachable) {
     for (const recognizer of getGestureRecognizers(host)) {
       if (!accepts(recognizer)) continue
+      if (recognizer.isDisposed) {
+        foundDisposed = true
+        continue
+      }
       found = true
       if (!recognizer.isEnabled) continue
 
@@ -73,7 +79,8 @@ export async function dispatchGesture<R extends Recognizer>(
   if (!found && blockedAt === -1) {
     throw new Error(
       `${caller} found no ${recognizerName} it could trigger on the "${element.type}" ` +
-        'element or its ancestors.',
+        'element or its ancestors.' +
+        (foundDisposed ? ' Some were disposed, which detaches them.' : ''),
     )
   }
 }

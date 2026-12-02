@@ -187,7 +187,8 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - `tap` runs the recognizers a touch
   would reach (`dispatch-gesture.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
   with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
-  records them). The deepest accepting recognizer wins. Disabled ones and ones
+  records them). The deepest accepting recognizer wins. Disposed ones count as
+  detached, as on a device (`dispose()` detaches them). Disabled ones and ones
   whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
   `isUserInteractionEnabled={false}` sends the touch to the view below. It
   throws when no recognizer for the gesture exists at all, since that's almost

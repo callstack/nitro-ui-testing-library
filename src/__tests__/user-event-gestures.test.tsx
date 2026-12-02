@@ -95,6 +95,31 @@ describe('tap', () => {
     await userEvent.tap(screen.getByText('Disabled'))
   })
 
+  test('skips disposed recognizers, which are detached from their view', async () => {
+    const log: string[] = []
+    const disposed = createTap(() => log.push('disposed'))
+    disposed.dispose()
+    await render(
+      <View gestureRecognizers={[createTap(() => log.push('outer'))]}>
+        <Text gestureRecognizers={[disposed]}>Tap me</Text>
+      </View>,
+    )
+
+    await userEvent.tap(screen.getByText('Tap me'))
+    expect(log).toEqual(['outer'])
+  })
+
+  test('throws when the only recognizer is disposed', async () => {
+    const tap = createTap(() => {})
+    tap.dispose()
+    await render(<Text gestureRecognizers={[tap]}>Disposed</Text>)
+
+    await expect(userEvent.tap(screen.getByText('Disposed'))).rejects.toThrow(
+      'tap() found no TapGestureRecognizer it could trigger on the "Text" element or its ' +
+        'ancestors. Some were disposed, which detaches them.',
+    )
+  })
+
   test('isUserInteractionEnabled={false} blocks the view and its subtree', async () => {
     const log: string[] = []
     await render(

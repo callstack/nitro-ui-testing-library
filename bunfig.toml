@@ -5,3 +5,5 @@ linker = "isolated"
 
 [test]
 root = "src"
+# Loads the setup the same way an app would: through the published entry.
+preload = ["nitro-ui-testing-library/bun-setup"]

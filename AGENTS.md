@@ -57,11 +57,30 @@ the NitroUI ecosystem.
   than importing from `@jest/globals`, `vitest` or `bun:test`. On Vitest,
   `test/vitest-jest-compat.ts` maps `jest` to `vi`.
 - Jest compiles TypeScript and JSX with Babel (`babel.config.cjs`). Vitest and
-  Bun compile them natively.
+  Bun compile them natively. NitroUI packages ship TypeScript sources too, so
+  each runner config compiles `nitro-ui-*` packages from `node_modules`.
+- Each runner loads the setup entry the way an app would, through the package's
+  own exports (`nitro-ui-testing-library/jest-setup`, `/vitest-setup`,
+  `/bun-setup`).
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun
 test-runner setup.
+
+## How NitroUI runs under test
+
+The setup entries (`src/setup/`) let NitroUI load without a device:
+
+- `native-globals.ts` installs a fake `NitroModulesProxy` and `nitroLayout`.
+  Hybrid classes are no-op native stubs (`helpers/native-stub.ts`), except the
+  gesture recognizers, which are plain classes that keep their handlers
+  (`helpers/gestures.ts`). Keep the fakes in sync with
+  `nitro-ui-renderer/src/specs/Gestures/` when raising the NitroUI version.
+- Each runner's entry mocks `nitro-ui-runtime`, which would replace console and
+  timers with Hermes bindings.
+- `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
+  only resolve them from `nitro-ui-renderer`'s location. Load and mock them
+  through `setup/nitro-packages.ts`, by resolved path, never by bare name.
 
 ## Conventions
 

@@ -5,6 +5,12 @@
   "description": "Testing Library for NitroUI apps, built on test-renderer.",
   "license": "MIT",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./jest-setup": "./src/setup/jest.ts",
+    "./vitest-setup": "./src/setup/vitest.ts",
+    "./bun-setup": "./src/setup/bun.ts"
+  },
   "scripts": {
     "preinstall": "./scripts/vendor-test-renderer.sh",
     "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
@@ -20,6 +26,7 @@
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
+    "@babel/plugin-syntax-decorators": "^8.0.1",
     "@babel/preset-env": "^8.1.4",
     "@babel/preset-react": "^8.0.1",
     "@babel/preset-typescript": "^8.0.7",

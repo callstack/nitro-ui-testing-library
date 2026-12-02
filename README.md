@@ -1,6 +1,6 @@
-# 🐆 NitroUI Testing Library
+<h1>NitroUI Testing Library<br><big>🐆</big></h1>
 
-NitroUI Testing Library is a [Testing Library](https://testing-library.com) implementation for the [NitroUI](https://www.npmjs.com/package/nitro-ui-renderer) framework. It renders components with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) and simulates the NitroUI runtime around them, so tests run in Node or Bun without a device or simulator.
+NitroUI Testing Library is a [Testing Library](https://testing-library.com) implementation for the [NitroUI](https://nitro-ui.com/) framework. It renders components with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) and simulates the NitroUI runtime around them, so tests run in Node or Bun without a device or simulator.
 
 The API follows [React Native Testing Library](https://github.com/callstack/react-native-testing-library), so it will feel familiar if you've used RNTL or React Testing Library. NitroUI and this library are both 0.x, so only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.3.0.
 
@@ -14,7 +14,7 @@ Peer dependencies: `nitro-ui-renderer` (>= 0.3.0) and `react` (^19.3.0, the vers
 
 ## 🏃 Test runners
 
-Vitest, Bun's test runner and Jest are all supported. Add the setup entry for your runner. It mocks NitroUI's native modules, cleans up after each test and adds the custom matchers.
+Vitest, Bun test and Jest are all supported. Add the setup entry for your runner. It mocks NitroUI's native modules, cleans up after each test and adds the custom matchers.
 
 **Vitest** (`vitest.config.ts`):
 
@@ -27,7 +27,7 @@ export default defineConfig({
 })
 ```
 
-**Bun** (`bunfig.toml`):
+**Bun test** (`bunfig.toml`):
 
 ```toml
 [test]

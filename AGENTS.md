@@ -130,8 +130,9 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   also has no way to hide views, so there's no `includeHiddenElements` option.
 - `waitFor` (`src/wait-for.ts`) is modeled on DOM Testing Library's: it polls
   with real timers, or advances fake timers inside `act()` when they're on.
-  Fake timers are detected the same way on every runner (`setTimeout.clock`,
-  or a mocked `setTimeout` for Jest's legacy fakes). Each setup entry registers
+  Fake timers are detected the same way on every runner (`setTimeout.clock`).
+  Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Each
+  setup entry registers
   its runner's timer API (`helpers/timers.ts`), so Vitest works without a
   global `jest`.
 

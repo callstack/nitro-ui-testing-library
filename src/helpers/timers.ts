@@ -17,13 +17,12 @@ export function setFakeTimersApi(api: FakeTimersApi) {
 }
 
 /**
- * Whether fake timers are on. Jest's modern fakes, Vitest's and Bun's all mark
- * `setTimeout` with a `clock` property (from @sinonjs/fake-timers, or Bun's
- * compatible shim); Jest's legacy fakes make it a mock function.
+ * Whether fake timers are on. Jest's (modern) fakes, Vitest's and Bun's all
+ * mark `setTimeout` with a `clock` property (from @sinonjs/fake-timers, or
+ * Bun's compatible shim). Jest's legacy fake timers aren't supported.
  */
 export function fakeTimersAreEnabled(): boolean {
-  const timeout = globalThis.setTimeout as typeof setTimeout & { _isMockFunction?: boolean }
-  return timeout._isMockFunction === true || Object.prototype.hasOwnProperty.call(timeout, 'clock')
+  return Object.prototype.hasOwnProperty.call(globalThis.setTimeout, 'clock')
 }
 
 /** Advances fake timers through the registered runner API. */

@@ -16,8 +16,6 @@ export type GestureDispatch<R> = {
   recognizerName: string
   /** Whether a recognizer handles this gesture at all. */
   accepts: (recognizer: unknown) => recognizer is R
-  /** Whether this particular gesture can begin it, e.g. a long enough hold. */
-  canBegin?: (recognizer: R) => boolean
   /** Runs the gesture on the chosen recognizer. */
   run: (recognizer: R, view: unknown) => Promise<void>
 }
@@ -34,8 +32,8 @@ type Recognizer = InstanceType<typeof FakeGestureRecognizer> & {
  *   `isUserInteractionEnabled={false}`: then it lands on the parent of the
  *   highest such view, so only recognizers above it can see it.
  * - Recognizers that `accepts` the gesture are tried from the deepest view
- *   up. Disabled ones are skipped, and so are ones `canBegin` rejects or
- *   whose `gestureRecognizerShouldBegin` returns `false`. The first one left
+ *   up. Disabled ones are skipped, and so are ones whose
+ *   `gestureRecognizerShouldBegin` returns `false`. The first one left
  *   runs.
  *
  * Throws when no view in the chain has a recognizer `accepts` takes, enabled
@@ -43,7 +41,7 @@ type Recognizer = InstanceType<typeof FakeGestureRecognizer> & {
  */
 export async function dispatchGesture<R extends Recognizer>(
   element: TestInstance,
-  { caller, recognizerName, accepts, canBegin, run }: GestureDispatch<R>,
+  { caller, recognizerName, accepts, run }: GestureDispatch<R>,
 ): Promise<void> {
   checkHostElement(element, caller)
 
@@ -56,7 +54,7 @@ export async function dispatchGesture<R extends Recognizer>(
     for (const recognizer of getGestureRecognizers(host)) {
       if (!accepts(recognizer)) continue
       found = true
-      if (!recognizer.isEnabled || canBegin?.(recognizer) === false) continue
+      if (!recognizer.isEnabled) continue
 
       const view = host.refValue
       if (recognizer.gestureRecognizerShouldBegin?.(recognizer as never, view) === false) continue

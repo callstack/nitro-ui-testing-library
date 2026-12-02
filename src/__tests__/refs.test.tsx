@@ -48,7 +48,7 @@ test('the ref value is stable across rerenders', async () => {
   await screen.rerender(<TextInput placeholder="A" defaultValue="ignored" />)
   expect(screen.getByPlaceholderText('A').refValue).toBe(before)
   // `defaultValue` only applies on mount.
-  expect(screen.queryByDisplayValue('ignored')).not.toBeOnTheScreen()
+  expect(screen.queryByDisplayValue('ignored')).not.toBeMounted()
 })
 
 test("NitroUI's own TextInput checks run", async () => {

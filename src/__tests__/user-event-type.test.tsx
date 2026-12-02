@@ -28,7 +28,7 @@ test('updates the screen through onTextChanged', async () => {
   await render(<Greeting />)
 
   await userEvent.type(screen.getByPlaceholderText('Name'), 'Grace')
-  expect(screen.getByText('Hello, Grace')).toBeOnTheScreen()
+  expect(screen.getByText('Hello, Grace')).toBeMounted()
 })
 
 test('appends to the existing text and keeps the input focused', async () => {

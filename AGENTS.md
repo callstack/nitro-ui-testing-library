@@ -22,7 +22,8 @@ reviewed steps, rather than copying it wholesale.
 - **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.3.0).
   NitroUI and this library are both 0.x and change quickly, so raise the
   minimum supported version (the `peerDependencies` range and the exact
-  devDependency) whenever we move to a newer NitroUI. Don't keep compatibility
+  devDependency) whenever we move to a newer NitroUI, and re-create
+  `examples/basic` from the new template. Don't keep compatibility
   code for older NitroUI versions.
 - **React:** pin the devDependency to the exact version `nitro-ui-renderer`
   depends on (currently 19.3.0). A second React copy breaks hooks. After
@@ -56,6 +57,24 @@ the NitroUI ecosystem.
   - To try a specific NitroUI version locally, run
     `NITRO_UI_VERSION=x.y.z ./scripts/use-latest-nitro-ui.sh`, then revert
     `package.json` and `bun.lock`.
+
+## Example app
+
+`examples/basic` is a NitroUI app from the default template (`create-nitro-ui`)
+with its native projects, assets and agent skills removed, plus small components tested on all three
+runners. It's a Bun workspace, so `bun install` at the root installs it, and
+it uses the library through `workspace:*` and the package's own exports,
+like an app would. `bun run test:examples` runs its typecheck and tests, and CI
+runs them against pinned and latest NitroUI.
+
+- Re-create it from the template whenever the NitroUI template changes,
+  usually when raising the NitroUI version. The steps and the deliberate
+  changes from the template are in `examples/basic/README.md`.
+- Its NitroUI packages and React must match the root's exact versions: the
+  library and the app share one `nitro-ui-renderer` and one React only when
+  the versions are the same. `scripts/use-latest-nitro-ui.sh` updates both.
+- The template's `App` isn't tested, because `nitro-ui-navigation` isn't
+  supported yet.
 
 ## Tests
 
@@ -138,10 +157,12 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   works without a global `jest`.
 - Matchers (`src/matchers/`, one file per matcher, shared message helpers in
   `utils.ts`) follow RNTL v14 where NitroUI allows:
-  `toBeOnTheScreen`, `toBeEmptyElement`, `toContainElement`,
+  `toBeMounted`, `toBeEmptyElement`, `toContainElement`,
   `toHaveTextContent`, `toHaveDisplayValue`, `toHaveProp` and `toHaveStyle`,
-  plus NitroUI's `toHaveLayout`. The other RNTL matchers need accessibility
-  props. They use only the parts of a matcher's `this` that Jest, Vitest and
+  plus NitroUI's `toHaveLayout`. `toBeMounted` is RNTL's `toBeOnTheScreen`,
+  renamed because it checks the element is in the tree, not that it's on
+  screen; keep that name free of a `toBeOnTheScreen` alias. The other RNTL
+  matchers need accessibility props. They use only the parts of a matcher's `this` that Jest, Vitest and
   Bun share, and write the first message line by hand, because
   `utils.matcherHint` differs between runners. `register()` adds them to
   `expect`: the Vitest and Bun setup entries pass their `expect`, and on Jest
@@ -158,22 +179,24 @@ no `fireEvent`: NitroUI handlers live on gesture recognizers and the native
 `TextInput`, not on host props, so the realistic path is the only one. There's
 no `userEvent.setup()` either, since there's no state or option to keep.
 
-- `tap`, `longPress` and `pan` (one file each) run the recognizers a touch
+- `tap` runs the recognizers a touch
   would reach (`dispatch-gesture.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
   with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
   records them). The deepest accepting recognizer wins. Disabled ones and ones
   whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
-  `isUserInteractionEnabled={false}` sends the touch to the view below. They
-  throw when no recognizer for the gesture exists at all, since that's almost
-  always a test mistake, but do nothing when one exists and can't run.
+  `isUserInteractionEnabled={false}` sends the touch to the view below. It
+  throws when no recognizer for the gesture exists at all, since that's almost
+  always a test mistake, but does nothing when one exists and can't run.
 - `tap` also runs a `LongPressGestureRecognizer` with
   `minimumPressDuration = 0`, NitroUI's documented pressable pattern.
-- `longPress` and `pan` wait (`user-event/wait.ts`): in real time, or by
-  advancing fake timers when they're on.
 - `type` edits the `MockTextInputRef`, so each character goes through
   `onBeforeTextChange`, `onTextChanged` and `onSelectionChanged` like on a
   device. `{Backspace}` and `{Enter}` are special keys.
 - Names follow NitroUI, not RNTL: `tap`, not `press`.
+- No `longPress` or `pan` yet: their APIs (holding or dragging step by step,
+  release velocity) need more design first. Their recognizers are still faked,
+  so apps that create them render, but only `tap` runs them, and only a long
+  press with no minimum hold.
 
 ## `device`
 

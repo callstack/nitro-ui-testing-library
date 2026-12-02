@@ -16,9 +16,9 @@ function Loader({ delay }: { delay: number }) {
 describe('with real timers', () => {
   test('findBy waits for an element to appear', async () => {
     await render(<Loader delay={20} />)
-    expect(screen.queryByText('Loaded')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Loaded')).not.toBeMounted()
     expect((await screen.findByText('Loaded')).type).toBe('Text')
-    expect(screen.queryByText('Loading')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Loading')).not.toBeMounted()
   })
 
   test('findAllBy waits for elements to appear', async () => {

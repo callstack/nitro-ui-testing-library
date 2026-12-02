@@ -1,7 +1,6 @@
 import {
   GestureRecognizerState,
   LongPressGestureRecognizer,
-  PanGestureRecognizer,
   TapGestureRecognizer,
   Text,
   View,
@@ -49,7 +48,7 @@ describe('tap', () => {
     await render(<Bookmark />)
 
     await userEvent.tap(screen.getByText('Bookmark note'))
-    expect(screen.getByText('Remove bookmark')).toBeOnTheScreen()
+    expect(screen.getByText('Remove bookmark')).toBeMounted()
   })
 
   test('reaches recognizers on ancestors, deepest first', async () => {
@@ -172,137 +171,5 @@ describe('tap', () => {
     await expect(userEvent.tap(screen.getByText('Plain'))).rejects.toThrow(
       'tap() found no TapGestureRecognizer it could trigger on the "Text" element or its ancestors.',
     )
-  })
-})
-
-describe('longPress', () => {
-  beforeEach(() => {
-    jest.useFakeTimers()
-  })
-
-  afterEach(() => {
-    jest.useRealTimers()
-  })
-
-  test('begins after minimumPressDuration and ends on release', async () => {
-    const start = Date.now()
-    const log: [GestureRecognizerState, number][] = []
-    const press = createLongPress(0.5, (recognizer) =>
-      log.push([recognizer.state, Date.now() - start]),
-    )
-    await render(<Text gestureRecognizers={[press]}>Hold</Text>)
-
-    await userEvent.longPress(screen.getByText('Hold'))
-    expect(log).toEqual([
-      [GestureRecognizerState.Began, 500],
-      [GestureRecognizerState.Ended, 500],
-    ])
-  })
-
-  test('holds for `duration`', async () => {
-    const start = Date.now()
-    const log: [GestureRecognizerState, number][] = []
-    const press = createLongPress(0.5, (recognizer) =>
-      log.push([recognizer.state, Date.now() - start]),
-    )
-    await render(<Text gestureRecognizers={[press]}>Hold</Text>)
-
-    await userEvent.longPress(screen.getByText('Hold'), { duration: 800 })
-    expect(log).toEqual([
-      [GestureRecognizerState.Began, 500],
-      [GestureRecognizerState.Ended, 800],
-    ])
-  })
-
-  test('runs app timers that come due while holding', async () => {
-    function HoldToConfirm() {
-      const [confirmed, setConfirmed] = useState(false)
-      const press = useMemo(
-        () =>
-          createLongPress(0.1, ({ state }) => {
-            if (state === GestureRecognizerState.Began) setTimeout(() => setConfirmed(true), 1000)
-          }),
-        [],
-      )
-      return <Text gestureRecognizers={[press]}>{confirmed ? 'Confirmed' : 'Hold to confirm'}</Text>
-    }
-    await render(<HoldToConfirm />)
-
-    await userEvent.longPress(screen.getByText('Hold to confirm'), { duration: 1500 })
-    expect(screen.getByText('Confirmed')).toBeOnTheScreen()
-  })
-
-  test('does nothing when the hold is too short', async () => {
-    const press = createLongPress(0.5, () => {
-      throw new Error('should not run')
-    })
-    await render(<Text gestureRecognizers={[press]}>Hold</Text>)
-
-    await userEvent.longPress(screen.getByText('Hold'), { duration: 200 })
-  })
-})
-
-test('longPress waits in real time without fake timers', async () => {
-  const states: GestureRecognizerState[] = []
-  const press = createLongPress(0.02, (recognizer) => states.push(recognizer.state))
-  await render(<Text gestureRecognizers={[press]}>Hold</Text>)
-
-  await userEvent.longPress(screen.getByText('Hold'))
-  expect(states).toEqual([GestureRecognizerState.Began, GestureRecognizerState.Ended])
-})
-
-describe('pan', () => {
-  beforeEach(() => {
-    jest.useFakeTimers()
-  })
-
-  afterEach(() => {
-    jest.useRealTimers()
-  })
-
-  test('reports each move with its translation and velocity', async () => {
-    const log: unknown[] = []
-    const recognizer = new PanGestureRecognizer()
-    recognizer.onPan = (pan, view) =>
-      log.push([pan.state, pan.translation(view), pan.velocity(view)])
-    await render(<View gestureRecognizers={[recognizer]} />)
-
-    await userEvent.pan(screen.root!, { translation: { x: 100, y: -50 }, steps: 2, duration: 200 })
-
-    const velocity = { x: 500, y: -250 }
-    expect(log).toEqual([
-      [GestureRecognizerState.Began, { x: 50, y: -25 }, velocity],
-      [GestureRecognizerState.Changed, { x: 100, y: -50 }, velocity],
-      [GestureRecognizerState.Ended, { x: 100, y: -50 }, velocity],
-    ])
-    expect(recognizer.state).toBe(GestureRecognizerState.Possible)
-    expect(recognizer.translation(screen.root!.refValue as never)).toEqual({ x: 0, y: 0 })
-  })
-
-  test('moves a view that follows the finger', async () => {
-    function Draggable() {
-      const [offset, setOffset] = useState(0)
-      const pan = useMemo(() => {
-        const recognizer = new PanGestureRecognizer()
-        recognizer.onPan = (pan, view) => setOffset(pan.translation(view).x)
-        return recognizer
-      }, [])
-      return (
-        <View gestureRecognizers={[pan]}>
-          <Text>{`Offset: ${offset}`}</Text>
-        </View>
-      )
-    }
-    await render(<Draggable />)
-
-    await userEvent.pan(screen.getByText('Offset: 0'), { translation: { x: 120, y: 0 } })
-    expect(screen.getByText('Offset: 120')).toBeOnTheScreen()
-  })
-
-  test('rejects invalid steps', async () => {
-    await render(<View gestureRecognizers={[new PanGestureRecognizer()]} />)
-    await expect(
-      userEvent.pan(screen.root!, { translation: { x: 1, y: 0 }, steps: 0 }),
-    ).rejects.toThrow('pan() needs `steps` to be a positive integer, got: 0')
   })
 })

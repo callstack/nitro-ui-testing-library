@@ -1,0 +1,4 @@
+{
+  "name": "Basic",
+  "modules": ["Modules/*", "node_modules/nitro-ui-glass"]
+}

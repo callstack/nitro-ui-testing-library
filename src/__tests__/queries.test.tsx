@@ -38,18 +38,18 @@ describe('*ByText', () => {
 
   test('normalizes whitespace by default, or with a custom normalizer', async () => {
     await render(<Text>{'  Hello\n  world  '}</Text>)
-    expect(screen.queryByText('Hello world')).toBeOnTheScreen()
-    expect(screen.queryByText('Hello world', { normalizer: (text) => text })).not.toBeOnTheScreen()
+    expect(screen.queryByText('Hello world')).toBeMounted()
+    expect(screen.queryByText('Hello world', { normalizer: (text) => text })).not.toBeMounted()
   })
 
   test('matches interpolated children as one string', async () => {
     await render(<Text>Count: {String(3)}</Text>)
-    expect(screen.queryByText('Count: 3')).toBeOnTheScreen()
+    expect(screen.queryByText('Count: 3')).toBeMounted()
   })
 
   test('queryBy returns null when missing', async () => {
     await render(<Profile />)
-    expect(screen.queryByText('Grace Hopper')).not.toBeOnTheScreen()
+    expect(screen.queryByText('Grace Hopper')).not.toBeMounted()
     expect(screen.queryAllByText('Grace Hopper')).toEqual([])
   })
 
@@ -99,7 +99,7 @@ describe('within', () => {
     await render(<Profile />)
     const scrollView = screen.getByText('Note 1').parent!
     expect(within(scrollView).getAllByText(/Note/)).toHaveLength(2)
-    expect(within(scrollView).queryByText('Ada Lovelace')).not.toBeOnTheScreen()
+    expect(within(scrollView).queryByText('Ada Lovelace')).not.toBeMounted()
   })
 })
 
@@ -112,7 +112,7 @@ describe('render result', () => {
   test('queries follow rerenders', async () => {
     await render(<Text>Before</Text>)
     await screen.rerender(<Text>After</Text>)
-    expect(screen.queryByText('Before')).not.toBeOnTheScreen()
-    expect(screen.queryByText('After')).toBeOnTheScreen()
+    expect(screen.queryByText('Before')).not.toBeMounted()
+    expect(screen.queryByText('After')).toBeMounted()
   })
 })

@@ -4,6 +4,9 @@
   "private": true,
   "description": "Testing Library for NitroUI apps, built on test-renderer.",
   "license": "MIT",
+  "workspaces": [
+    "examples/*"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -16,6 +19,7 @@
     "test:jest": "jest",
     "test:vitest": "vitest run",
     "test:bun": "bun test",
+    "test:examples": "bun run --cwd examples/basic typecheck && bun run --cwd examples/basic test",
     "typecheck": "tsc --noEmit",
     "format": "oxfmt",
     "format:check": "oxfmt --check"

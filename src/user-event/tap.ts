@@ -6,7 +6,6 @@ import {
   GestureState,
 } from '../helpers/gestures'
 import { dispatchGesture, setRecognizerState } from './dispatch-gesture'
-import { isLongPress, runLongPress } from './long-press'
 
 /**
  * Taps `element` once with one finger. Runs the recognizer a real tap would:
@@ -30,7 +29,12 @@ export async function tap(element: TestInstance): Promise<void> {
           recognizer.onTap?.(recognizer, view),
         )
       } else {
-        await runLongPress(recognizer, view, 0)
+        await setRecognizerState(recognizer, GestureState.Began, () =>
+          recognizer.onLongPress?.(recognizer, view),
+        )
+        await setRecognizerState(recognizer, GestureState.Ended, () =>
+          recognizer.onLongPress?.(recognizer, view),
+        )
       }
     },
   })
@@ -43,5 +47,10 @@ function acceptsTap(
     return recognizer.numberOfTapsRequired === 1 && recognizer.numberOfTouchesRequired === 1
   }
   // A quick tap begins and ends a long press that needs no hold.
-  return isLongPress(recognizer) && recognizer.minimumPressDuration === 0
+  return (
+    recognizer instanceof FakeLongPressGestureRecognizer &&
+    recognizer.minimumPressDuration === 0 &&
+    recognizer.numberOfTapsRequired === 0 &&
+    recognizer.numberOfTouchesRequired === 1
+  )
 }

@@ -1,0 +1,36 @@
+{
+  "name": "nitro-ui-testing-library-example-basic",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
+    "test:jest": "jest",
+    "test:vitest": "vitest run",
+    "test:bun": "bun test"
+  },
+  "dependencies": {
+    "nitro-ui-cli": "0.3.0",
+    "nitro-ui-core": "0.3.0",
+    "nitro-ui-glass": "0.3.0",
+    "nitro-ui-navigation": "0.3.0",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "@babel/plugin-syntax-decorators": "^8.0.1",
+    "@babel/preset-env": "^8.1.4",
+    "@babel/preset-react": "^8.0.1",
+    "@babel/preset-typescript": "^8.0.7",
+    "@types/bun": "^1.4.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.0",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2",
+    "nitro-ui-testing-library": "workspace:*",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

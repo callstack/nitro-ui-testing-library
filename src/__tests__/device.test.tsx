@@ -30,13 +30,13 @@ function Theme() {
 describe('keyboard', () => {
   test('setKeyboardInset updates useKeyboardInset()', async () => {
     await render(<KeyboardInset />)
-    expect(screen.getByText('Keyboard: 0')).toBeOnTheScreen()
+    expect(screen.getByText('Keyboard: 0')).toBeMounted()
 
     await device.setKeyboardInset(336)
-    expect(screen.getByText('Keyboard: 336')).toBeOnTheScreen()
+    expect(screen.getByText('Keyboard: 336')).toBeMounted()
 
     await device.setKeyboardInset(0)
-    expect(screen.getByText('Keyboard: 0')).toBeOnTheScreen()
+    expect(screen.getByText('Keyboard: 0')).toBeMounted()
   })
 
   test('Keyboard.dismiss() hides the keyboard and blurs the focused input', async () => {
@@ -53,7 +53,7 @@ describe('keyboard', () => {
     await Keyboard.dismiss()
 
     expect(ref.current!.isFocused).toBe(false)
-    expect(screen.getByText('Keyboard: 0')).toBeOnTheScreen()
+    expect(screen.getByText('Keyboard: 0')).toBeMounted()
   })
 
   test('Keyboard.dismiss({ keepFocus: true }) keeps the input focused', async () => {
@@ -86,43 +86,43 @@ describe('keyboard', () => {
 describe('safe-area insets', () => {
   test("default to a portrait iPhone's", async () => {
     await render(<SafeArea />)
-    expect(screen.getByText('Insets: 62 0 34 0')).toBeOnTheScreen()
+    expect(screen.getByText('Insets: 62 0 34 0')).toBeMounted()
   })
 
   test('start from the device render option, with unset edges at 0', async () => {
     await render(<SafeArea />, { device: { safeAreaInsets: { top: 20 } } })
-    expect(screen.getByText('Insets: 20 0 0 0')).toBeOnTheScreen()
+    expect(screen.getByText('Insets: 20 0 0 0')).toBeMounted()
   })
 
   test('setSafeAreaInsets updates useSafeAreaInsets()', async () => {
     await render(<SafeArea />)
     await device.setSafeAreaInsets({ top: 0, right: 59, bottom: 21, left: 59 })
-    expect(screen.getByText('Insets: 0 59 21 59')).toBeOnTheScreen()
+    expect(screen.getByText('Insets: 0 59 21 59')).toBeMounted()
   })
 })
 
 describe('color scheme', () => {
   test('setColorScheme updates useColorScheme()', async () => {
     await render(<Theme />)
-    expect(screen.getByText('Theme: light')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: light')).toBeMounted()
 
     await device.setColorScheme('dark')
-    expect(screen.getByText('Theme: dark')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: dark')).toBeMounted()
   })
 
   test("the app's own override wins until it's set back to auto", async () => {
     await render(<Theme />, { device: { colorScheme: 'dark' } })
-    expect(screen.getByText('Theme: dark')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: dark')).toBeMounted()
 
     await act(() => Appearance.setColorScheme('light'))
-    expect(screen.getByText('Theme: light')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: light')).toBeMounted()
 
     // The system scheme doesn't matter while the app forces one.
     await device.setColorScheme('dark')
-    expect(screen.getByText('Theme: light')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: light')).toBeMounted()
 
     await act(() => Appearance.setColorScheme('auto'))
-    expect(screen.getByText('Theme: dark')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: dark')).toBeMounted()
   })
 })
 
@@ -141,10 +141,10 @@ describe('size', () => {
       return <Text>{`Size: ${size.width}x${size.height}`}</Text>
     }
     await render(<WindowSize />)
-    expect(screen.getByText('Size: 402x874')).toBeOnTheScreen()
+    expect(screen.getByText('Size: 402x874')).toBeMounted()
 
     await device.setSize({ width: 874, height: 402 })
-    expect(screen.getByText('Size: 874x402')).toBeOnTheScreen()
+    expect(screen.getByText('Size: 874x402')).toBeMounted()
   })
 })
 
@@ -164,9 +164,9 @@ describe('between tests', () => {
         <SafeArea />
       </View>,
     )
-    expect(screen.getByText('Theme: light')).toBeOnTheScreen()
-    expect(screen.getByText('Keyboard: 0')).toBeOnTheScreen()
-    expect(screen.getByText('Insets: 62 0 34 0')).toBeOnTheScreen()
+    expect(screen.getByText('Theme: light')).toBeMounted()
+    expect(screen.getByText('Keyboard: 0')).toBeMounted()
+    expect(screen.getByText('Insets: 62 0 34 0')).toBeMounted()
   })
 })
 

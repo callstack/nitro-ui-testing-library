@@ -56,3 +56,31 @@ jobs:
       - if: inputs.nitro-ui == 'latest'
         run: ./scripts/use-latest-nitro-ui.sh
       - run: bun run test:${{ matrix.runner }}
+
+  # The example app runs every runner the way a NitroUI app would set them up,
+  # through the package's own exports.
+  example:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/basic
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # Must run before `bun install`, which reads the tarball first.
+      - run: ./scripts/vendor-test-renderer.sh
+        working-directory: .
+      - run: bun install --frozen-lockfile
+        working-directory: .
+      - if: inputs.nitro-ui == 'latest'
+        run: ./scripts/use-latest-nitro-ui.sh
+        working-directory: .
+      - run: bun run typecheck
+      - run: bun run test:jest
+      - run: bun run test:vitest
+      - run: bun run test:bun

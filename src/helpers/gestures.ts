@@ -47,19 +47,13 @@ class PanGestureRecognizer extends GestureRecognizer {
   onPan?: Handler<PanGestureRecognizer>
   gestureRecognizerShouldBegin?: ShouldBegin<PanGestureRecognizer>
 
-  /** Set by `userEvent.pan()` while a pan runs. */
-  currentTranslation: Point = { x: 0, y: 0 }
-  /** Set by `userEvent.pan()` while a pan runs, in points per second. */
-  currentVelocity: Point = { x: 0, y: 0 }
-
-  // The view argument picks the coordinate space on a device. Fake pans have
-  // no transforms to account for, so every view gets the same values.
+  // Nothing simulates pans yet, so the finger never moves.
   translation(_inParent?: unknown): Point {
-    return { ...this.currentTranslation }
+    return { x: 0, y: 0 }
   }
 
   velocity(_inParent?: unknown): Point {
-    return { ...this.currentVelocity }
+    return { x: 0, y: 0 }
   }
 }
 
@@ -69,7 +63,6 @@ class PanGestureRecognizer extends GestureRecognizer {
 export {
   GestureRecognizer as FakeGestureRecognizer,
   LongPressGestureRecognizer as FakeLongPressGestureRecognizer,
-  PanGestureRecognizer as FakePanGestureRecognizer,
   TapGestureRecognizer as FakeTapGestureRecognizer,
 }
 

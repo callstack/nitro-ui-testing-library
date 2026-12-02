@@ -50,6 +50,11 @@ the NitroUI ecosystem.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` runs only Bun's runner.
+- Run every check (format, typecheck, tests, example app): `bun run validate`.
+- Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
+  `.release-it.json`): it runs `validate`, bumps the version, builds, writes
+  the changelog from Conventional Commits, tags, publishes to npm and creates
+  the GitHub release.
 - CI runs on GitHub Actions. The test jobs live in the reusable
   `.github/workflows/test.yml`, one job each for typecheck, `bun test`, and
   Jest and Vitest on Node 24.

@@ -134,7 +134,8 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Each
   setup entry registers its runner's timer API (`helpers/timers.ts`), so Vitest
   works without a global `jest`.
-- Matchers (`src/matchers/`) follow RNTL v14 where NitroUI allows:
+- Matchers (`src/matchers/`, one file per matcher, shared message helpers in
+  `utils.ts`) follow RNTL v14 where NitroUI allows:
   `toBeOnTheScreen`, `toBeEmptyElement`, `toContainElement`,
   `toHaveTextContent`, `toHaveDisplayValue`, `toHaveProp` and `toHaveStyle`,
   plus NitroUI's `toHaveLayout`. The other RNTL matchers need accessibility
@@ -155,8 +156,8 @@ no `fireEvent`: NitroUI handlers live on gesture recognizers and the native
 `TextInput`, not on host props, so the realistic path is the only one. There's
 no `userEvent.setup()` either, since there's no state or option to keep.
 
-- `tap`, `longPress` and `pan` run the recognizers a touch would reach
-  (`dispatch-gesture.ts`): from the `gestureRecognizers` prop, or attached
+- `tap`, `longPress` and `pan` (one file each) run the recognizers a touch
+  would reach (`dispatch-gesture.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
   with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
   records them). The deepest accepting recognizer wins. Disabled ones and ones
   whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
@@ -177,6 +178,9 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
   `<type>: <lowercase summary>`, e.g. `feat: add render helper`.
   Common types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`.
+- Keep files focused: one file per matcher, gesture or query type, with
+  shared helpers in their own file. Split a file when it grows to cover more
+  than one concept, not just because it's long.
 - Code style matches upstream NitroUI: single quotes, no semicolons, enforced by oxfmt.
 - Put the most important code first: what a reader opens the file for (a
   query's matching logic, the matchers, `render`), then the helpers it uses,

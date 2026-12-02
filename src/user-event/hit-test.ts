@@ -1,0 +1,44 @@
+// Where a touch on an element lands, roughly following native hit testing.
+import type { TestInstance } from 'test-renderer'
+
+/** Whether `isUserInteractionEnabled={false}` keeps touches from `element`. */
+export function isTouchBlocked(element: TestInstance): boolean {
+  return hostAncestorsOrSelf(element).some(isInteractionDisabled)
+}
+
+/** `element` and its host ancestors, deepest first, without the root container. */
+export function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
+  const chain: TestInstance[] = []
+  for (
+    let node: TestInstance | null = element;
+    node != null && node.type !== '';
+    node = node.parent
+  ) {
+    chain.push(node)
+  }
+  return chain
+}
+
+/** Recognizers from the `gestureRecognizers` prop, or attached through the ref. */
+export function getGestureRecognizers(host: TestInstance): unknown[] {
+  if (host.props.gestureRecognizers !== undefined) return host.props.gestureRecognizers ?? []
+  const view = host.refValue as { gestureRecognizers?: unknown[] } | null
+  return (view != null && 'gestureRecognizers' in view && view.gestureRecognizers) || []
+}
+
+export function isInteractionDisabled(host: TestInstance): boolean {
+  if (host.props.isUserInteractionEnabled !== undefined) {
+    return host.props.isUserInteractionEnabled === false
+  }
+  const view = host.refValue as { isUserInteractionEnabled?: boolean } | null
+  return (
+    view != null && 'isUserInteractionEnabled' in view && view.isUserInteractionEnabled === false
+  )
+}
+
+export function findLastIndex<T>(items: T[], predicate: (item: T) => boolean): number {
+  for (let index = items.length - 1; index >= 0; index--) {
+    if (predicate(items[index]!)) return index
+  }
+  return -1
+}

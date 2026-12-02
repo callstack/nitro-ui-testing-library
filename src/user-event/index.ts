@@ -1,7 +1,10 @@
-import { longPress, pan, tap } from './gestures'
+import { longPress } from './long-press'
+import { pan } from './pan'
+import { tap } from './tap'
 import { type } from './type'
 
-export type { LongPressOptions, PanOptions } from './gestures'
+export type { LongPressOptions } from './long-press'
+export type { PanOptions } from './pan'
 
 /**
  * Simulates what a user does on a device. Gestures run the recognizers a real

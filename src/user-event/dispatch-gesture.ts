@@ -1,6 +1,13 @@
 import type { TestInstance } from 'test-renderer'
 
+import { act } from '../act'
 import { FakeGestureRecognizer, GestureState } from '../helpers/gestures'
+import {
+  findLastIndex,
+  getGestureRecognizers,
+  hostAncestorsOrSelf,
+  isInteractionDisabled,
+} from './hit-test'
 
 export type GestureDispatch<R> = {
   /** The calling function, for error messages, e.g. `tap()`. */
@@ -73,50 +80,18 @@ export async function dispatchGesture<R extends Recognizer>(
   }
 }
 
-/** Whether `isUserInteractionEnabled={false}` keeps touches from `element`. */
-export function isTouchBlocked(element: TestInstance): boolean {
-  return hostAncestorsOrSelf(element).some(isInteractionDisabled)
+/** Moves `recognizer` to `state` and runs its handler inside `act()`. */
+export async function setRecognizerState(
+  recognizer: { state: number },
+  state: number,
+  handler: () => void,
+): Promise<void> {
+  recognizer.state = state
+  await act(handler)
 }
 
 function checkHostElement(element: TestInstance, caller: string) {
   if (element == null || typeof element !== 'object' || !('refValue' in element)) {
     throw new Error(`${caller} needs an element returned by a query, got: ${String(element)}`)
   }
-}
-
-/** `element` and its host ancestors, deepest first, without the root container. */
-function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
-  const chain: TestInstance[] = []
-  for (
-    let node: TestInstance | null = element;
-    node != null && node.type !== '';
-    node = node.parent
-  ) {
-    chain.push(node)
-  }
-  return chain
-}
-
-/** Recognizers from the `gestureRecognizers` prop, or attached through the ref. */
-function getGestureRecognizers(host: TestInstance): unknown[] {
-  if (host.props.gestureRecognizers !== undefined) return host.props.gestureRecognizers ?? []
-  const view = host.refValue as { gestureRecognizers?: unknown[] } | null
-  return (view != null && 'gestureRecognizers' in view && view.gestureRecognizers) || []
-}
-
-function isInteractionDisabled(host: TestInstance): boolean {
-  if (host.props.isUserInteractionEnabled !== undefined) {
-    return host.props.isUserInteractionEnabled === false
-  }
-  const view = host.refValue as { isUserInteractionEnabled?: boolean } | null
-  return (
-    view != null && 'isUserInteractionEnabled' in view && view.isUserInteractionEnabled === false
-  )
-}
-
-function findLastIndex<T>(items: T[], predicate: (item: T) => boolean): number {
-  for (let index = items.length - 1; index >= 0; index--) {
-    if (predicate(items[index]!)) return index
-  }
-  return -1
 }

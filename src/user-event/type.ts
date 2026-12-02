@@ -3,7 +3,7 @@ import type { TestInstance } from 'test-renderer'
 import { act } from '../act'
 import { HOST_TEXT_INPUT } from '../helpers/host-components'
 import { getMockTextInputRef, type MockTextInputRef } from '../helpers/mock-text-input-ref'
-import { isTouchBlocked } from './dispatch-gesture'
+import { isTouchBlocked } from './hit-test'
 
 type Edit = { proposedText: string; caret: number }
 

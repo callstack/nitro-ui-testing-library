@@ -8,6 +8,11 @@ export function setRenderResult(result: RenderResult) {
   current = result
 }
 
+/** The result of the latest `render()` call, or `null` before the first one. */
+export function getRenderResult(): RenderResult | null {
+  return current
+}
+
 export function clearRenderResult() {
   current = null
 }

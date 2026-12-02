@@ -11,6 +11,14 @@ if (typeof runner.afterEach === 'function') {
 
 export { act } from './act'
 export { cleanup } from './cleanup'
+export {
+  getDefaultNormalizer,
+  type NormalizerFn,
+  type TextMatch,
+  type TextMatchOptions,
+} from './matches'
 export { render, type RenderOptions, type RenderResult } from './render'
 export { screen } from './screen'
+export { waitFor, type WaitForOptions } from './wait-for'
+export { within, type BoundQueries } from './within'
 export type { JsonElement, TestInstance } from 'test-renderer'

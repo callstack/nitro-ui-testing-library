@@ -1,7 +1,6 @@
 import { Text, useKeyboardInset, useSafeAreaInsets, View } from 'nitro-ui-renderer'
 import { useEffect, type ReactElement } from 'react'
 
-import { findHost } from '../../test/find-host'
 import { cleanup, render, screen } from '..'
 
 test('renders NitroUI components to host elements', async () => {
@@ -12,9 +11,7 @@ test('renders NitroUI components to host elements', async () => {
   )
 
   expect(screen.root?.type).toBe('View')
-  const text = findHost(screen.container, 'Text')
-  expect(text.props.fontWeight).toBe('bold')
-  expect(text.children).toEqual(['Hello'])
+  expect(screen.getByText('Hello').props.fontWeight).toBe('bold')
 })
 
 test('returns the same result as screen', async () => {
@@ -68,7 +65,7 @@ test('wrapper renders around the element', async () => {
   await render(<Text>Inside</Text>, { wrapper: Wrapper })
 
   expect(screen.root?.props.style).toEqual({ opacity: 0.5 })
-  expect(findHost(screen.container, 'Text').children).toEqual(['Inside'])
+  expect(screen.root?.children).toEqual([screen.getByText('Inside')])
 })
 
 test('root hooks see zero safe area and keyboard insets', async () => {

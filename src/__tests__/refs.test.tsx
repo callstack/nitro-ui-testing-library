@@ -2,7 +2,6 @@ import { AnimationCurve, TextInput, type TextInputRef, View, type ViewRef } from
 import { createRef, useEffect, useRef } from 'react'
 
 import { MockTextInputRef } from '../helpers/mock-text-input-ref'
-import { findHost } from '../../test/find-host'
 import { render, screen } from '..'
 
 test('View refs accept native calls, as on a device', async () => {
@@ -31,7 +30,7 @@ test('refs work in effects, e.g. animating on mount', async () => {
 test('TextInput refs get a mock native input', async () => {
   const ref = createRef<TextInputRef>()
   await render(<TextInput ref={ref} placeholder="Name" defaultValue="Ada" />)
-  const input = findHost(screen.container, 'TextInput')
+  const input = screen.getByPlaceholderText('Name')
 
   expect(ref.current).toBeInstanceOf(MockTextInputRef)
   expect(input.refValue).toBe(ref.current)
@@ -39,17 +38,17 @@ test('TextInput refs get a mock native input', async () => {
 
   ref.current!.setText('Grace')
   expect(ref.current!.text).toBe('Grace')
+  expect(screen.getByDisplayValue('Grace')).toBe(input)
 })
 
 test('the ref value is stable across rerenders', async () => {
   await render(<TextInput placeholder="A" />)
-  const before = findHost(screen.container, 'TextInput').refValue
+  const before = screen.getByPlaceholderText('A').refValue
 
   await screen.rerender(<TextInput placeholder="A" defaultValue="ignored" />)
-  const input = findHost(screen.container, 'TextInput')
-  expect(input.refValue).toBe(before)
+  expect(screen.getByPlaceholderText('A').refValue).toBe(before)
   // `defaultValue` only applies on mount.
-  expect((input.refValue as MockTextInputRef).text).toBe('')
+  expect(screen.queryByDisplayValue('ignored')).toBeNull()
 })
 
 test("NitroUI's own TextInput checks run", async () => {

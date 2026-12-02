@@ -16,3 +16,7 @@ export async function cleanup() {
 export function addToCleanupQueue(fn: CleanupFn) {
   cleanupQueue.add(fn)
 }
+
+export function removeFromCleanupQueue(fn: CleanupFn) {
+  cleanupQueue.delete(fn)
+}

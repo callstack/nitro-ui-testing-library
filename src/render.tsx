@@ -7,6 +7,7 @@ import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
 import { loadRootLayoutContext, RootProviders } from './helpers/root-providers'
 import { setRenderResult } from './screen'
+import { within } from './within'
 
 export type RenderOptions = {
   /** Renders around the element, e.g. for context providers. */
@@ -61,6 +62,7 @@ export async function render(element: ReactElement, { wrapper: Wrapper }: Render
   addToCleanupQueue(unmount)
 
   const result = {
+    ...within(renderer.container),
     rerender,
     unmount,
     toJSON,

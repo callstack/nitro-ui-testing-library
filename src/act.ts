@@ -18,3 +18,11 @@ export async function act<T>(callback: () => T | Promise<T>): Promise<T> {
     globalThis.IS_REACT_ACT_ENVIRONMENT = previous
   }
 }
+
+export function getIsReactActEnvironment() {
+  return globalThis.IS_REACT_ACT_ENVIRONMENT
+}
+
+export function setReactActEnvironment(value: boolean | undefined) {
+  globalThis.IS_REACT_ACT_ENVIRONMENT = value
+}

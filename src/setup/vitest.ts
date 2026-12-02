@@ -2,6 +2,7 @@
 // Works with and without Vitest's `globals` option.
 import './native-globals'
 
+import { setFakeTimersApi } from '../helpers/timers'
 import { nitroUIRuntimePath } from './nitro-packages'
 import { register } from './register'
 
@@ -12,3 +13,6 @@ import { afterEach, vi } from 'vitest'
 vi.doMock(nitroUIRuntimePath, () => ({}))
 
 register({ afterEach })
+
+// Lets `waitFor` advance this runner's fake timers.
+setFakeTimersApi(vi)

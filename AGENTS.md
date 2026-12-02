@@ -80,8 +80,13 @@ the NitroUI ecosystem.
   Bun 1.4.5), so JSX snapshots of `toJSON()` print as raw JSON on Bun. Support
   is expected in an upcoming Bun release: keep snapshot formatting pluggable and
   skip JSX-snapshot tests on Bun rather than working around it.
-- Until queries are ported, tests find host elements with
-  `test/find-host.ts`. Replace it with `screen.getBy*` once queries exist.
+- Fake timers also fake the clocks (`Date`, `performance.now`, and on Bun even
+  references captured beforehand), so tests can't measure real elapsed time
+  under fake timers. To prove something runs in fake time, make it wait longer
+  than the runner's 5 second test timeout.
+- On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer
+  `waitFor`/`findBy*` stalls in real time while an app timer is pending. Await
+  the promise and `.catch()` the error instead.
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun
@@ -114,6 +119,21 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   raising the NitroUI version.
 - Not supported: `List`, which needs NitroUI's own renderer for portals
   (`RendererContext`).
+
+## Queries and `waitFor`
+
+- Queries follow React Native Testing Library v14 (`src/queries/`): `*ByText`,
+  `*ByPlaceholderText` and `*ByDisplayValue`, each in `getBy`, `getAllBy`,
+  `queryBy`, `queryAllBy`, `findBy` and `findAllBy` variants, built by
+  `makeQueries`. `*ByRole`, `*ByLabelText`, `*ByHintText` and `*ByTestId` need
+  accessibility props or a test ID, which NitroUI doesn't have yet. NitroUI
+  also has no way to hide views, so there's no `includeHiddenElements` option.
+- `waitFor` (`src/wait-for.ts`) is modeled on DOM Testing Library's: it polls
+  with real timers, or advances fake timers inside `act()` when they're on.
+  Fake timers are detected the same way on every runner (`setTimeout.clock`,
+  or a mocked `setTimeout` for Jest's legacy fakes). Each setup entry registers
+  its runner's timer API (`helpers/timers.ts`), so Vitest works without a
+  global `jest`.
 
 ## Conventions
 

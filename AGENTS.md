@@ -48,6 +48,8 @@ the NitroUI ecosystem.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` runs only Bun's runner.
+- CI (`.github/workflows/ci.yml`) runs typecheck and format check, Jest and
+  Vitest on Node 22 and 24, and `bun test`.
 
 ## Tests
 

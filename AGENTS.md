@@ -19,13 +19,24 @@ reviewed steps, rather than copying it wholesale.
 
 ## Common tasks
 
-- TODO: install, build, test, typecheck and format commands, once the package
-  manager and tooling are set up.
+This repo uses [Bun](https://bun.com) as its package manager, like the rest of
+the NitroUI ecosystem.
+
+- Install dependencies: `bun install`. `bunfig.toml` sets the isolated linker,
+  so code can only import dependencies declared in `package.json`. Don't switch
+  it to hoisted to work around a missing dependency: declare the dependency.
+- Typecheck: `bun run typecheck`
+- Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
+  (check only: `bun run format:check`). Run it before committing.
+- TODO: test commands (Bun, Jest, Vitest) once the test setup is ported.
+
+The library must keep working under Jest and Vitest on Node, not just Bun.
+Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun
+test-runner setup.
 
 ## Conventions
 
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):
   `<type>: <lowercase summary>`, e.g. `feat: add render helper`.
   Common types: `feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `ci`.
-- Code style matches upstream NitroUI: single quotes, no semicolons (to be
-  enforced by oxfmt).
+- Code style matches upstream NitroUI: single quotes, no semicolons, enforced by oxfmt.

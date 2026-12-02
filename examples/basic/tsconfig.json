@@ -2,9 +2,7 @@
   "extends": "nitro-ui-cli/tsconfig.json",
   "compilerOptions": {
     // The template has no test types. Tests use Jest's globals on every runner.
-    // Node's types are needed because nitro-ui-testing-library ships its
-    // TypeScript sources, which `tsc` checks along with the app.
-    "types": ["jest", "node"]
+    "types": ["jest"]
   },
   "include": ["src"]
 }

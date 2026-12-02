@@ -5,5 +5,6 @@ linker = "isolated"
 
 [test]
 root = "src"
-# Loads the setup the same way an app would: through the published entry.
-preload = ["nitro-ui-testing-library/bun-setup"]
+# The source setup, so tests share one copy of the library with `src`. The
+# example app loads the built one through the package exports.
+preload = ["./src/setup/bun.ts"]

@@ -7,19 +7,59 @@
   "workspaces": [
     "examples/*"
   ],
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./jest-setup": "./src/setup/jest.ts",
-    "./vitest-setup": "./src/setup/vitest.ts",
-    "./bun-setup": "./src/setup/bun.ts"
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./jest-setup": {
+      "import": {
+        "types": "./dist/jest-setup.d.mts",
+        "default": "./dist/jest-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/jest-setup.d.cts",
+        "default": "./dist/jest-setup.cjs"
+      }
+    },
+    "./vitest-setup": {
+      "import": {
+        "types": "./dist/vitest-setup.d.mts",
+        "default": "./dist/vitest-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/vitest-setup.d.cts",
+        "default": "./dist/vitest-setup.cjs"
+      }
+    },
+    "./bun-setup": {
+      "import": {
+        "types": "./dist/bun-setup.d.mts",
+        "default": "./dist/bun-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/bun-setup.d.cts",
+        "default": "./dist/bun-setup.cjs"
+      }
+    }
   },
   "scripts": {
+    "build": "tsdown",
     "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
     "test:jest": "jest",
     "test:vitest": "vitest run",
     "test:bun": "bun test",
-    "test:examples": "bun run --cwd examples/basic typecheck && bun run --cwd examples/basic test",
+    "test:examples": "bun run build && bun run --cwd examples/basic typecheck && bun run --cwd examples/basic test",
     "typecheck": "tsc --noEmit",
     "format": "oxfmt",
     "format:check": "oxfmt --check"
@@ -43,6 +83,7 @@
     "nitro-ui-renderer": "0.3.0",
     "oxfmt": "^0.81.0",
     "react": "19.3.0",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2",
     "vitest": "^5.1.2"
   },

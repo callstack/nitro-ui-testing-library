@@ -5,6 +5,9 @@ tested by `nitro-ui-testing-library` on Jest, Vitest and `bun test`. It shows
 how an app sets up each runner, and CI runs it against the pinned and the
 latest NitroUI.
 
+It uses the built library, so run `bun run build` at the repo root first
+(`bun run test:examples` there does both).
+
 ```bash
 bun run typecheck
 bun run test        # Jest, then Vitest, then bun test
@@ -21,8 +24,7 @@ generated app:
   (`postinstall`, `start`, `ios`, `android`) replaced with test scripts. Test
   tooling and `nitro-ui-testing-library` (`workspace:*`) are added as dev
   dependencies.
-- `tsconfig.json`: adds Jest and Node types. Node's are needed because
-  `nitro-ui-testing-library` ships its TypeScript sources.
+- `tsconfig.json`: adds Jest types.
 - `.agents/` (the template's agent skills) and `src/assets/` are removed.
   `src/App.tsx` drops what used the assets: the logo `Image` and the Android
   tab icons (`android: undefined`). The iOS SF Symbol icons stay.

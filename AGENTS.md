@@ -41,6 +41,10 @@ the NitroUI ecosystem.
   so code can only import dependencies declared in `package.json`. Don't switch
   it to hoisted to work around a missing dependency: declare the dependency.
 - Typecheck: `bun run typecheck`
+- Build: `bun run build` runs [tsdown](https://tsdown.dev) (`tsdown.config.ts`),
+  which writes ESM and CommonJS (for Jest) with type declarations to `dist/`.
+  The package exports point at `dist/`, so build before running the example
+  app (`bun run test:examples` does).
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
@@ -63,9 +67,10 @@ the NitroUI ecosystem.
 `examples/basic` is a NitroUI app from the default template (`create-nitro-ui`)
 with its native projects, assets and agent skills removed, plus small components tested on all three
 runners. It's a Bun workspace, so `bun install` at the root installs it, and
-it uses the library through `workspace:*` and the package's own exports,
-like an app would. `bun run test:examples` runs its typecheck and tests, and CI
-runs them against pinned and latest NitroUI.
+it uses the built library through `workspace:*` and the package's own
+exports, like an app would. `bun run test:examples` builds the library, then
+runs the example's typecheck and tests. CI runs them against pinned and latest
+NitroUI.
 
 - Re-create it from the template whenever the NitroUI template changes,
   usually when raising the NitroUI version. The steps and the deliberate
@@ -86,9 +91,9 @@ runs them against pinned and latest NitroUI.
 - Jest compiles TypeScript and JSX with Babel (`babel.config.cjs`). Vitest and
   Bun compile them natively. NitroUI packages ship TypeScript sources too, so
   each runner config compiles `nitro-ui-*` packages from `node_modules`.
-- Each runner loads the setup entry the way an app would, through the package's
-  own exports (`nitro-ui-testing-library/jest-setup`, `/vitest-setup`,
-  `/bun-setup`).
+- Each runner loads the setup entry from `src/setup/`, so the tests and the
+  setup share one copy of the library. Loading it through the package exports
+  would load `dist/` alongside `src/`. The example app covers the exports.
 - Vitest clears mock calls before every test (`clearMocks` defaults to `true`
   in Vitest 5), Jest and Bun don't. To check something across tests, use a
   plain variable, not a `jest.fn()`.

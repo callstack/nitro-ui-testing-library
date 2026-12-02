@@ -72,13 +72,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json
-      # Must run before `bun install`, which reads the tarball first.
-      - run: ./scripts/vendor-test-renderer.sh
-        working-directory: .
       - run: bun install --frozen-lockfile
         working-directory: .
       - if: inputs.nitro-ui == 'latest'
         run: ./scripts/use-latest-nitro-ui.sh
+        working-directory: .
+      # The package exports point at the build.
+      - run: bun run build
         working-directory: .
       - run: bun run typecheck
       - run: bun run test:jest

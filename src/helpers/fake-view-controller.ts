@@ -14,7 +14,7 @@ type DeviceViewController = Pick<
 
 const noSubscription = { remove() {} }
 
-const rootView = withNativeStubFallback(
+const rootView: DeviceViewController['view'] = withNativeStubFallback(
   {
     get safeAreaInsets() {
       return getDeviceState().safeAreaInsets
@@ -31,7 +31,7 @@ const rootView = withNativeStubFallback(
  * `useSafeAreaInsets()` read it. It reports the simulated device's state
  * (`device`), and members it doesn't model, like `present()`, are no-ops.
  */
-export const testViewController = withNativeStubFallback(
+export const testViewController: DeviceViewController = withNativeStubFallback(
   {
     view: rootView,
     get keyboardInset() {

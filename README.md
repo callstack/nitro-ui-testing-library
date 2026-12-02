@@ -19,9 +19,14 @@ Vitest, Bun test and Jest are all supported. Add the setup entry for your runner
 **Vitest** (`vitest.config.ts`):
 
 ```ts
+import { defineConfig } from 'vitest/config'
+
 export default defineConfig({
   test: {
+    // Lets tests use `test` and `expect` without importing them.
+    globals: true,
     setupFiles: ['nitro-ui-testing-library/vitest-setup'],
+    // NitroUI packages ship TypeScript sources, so compile them too.
     server: { deps: { inline: [/nitro-ui-/] } },
   },
 })
@@ -44,6 +49,40 @@ module.exports = {
   transformIgnorePatterns: [
     '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
   ],
+}
+```
+
+Jest compiles TypeScript and JSX with Babel:
+
+```sh
+bun add --dev jest babel-jest @babel/core @babel/preset-env @babel/preset-typescript @babel/preset-react @babel/plugin-syntax-decorators
+```
+
+```js
+// babel.config.cjs
+module.exports = {
+  presets: [
+    ['@babel/preset-env', { targets: { node: 'current' } }],
+    '@babel/preset-typescript',
+    ['@babel/preset-react', { runtime: 'automatic' }],
+  ],
+  // NitroUI's native module specs use decorators.
+  plugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]],
+}
+```
+
+**TypeScript**: the NitroUI template's `tsconfig.json` loads no global types, so add your runner's test types. On Vitest and Bun, also add the setup entry, which adds the matcher types (on Jest, importing the library adds them):
+
+```jsonc
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    // Jest:   ["jest"] (with @types/jest)
+    // Vitest: ["vitest/globals", "nitro-ui-testing-library/vitest-setup"]
+    // Bun:    ["bun", "bun-types/test-globals", "nitro-ui-testing-library/bun-setup"] (with @types/bun)
+    "types": ["vitest/globals", "nitro-ui-testing-library/vitest-setup"],
+  },
+  "include": ["src"],
 }
 ```
 

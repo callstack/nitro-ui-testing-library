@@ -14,6 +14,9 @@ export type TextInputEdit = { text: string; proposedText: string }
 
 type Listener<T> = (value: T) => void
 
+// Like on a device, only one input has focus at a time.
+let focusedInput: MockTextInputRef | undefined
+
 /**
  * A JS stand-in for NitroUI's native `TextInput` view (see
  * `specs/TextInput/TextInput.nitro.ts`), used as the host element's ref value.
@@ -66,6 +69,8 @@ export class MockTextInputRef {
 
   focus() {
     if (!this.isFocused) {
+      focusedInput?.blur()
+      focusedInput = this
       this.isFocused = true
       // Native inputs place the caret at the end when they gain focus.
       this.select({ start: this.text.length, end: this.text.length })
@@ -74,6 +79,7 @@ export class MockTextInputRef {
   }
 
   blur() {
+    if (focusedInput === this) focusedInput = undefined
     this.isFocused = false
     return true
   }
@@ -140,6 +146,16 @@ export function createMockTextInputRef(multiline: boolean, text: string): MockTe
       return createNativeStub(`TextInput.${prop}`)
     },
   })
+}
+
+/** The focused input, if any: what `Keyboard.dismiss()` blurs. */
+export function getFocusedTextInput(): MockTextInputRef | undefined {
+  return focusedInput
+}
+
+/** Forgets the focused input, between tests. */
+export function clearFocusedTextInput() {
+  focusedInput = undefined
 }
 
 /** The `MockTextInputRef` behind a host `TextInput`: what its ref receives. */

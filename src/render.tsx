@@ -3,6 +3,7 @@ import { createRoot, type JsonElement, type TestInstance } from 'test-renderer'
 
 import { act } from './act'
 import { addToCleanupQueue } from './cleanup'
+import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
 import { loadRootLayoutContext, RootProviders } from './helpers/root-providers'
@@ -12,6 +13,8 @@ import { within } from './within'
 export type RenderOptions = {
   /** Renders around the element, e.g. for context providers. */
   wrapper?: ComponentType<{ children: ReactElement }>
+  /** The device to start on, e.g. `{ colorScheme: 'dark' }`. See `device`. */
+  device?: DeviceOptions
 }
 
 export type RenderResult = Awaited<ReturnType<typeof render>>
@@ -20,7 +23,11 @@ export type RenderResult = Awaited<ReturnType<typeof render>>
  * Renders a NitroUI element with test-renderer instead of native views. The
  * result is also available as `screen`.
  */
-export async function render(element: ReactElement, { wrapper: Wrapper }: RenderOptions = {}) {
+export async function render(
+  element: ReactElement,
+  { wrapper: Wrapper, device }: RenderOptions = {},
+) {
+  if (device) await applyDeviceOptions(device)
   const rootLayoutContext = await loadRootLayoutContext()
   const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,

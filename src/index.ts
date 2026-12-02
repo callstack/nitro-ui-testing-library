@@ -14,6 +14,7 @@ if (typeof runner.afterEach === 'function' && typeof runner.expect?.extend === '
 
 export { act } from './act'
 export { cleanup } from './cleanup'
+export { device, type DeviceOptions } from './device'
 export {
   getDefaultNormalizer,
   type NormalizerFn,

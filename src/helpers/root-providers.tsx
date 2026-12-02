@@ -2,6 +2,8 @@ import { ViewControllerContext } from 'nitro-ui-renderer'
 import { dirname, join } from 'node:path'
 import type { Context, ReactNode } from 'react'
 
+import { testViewController } from './fake-view-controller'
+
 type RootLayoutContextType = Context<(() => void) | undefined>
 
 let rootLayoutContext: Promise<RootLayoutContextType> | undefined
@@ -28,21 +30,10 @@ export function loadRootLayoutContext(): Promise<RootLayoutContextType> {
 // Layout never runs under test-renderer, so layout requests are ignored.
 const requestLayout = () => {}
 
-const noSubscription = { remove() {} }
-
-// `renderRoot()` also provides the hosting view controller to the tree. Hooks
-// such as `useSafeAreaInsets()` and `useKeyboardInset()` read from it, so
-// tests get a minimal stand-in: zero insets that never change.
-const testViewController = {
-  view: {
-    safeAreaInsets: { top: 0, right: 0, bottom: 0, left: 0 },
-  },
-  addOnSafeAreaInsetsChangedListener: () => noSubscription,
-  keyboardInset: 0,
-  addOnKeyboardInsetChangedListener: () => noSubscription,
-}
-
-/** The contexts `renderRoot()` provides, minus the native renderer itself. */
+/**
+ * The contexts `renderRoot()` provides, minus the native renderer itself. The
+ * view controller stands in for the one hosting the root on a device.
+ */
 export function RootProviders({
   rootLayoutContext: RootLayoutContext,
   children,

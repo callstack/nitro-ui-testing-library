@@ -68,7 +68,7 @@ test('wrapper renders around the element', async () => {
   expect(screen.root?.children).toEqual([screen.getByText('Inside')])
 })
 
-test('root hooks see zero safe area and keyboard insets', async () => {
+test("root hooks see a portrait iPhone's safe area and no keyboard", async () => {
   const seen: unknown[] = []
   function Insets() {
     seen.push(useSafeAreaInsets(), useKeyboardInset())
@@ -76,7 +76,7 @@ test('root hooks see zero safe area and keyboard insets', async () => {
   }
   await render(<Insets />)
 
-  expect(seen).toEqual([{ top: 0, right: 0, bottom: 0, left: 0 }, 0])
+  expect(seen).toEqual([{ top: 62, right: 0, bottom: 34, left: 0 }, 0])
 })
 
 test('cleanup unmounts and resets screen', async () => {

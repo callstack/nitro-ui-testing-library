@@ -12,7 +12,15 @@ export function createNativeView(name: string): object {
       view.gestureRecognizers = recognizers
     },
   }
-  return new Proxy(view, {
+  return withNativeStubFallback(view, name)
+}
+
+/**
+ * Wraps `target` so members it doesn't define return no-op native stubs,
+ * letting a partial fake stand in for a whole native object.
+ */
+export function withNativeStubFallback<T extends object>(target: T, name: string): T {
+  return new Proxy(target, {
     get(target, prop, receiver) {
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {
         return Reflect.get(target, prop, receiver)

@@ -100,10 +100,12 @@ test-runner setup.
 The setup entries (`src/setup/`) let NitroUI load without a device:
 
 - `native-globals.ts` installs a fake `NitroModulesProxy` and `nitroLayout`.
-  Hybrid classes are no-op native stubs (`helpers/native-stub.ts`), except the
-  gesture recognizers, which are plain classes that keep their handlers
-  (`helpers/gestures.ts`). Keep the fakes in sync with
-  `nitro-ui-renderer/src/specs/Gestures/` when raising the NitroUI version.
+  Hybrid classes are no-op native stubs (`helpers/native-stub.ts`), except:
+  the gesture recognizers, which are plain classes that keep their handlers
+  (`helpers/gestures.ts`), and `Appearance` and `Keyboard`, backed by the
+  simulated device (`helpers/fake-device-hybrids.ts`). Keep the fakes in sync
+  with their specs in `nitro-ui-renderer/src/specs/` when raising the NitroUI
+  version. These modules load before NitroUI, so they must not import it.
 - Each runner's entry mocks `nitro-ui-runtime`, which would replace console and
   timers with Hermes bindings.
 - `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
@@ -114,11 +116,14 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 
 - It renders with test-renderer, passing `createRefValue`
   (`helpers/ref-values.ts`): `TextInput` refs get a `MockTextInputRef` that
-  holds text and selection; other host refs get a no-op native view.
+  holds text and selection (one input is focused at a time); other host refs
+  get a native view (`helpers/native-view.ts`) that keeps assigned values and
+  gesture recognizers.
 - It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`): the root
   layout context, loaded from NitroUI's sources by path because it isn't
-  exported, and a view controller stand-in with zero safe-area and keyboard
-  insets. Check `nitro-ui-renderer/src/renderRoot.ts` for new contexts when
+  exported, and a view controller stand-in (`helpers/fake-view-controller.ts`)
+  that reports the simulated device. It's type-checked against NitroUI's
+  `ViewController`, so spec changes fail the typecheck. Check `nitro-ui-renderer/src/renderRoot.ts` for new contexts when
   raising the NitroUI version.
 - Not supported: `List`, which needs NitroUI's own renderer for portals
   (`RendererContext`).
@@ -175,6 +180,28 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   `onBeforeTextChange`, `onTextChanged` and `onSelectionChanged` like on a
   device. `{Backspace}` and `{Enter}` are special keys.
 - Names follow NitroUI, not RNTL: `tap`, not `press`.
+
+## `device`
+
+`device` (`src/device.ts`) simulates changes around the app. Its state lives in
+`helpers/device-state.ts`, which the fake view controller, `Appearance` and
+`Keyboard` read, so NitroUI's own hooks (`useKeyboardInset()`,
+`useSafeAreaInsets()`, `useColorScheme()`) and listeners see it.
+
+- `setKeyboardInset`, `setSafeAreaInsets`, `setColorScheme` and `setSize` run
+  listeners inside `act()`, and only for values that changed.
+  `render(element, { device })` sets the starting state.
+- `setColorScheme` sets the system scheme. The app's
+  `Appearance.setColorScheme()` override wins until it's set back to `'auto'`.
+- `Keyboard.dismiss()` sets the keyboard inset to 0 and blurs the focused
+  input, unless `keepFocus` is set. Focusing an input doesn't show the
+  keyboard: tests set the inset explicitly.
+- The defaults match a portrait iPhone 17: 402 × 874 points, safe-area insets
+  of 62 at the top and 34 at the bottom, no keyboard, light. `cleanup` resets
+  them after each test. A `safeAreaInsets` value replaces the default insets,
+  so unset edges are 0.
+- Not simulated yet: hardware key presses (`addOnKeyPressedListener`) and
+  presenting view controllers.
 
 ## Conventions
 

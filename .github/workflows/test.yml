@@ -1,0 +1,46 @@
+name: Test
+
+# Reusable test jobs, called by `ci.yml` and `nightly.yml`.
+on:
+  workflow_call:
+    inputs:
+      nitro-ui:
+        description: "`pinned` (the version in bun.lock) or `latest` (NitroUI's latest release)"
+        type: string
+        required: true
+
+jobs:
+  bun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - if: inputs.nitro-ui == 'latest'
+        run: ./scripts/use-latest-nitro-ui.sh
+      - run: bun run typecheck
+      - run: bun run test:bun
+
+  # Jest and Vitest run on Node, proving the library works outside Bun.
+  node:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    name: node (Node ${{ matrix.node }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - if: inputs.nitro-ui == 'latest'
+        run: ./scripts/use-latest-nitro-ui.sh
+      - run: bun run test:jest
+      - run: bun run test:vitest

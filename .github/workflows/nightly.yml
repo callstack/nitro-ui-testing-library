@@ -1,0 +1,15 @@
+name: Nightly
+
+# Tests against NitroUI's latest release every night, so a new release is
+# caught even when nothing is pushed here.
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: test (NitroUI latest)
+    uses: ./.github/workflows/test.yml
+    with:
+      nitro-ui: latest

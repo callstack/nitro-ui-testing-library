@@ -50,7 +50,7 @@ the NitroUI ecosystem.
   Plain `bun test` runs only Bun's runner.
 - CI runs on GitHub Actions. The test jobs live in the reusable
   `.github/workflows/test.yml`, one job each for typecheck, `bun test`, and
-  Jest and Vitest on Node 22 and 24.
+  Jest and Vitest on Node 24.
   - `ci.yml` (pushes to `main` and PRs) runs the format check, then the tests
     twice: against the NitroUI version pinned in `bun.lock`, and against
     NitroUI's latest release (`scripts/use-latest-nitro-ui.sh`).

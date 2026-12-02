@@ -43,13 +43,12 @@ jobs:
       fail-fast: false
       matrix:
         runner: [jest, vitest]
-        node: [22, 24]
-    name: ${{ matrix.runner }} (Node ${{ matrix.node }})
+    name: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: package.json

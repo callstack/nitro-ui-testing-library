@@ -2,3 +2,6 @@
 # Strict, pnpm-style node_modules: code can only import declared dependencies,
 # so missing deps fail here instead of in users' projects.
 linker = "isolated"
+
+[test]
+root = "src"

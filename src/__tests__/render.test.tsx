@@ -11,7 +11,7 @@ test('renders NitroUI components to host elements', async () => {
   )
 
   expect(screen.root?.type).toBe('View')
-  expect(screen.getByText('Hello').props.fontWeight).toBe('bold')
+  expect(screen.getByText('Hello')).toHaveProp('fontWeight', 'bold')
 })
 
 test('returns the same result as screen', async () => {
@@ -26,8 +26,8 @@ test('rerender updates the tree in place', async () => {
 
   await screen.rerender(<Text fontWeight="regular">After</Text>)
   expect(screen.root).toBe(text)
-  expect(text?.props.fontWeight).toBe('regular')
-  expect(text?.children).toEqual(['After'])
+  expect(text).toHaveProp('fontWeight', 'regular')
+  expect(text).toHaveTextContent('After')
 })
 
 test('unmount removes the tree and runs effect cleanups', async () => {

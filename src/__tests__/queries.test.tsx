@@ -22,7 +22,7 @@ function Profile() {
 describe('*ByText', () => {
   test('matches string children', async () => {
     await render(<Profile />)
-    expect(screen.getByText('Ada Lovelace').props.fontWeight).toBe('bold')
+    expect(screen.getByText('Ada Lovelace')).toHaveProp('fontWeight', 'bold')
   })
 
   test('matches the `text` prop', async () => {
@@ -33,23 +33,23 @@ describe('*ByText', () => {
   test('supports regex and non-exact matching', async () => {
     await render(<Profile />)
     expect(screen.getAllByText(/^Note \d$/)).toHaveLength(2)
-    expect(screen.getByText('lovelace', { exact: false }).children).toEqual(['Ada Lovelace'])
+    expect(screen.getByText('lovelace', { exact: false })).toHaveTextContent('Ada Lovelace')
   })
 
   test('normalizes whitespace by default, or with a custom normalizer', async () => {
     await render(<Text>{'  Hello\n  world  '}</Text>)
-    expect(screen.queryByText('Hello world')).not.toBeNull()
-    expect(screen.queryByText('Hello world', { normalizer: (text) => text })).toBeNull()
+    expect(screen.queryByText('Hello world')).toBeOnTheScreen()
+    expect(screen.queryByText('Hello world', { normalizer: (text) => text })).not.toBeOnTheScreen()
   })
 
   test('matches interpolated children as one string', async () => {
     await render(<Text>Count: {String(3)}</Text>)
-    expect(screen.queryByText('Count: 3')).not.toBeNull()
+    expect(screen.queryByText('Count: 3')).toBeOnTheScreen()
   })
 
   test('queryBy returns null when missing', async () => {
     await render(<Profile />)
-    expect(screen.queryByText('Grace Hopper')).toBeNull()
+    expect(screen.queryByText('Grace Hopper')).not.toBeOnTheScreen()
     expect(screen.queryAllByText('Grace Hopper')).toEqual([])
   })
 
@@ -84,7 +84,7 @@ describe('*ByPlaceholderText and *ByDisplayValue', () => {
     await render(<Profile />)
     const email = screen.getByPlaceholderText('Email')
     expect(screen.getByDisplayValue('ada@example.com')).toBe(email)
-    expect(screen.getByPlaceholderText('Bio').props.multiline).toBe(true)
+    expect(screen.getByPlaceholderText('Bio')).toHaveProp('multiline', true)
     expect(screen.getAllByPlaceholderText(/e/i)).toHaveLength(1)
   })
 
@@ -99,7 +99,7 @@ describe('within', () => {
     await render(<Profile />)
     const scrollView = screen.getByText('Note 1').parent!
     expect(within(scrollView).getAllByText(/Note/)).toHaveLength(2)
-    expect(within(scrollView).queryByText('Ada Lovelace')).toBeNull()
+    expect(within(scrollView).queryByText('Ada Lovelace')).not.toBeOnTheScreen()
   })
 })
 
@@ -112,7 +112,7 @@ describe('render result', () => {
   test('queries follow rerenders', async () => {
     await render(<Text>Before</Text>)
     await screen.rerender(<Text>After</Text>)
-    expect(screen.queryByText('Before')).toBeNull()
-    expect(screen.queryByText('After')).not.toBeNull()
+    expect(screen.queryByText('Before')).not.toBeOnTheScreen()
+    expect(screen.queryByText('After')).toBeOnTheScreen()
   })
 })

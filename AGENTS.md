@@ -120,7 +120,7 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 - Not supported: `List`, which needs NitroUI's own renderer for portals
   (`RendererContext`).
 
-## Queries and `waitFor`
+## Queries, matchers and `waitFor`
 
 - Queries follow React Native Testing Library v14 (`src/queries/`): `*ByText`,
   `*ByPlaceholderText` and `*ByDisplayValue`, each in `getBy`, `getAllBy`,
@@ -132,9 +132,21 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   with real timers, or advances fake timers inside `act()` when they're on.
   Fake timers are detected the same way on every runner (`setTimeout.clock`).
   Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Each
-  setup entry registers
-  its runner's timer API (`helpers/timers.ts`), so Vitest works without a
-  global `jest`.
+  setup entry registers its runner's timer API (`helpers/timers.ts`), so Vitest
+  works without a global `jest`.
+- Matchers (`src/matchers/`) follow RNTL v14 where NitroUI allows:
+  `toBeOnTheScreen`, `toBeEmptyElement`, `toContainElement`,
+  `toHaveTextContent`, `toHaveDisplayValue`, `toHaveProp` and `toHaveStyle`,
+  plus NitroUI's `toHaveLayout`. The other RNTL matchers need accessibility
+  props. They use only the parts of a matcher's `this` that Jest, Vitest and
+  Bun share, and write the first message line by hand, because
+  `utils.matcherHint` differs between runners. `register()` adds them to
+  `expect`: the Vitest and Bun setup entries pass their `expect`, and on Jest
+  the `index.ts` import finds the global one.
+- Matcher types: `matchers/types.ts` extends Jest's global `jest.Matchers`
+  (imported by `index.ts`). `vitest-types.ts` and `bun-types.ts` extend
+  `vitest` and `bun:test`, and are imported only by their setup entries, so
+  each runner's types are needed only on that runner.
 
 ## Conventions
 

@@ -23,6 +23,7 @@ export {
 export type { NitroUIMatchers } from './matchers/types'
 export { render, type RenderOptions, type RenderResult } from './render'
 export { screen } from './screen'
+export { userEvent, type LongPressOptions, type PanOptions } from './user-event'
 export { waitFor, type WaitForOptions } from './wait-for'
 export { within, type BoundQueries } from './within'
 export type { JsonElement, TestInstance } from 'test-renderer'

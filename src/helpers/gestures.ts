@@ -13,6 +13,7 @@ export const GestureState = {
   Failed: 5,
 } as const
 
+type Point = { x: number; y: number }
 type Handler<Recognizer> = (recognizer: Recognizer, view: unknown) => void
 type ShouldBegin<Recognizer> = (recognizer: Recognizer, view: unknown) => boolean
 
@@ -41,15 +42,24 @@ class LongPressGestureRecognizer extends GestureRecognizer {
 }
 
 class PanGestureRecognizer extends GestureRecognizer {
+  minimumNumberOfTouches = 1
+  maximumNumberOfTouches = Number.POSITIVE_INFINITY
   onPan?: Handler<PanGestureRecognizer>
   gestureRecognizerShouldBegin?: ShouldBegin<PanGestureRecognizer>
 
-  translation() {
-    return { x: 0, y: 0 }
+  /** Set by `userEvent.pan()` while a pan runs. */
+  currentTranslation: Point = { x: 0, y: 0 }
+  /** Set by `userEvent.pan()` while a pan runs, in points per second. */
+  currentVelocity: Point = { x: 0, y: 0 }
+
+  // The view argument picks the coordinate space on a device. Fake pans have
+  // no transforms to account for, so every view gets the same values.
+  translation(_inParent?: unknown): Point {
+    return { ...this.currentTranslation }
   }
 
-  velocity() {
-    return { x: 0, y: 0 }
+  velocity(_inParent?: unknown): Point {
+    return { ...this.currentVelocity }
   }
 }
 

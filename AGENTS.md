@@ -148,6 +148,30 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   `vitest` and `bun:test`, and are imported only by their setup entries, so
   each runner's types are needed only on that runner.
 
+## `userEvent`
+
+`userEvent` (`src/user-event/`) simulates what a user does on a device. There's
+no `fireEvent`: NitroUI handlers live on gesture recognizers and the native
+`TextInput`, not on host props, so the realistic path is the only one. There's
+no `userEvent.setup()` either, since there's no state or option to keep.
+
+- `tap`, `longPress` and `pan` run the recognizers a touch would reach
+  (`dispatch-gesture.ts`): from the `gestureRecognizers` prop, or attached
+  with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
+  records them). The deepest accepting recognizer wins. Disabled ones and ones
+  whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
+  `isUserInteractionEnabled={false}` sends the touch to the view below. They
+  throw when no recognizer for the gesture exists at all, since that's almost
+  always a test mistake, but do nothing when one exists and can't run.
+- `tap` also runs a `LongPressGestureRecognizer` with
+  `minimumPressDuration = 0`, NitroUI's documented pressable pattern.
+- `longPress` and `pan` wait (`user-event/wait.ts`): in real time, or by
+  advancing fake timers when they're on.
+- `type` edits the `MockTextInputRef`, so each character goes through
+  `onBeforeTextChange`, `onTextChanged` and `onSelectionChanged` like on a
+  device. `{Backspace}` and `{Enter}` are special keys.
+- Names follow NitroUI, not RNTL: `tap`, not `press`.
+
 ## Conventions
 
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/):

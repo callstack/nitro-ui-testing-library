@@ -2,7 +2,7 @@ import type { TestInstance } from 'test-renderer'
 
 import { HOST_TEXT_INPUT } from './host-components'
 import { createMockTextInputRef } from './mock-text-input-ref'
-import { createNativeStub } from './native-stub'
+import { createNativeView } from './native-view'
 
 /**
  * What a ref to a NitroUI host element receives under test (test-renderer's
@@ -11,8 +11,10 @@ import { createNativeStub } from './native-stub'
  *
  * - `TextInput`: a `MockTextInputRef` that holds text, selection and
  *   listeners. NitroUI's real `TextInput` wires its props to it.
- * - Any other host: a no-op native view, so calls like
- *   `ref.current.animate(...).startAnimation()` work.
+ * - Any other host: a native view that keeps what's assigned to it (such as
+ *   `isUserInteractionEnabled`) and the recognizers passed to
+ *   `setGestureRecognizers()`. Other calls, like
+ *   `ref.current.animate(...).startAnimation()`, are no-ops.
  *
  * test-renderer calls this once per host element and reuses the result for
  * every ref and for `instance.refValue`.
@@ -25,5 +27,5 @@ export function createRefValue(instance: TestInstance): object {
       instance.props.initialText ?? '',
     )
   }
-  return createNativeStub(`View(${instance.type})`)
+  return createNativeView(`View(${instance.type})`)
 }

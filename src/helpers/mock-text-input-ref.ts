@@ -31,6 +31,8 @@ export class MockTextInputRef {
   markedTextRange?: TextRange
   placeholder?: string
   isFocused = false
+  /** Recognizers attached with `setGestureRecognizers()`, as on any native view. */
+  gestureRecognizers?: unknown[]
 
   private beforeTextChange?: (edit: TextInputEdit) => string
   private readonly textListeners = new Set<Listener<TextInputChange>>()
@@ -52,6 +54,10 @@ export class MockTextInputRef {
         end: clamp(this.selectedTextRange.end),
       }
     }
+  }
+
+  setGestureRecognizers(recognizers?: unknown[]) {
+    this.gestureRecognizers = recognizers
   }
 
   setOnBeforeTextChange(callback: ((edit: TextInputEdit) => string) | undefined) {

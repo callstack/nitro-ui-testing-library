@@ -87,7 +87,12 @@ export async function setRecognizerState(
   handler: () => void,
 ): Promise<void> {
   recognizer.state = state
-  await act(handler)
+  // Native code ignores what handlers return. Passing a returned promise to
+  // `act()` would wait for it, deadlocking when it settles only after the
+  // gesture, e.g. an async submit the test resolves later.
+  await act(() => {
+    handler()
+  })
 }
 
 function checkHostElement(element: TestInstance, caller: string) {

@@ -157,6 +157,16 @@ describe('tap', () => {
     expect(taps).toBe(1)
   })
 
+  test("doesn't wait for a promise the handler returns", async () => {
+    let finish = () => {}
+    const tap = createTap((() => new Promise<void>((resolve) => (finish = resolve))) as never)
+    await render(<Text gestureRecognizers={[tap]}>Submit</Text>)
+
+    // Would never resolve if `tap()` waited for the handler's promise.
+    await userEvent.tap(screen.getByText('Submit'))
+    finish()
+  })
+
   test('throws when nothing could receive the tap', async () => {
     await render(<Text>Plain</Text>)
     await expect(userEvent.tap(screen.getByText('Plain'))).rejects.toThrow(

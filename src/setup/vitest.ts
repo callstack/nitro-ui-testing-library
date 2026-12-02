@@ -3,9 +3,12 @@
 import './native-globals'
 
 import { nitroUIRuntimePath } from './nitro-packages'
+import { register } from './register'
 
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 
 // `nitro-ui-runtime` replaces console, timers and microtasks with Hermes
 // bindings. Node already provides these, so skip it entirely.
 vi.doMock(nitroUIRuntimePath, () => ({}))
+
+register({ afterEach })

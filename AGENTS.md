@@ -62,6 +62,15 @@ the NitroUI ecosystem.
 - Each runner loads the setup entry the way an app would, through the package's
   own exports (`nitro-ui-testing-library/jest-setup`, `/vitest-setup`,
   `/bun-setup`).
+- Vitest clears mock calls before every test (`clearMocks` defaults to `true`
+  in Vitest 5), Jest and Bun don't. To check something across tests, use a
+  plain variable, not a `jest.fn()`.
+- `bun test` can't format snapshots yet (no `expect.addSnapshotSerializer` in
+  Bun 1.4.5), so JSX snapshots of `toJSON()` print as raw JSON on Bun. Support
+  is expected in an upcoming Bun release: keep snapshot formatting pluggable and
+  skip JSX-snapshot tests on Bun rather than working around it.
+- Until queries are ported, tests find host elements with
+  `test/find-host.ts`. Replace it with `screen.getBy*` once queries exist.
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun
@@ -81,6 +90,19 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 - `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
   only resolve them from `nitro-ui-renderer`'s location. Load and mock them
   through `setup/nitro-packages.ts`, by resolved path, never by bare name.
+
+`render()` replaces what NitroUI's `renderRoot()` does on a device:
+
+- It renders with test-renderer, passing `createRefValue`
+  (`helpers/ref-values.ts`): `TextInput` refs get a `MockTextInputRef` that
+  holds text and selection; other host refs get a no-op native view.
+- It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`): the root
+  layout context, loaded from NitroUI's sources by path because it isn't
+  exported, and a view controller stand-in with zero safe-area and keyboard
+  insets. Check `nitro-ui-renderer/src/renderRoot.ts` for new contexts when
+  raising the NitroUI version.
+- Not supported: `List`, which needs NitroUI's own renderer for portals
+  (`RendererContext`).
 
 ## Conventions
 

@@ -1,4 +1,7 @@
 // Jest `setupFiles` entry: `setupFiles: ['nitro-ui-testing-library/jest-setup']`.
+//
+// Jest installs `afterEach` after `setupFiles` run, so cleanup is registered
+// when a test file imports the library instead (see `index.ts`).
 import './native-globals'
 
 import { nitroUIRuntimePath } from './nitro-packages'

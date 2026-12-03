@@ -15,13 +15,13 @@ type Options = RenderOptions & {
 
 export async function renderWithProviders(
   element: ReactElement,
-  { store = createStore(), ...options }: Options = {},
+  { store = createStore(), wrapper: Wrapper, ...options }: Options = {},
 ) {
   const result = await render(element, {
     ...options,
-    wrapper: ({ children }) => (
+    wrapper: ({ children }: { children: ReactElement }) => (
       <StoreProvider store={store}>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>{Wrapper ? <Wrapper>{children}</Wrapper> : children}</ThemeProvider>
       </StoreProvider>
     ),
   })

@@ -1,8 +1,15 @@
-<h1>NitroUI Testing Library<br><big>🐆</big></h1>
+<h1>NitroUI Testing Library<br><big><big><big><big>🐆</big></big></big></big></h1>
 
-NitroUI Testing Library is a [Testing Library](https://testing-library.com) implementation for the [NitroUI](https://nitro-ui.com/) framework. It renders components with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) and simulates the NitroUI runtime around them, so tests run in Node or Bun without a device or simulator.
+Test [NitroUI](https://nitro-ui.com/) apps the way users use them, without a device or simulator.
 
-The API follows [React Native Testing Library](https://github.com/callstack/react-native-testing-library), so it will feel familiar if you've used RNTL or React Testing Library. NitroUI and this library are both 0.x, so only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.3.0.
+**[📖 Documentation](https://oss.callstack.com/nitro-ui-testing-library/)** · [Quick Start](https://oss.callstack.com/nitro-ui-testing-library/docs/start/quick-start) · [API reference](https://oss.callstack.com/nitro-ui-testing-library/docs/api) · [Cookbook](https://oss.callstack.com/nitro-ui-testing-library/cookbook/)
+
+## ✨ Why
+
+- **Familiar API**: follows [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), so if you've used RNTL or React Testing Library you already know it.
+- **Fast and simple**: tests run in Node or Bun on [Vitest](https://vitest.dev), [`bun test`](https://bun.com/docs/cli/test) or [Jest](https://jestjs.io). No app builds, simulators or devices.
+- **Realistic interactions**: `userEvent.tap()` and `userEvent.type()` go through NitroUI's gesture recognizers and native text input events, like a real touch or keystroke.
+- **Simulated device**: change the keyboard, safe-area insets, color scheme or screen size, and NitroUI's own hooks see it.
 
 ## 📦 Installation
 
@@ -10,88 +17,16 @@ The API follows [React Native Testing Library](https://github.com/callstack/reac
 bun add --dev nitro-ui-testing-library
 ```
 
-Peer dependencies: `nitro-ui-renderer` (>= 0.3.0) and `react` (^19.3.0, the version NitroUI uses).
+Then add the setup entry for your test runner: see [Test runner setup](https://oss.callstack.com/nitro-ui-testing-library/docs/start/quick-start#test-runner-setup) for Vitest (recommended), Bun and Jest.
 
-## 🏃 Test runners
+Only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.3.0 with React 19.3.
 
-Vitest, Bun test and Jest are all supported. Vitest is the recommended runner for now. Bun test still lacks a few things, such as snapshot formatting, which should improve over time. Add the setup entry for your runner. It mocks NitroUI's native modules, cleans up after each test and adds the custom matchers.
-
-**Vitest** (`vitest.config.ts`):
-
-```ts
-import { defineConfig } from 'vitest/config'
-
-export default defineConfig({
-  test: {
-    // Lets tests use `test` and `expect` without importing them.
-    globals: true,
-    setupFiles: ['nitro-ui-testing-library/vitest-setup'],
-    // NitroUI packages ship TypeScript sources, so compile them too.
-    server: { deps: { inline: [/nitro-ui-/] } },
-  },
-})
-```
-
-**Bun test** (`bunfig.toml`):
-
-```toml
-[test]
-preload = ["nitro-ui-testing-library/bun-setup"]
-```
-
-**Jest** (`jest.config.cjs`):
-
-```js
-module.exports = {
-  testEnvironment: 'node',
-  setupFiles: ['nitro-ui-testing-library/jest-setup'],
-  // NitroUI packages ship TypeScript sources, so compile them too.
-  transformIgnorePatterns: [
-    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
-  ],
-}
-```
-
-Jest compiles TypeScript and JSX with Babel:
-
-```sh
-bun add --dev jest babel-jest @babel/core @babel/preset-env @babel/preset-typescript @babel/preset-react @babel/plugin-syntax-decorators
-```
-
-```js
-// babel.config.cjs
-module.exports = {
-  presets: [
-    ['@babel/preset-env', { targets: { node: 'current' } }],
-    '@babel/preset-typescript',
-    ['@babel/preset-react', { runtime: 'automatic' }],
-  ],
-  // NitroUI's native module specs use decorators.
-  plugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]],
-}
-```
-
-**TypeScript**: the NitroUI template's `tsconfig.json` loads no global types, so add your runner's test types. On Vitest and Bun, also add the setup entry, which adds the matcher types (on Jest, importing the library adds them):
-
-```jsonc
-{
-  "extends": "nitro-ui-cli/tsconfig.json",
-  "compilerOptions": {
-    // Jest:   ["jest"] (with @types/jest)
-    // Vitest: ["vitest/globals", "nitro-ui-testing-library/vitest-setup"]
-    // Bun:    ["bun", "bun-types/test-globals", "nitro-ui-testing-library/bun-setup"] (with @types/bun)
-    "types": ["vitest/globals", "nitro-ui-testing-library/vitest-setup"],
-  },
-  "include": ["src"],
-}
-```
-
-See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
-
-## ✨ Example
+## 🧪 Example
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
+
+import { Counter } from '../Counter'
 
 test('counts taps', async () => {
   await render(<Counter />)
@@ -103,21 +38,18 @@ test('counts taps', async () => {
 })
 ```
 
-## 🧰 API
+See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
 
-- **`render(element, { wrapper?, device? })`**: renders a component (async, so `await` it). Returns the queries plus `rerender`, `unmount`, `toJSON`, `container` and `root`.
-- **`screen`**: the queries for the most recent render.
-- **Queries**: `ByText`, `ByPlaceholderText` and `ByDisplayValue`, each in `getBy`, `getAllBy`, `queryBy`, `queryAllBy`, `findBy` and `findAllBy` variants. Text matches take a string or regex, with `exact` and `normalizer` options.
-- **`within(element)`**: queries scoped to part of the tree.
-- **`userEvent`**: simulates real interactions: `tap(element)`, and `type(element, text)` with `{Backspace}` and `{Enter}` support. Elements blocked by `isUserInteractionEnabled={false}` don't respond.
-- **`device`**: simulates the environment around the app: `setKeyboardInset`, `setSafeAreaInsets`, `setColorScheme` and `setSize`. It resets after each test.
-- **`waitFor(callback, options?)`**: retries until the callback stops throwing.
-- **`act`** and **`cleanup`**: rarely needed directly. Cleanup runs automatically after each test.
-- **Matchers**: `toBeMounted`, `toBeEmptyElement`, `toContainElement`, `toHaveTextContent`, `toHaveDisplayValue`, `toHaveProp`, `toHaveStyle` and `toHaveLayout`.
+## 📚 Learn more
+
+- [Introduction](https://oss.callstack.com/nitro-ui-testing-library/docs/start/intro): how it compares to end-to-end tests
+- [API reference](https://oss.callstack.com/nitro-ui-testing-library/docs/api): [`render`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/render), [queries](https://oss.callstack.com/nitro-ui-testing-library/docs/api/queries), [matchers](https://oss.callstack.com/nitro-ui-testing-library/docs/api/matchers), [`userEvent`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/user-event) and [`device`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/device)
+- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
+- [Cookbook](https://oss.callstack.com/nitro-ui-testing-library/cookbook/): recipes for async events, custom render, keyboard, safe area and dark mode
 
 ## 🤝 Contributing
 
-This repo is a monorepo. The library lives in [`packages/testing-library`](https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/testing-library), and [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) is an app that uses it like yours would.
+The library lives in [`packages/testing-library`](https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/testing-library).
 
 ```sh
 bun install

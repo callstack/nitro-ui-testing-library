@@ -113,7 +113,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   - `nightly.yml` runs the tests against NitroUI's latest release every night,
     so a new release is caught even when nothing is pushed.
   - `docs.yml` builds the website and publishes it to GitHub Pages on every
-    push to `main`, at `https://callstack.github.io/nitro-ui-testing-library/`.
+    push to `main`, at `https://oss.callstack.com/nitro-ui-testing-library/`.
   - To try a specific NitroUI version locally, run
     `NITRO_UI_VERSION=x.y.z ./scripts/use-latest-nitro-ui.sh`, then revert
     the `package.json` files and `bun.lock`. Add new packages that depend on

@@ -13,10 +13,10 @@ The setup entry for your runner wasn't loaded, so NitroUI tried to reach native 
 
 ## Invalid hook call
 
-React hooks break when the app and NitroUI load different copies of React. Install the exact React version `nitro-ui-renderer` depends on:
+React hooks break when the app and NitroUI load different copies of React. Install the exact React version your installed `nitro-ui-renderer` depends on. Find it in `node_modules/nitro-ui-renderer/package.json`, or run:
 
 ```bash
-npm view nitro-ui-renderer dependencies.react
+npm view nitro-ui-renderer@<installed version> dependencies.react
 ```
 
 ## `tap() found no TapGestureRecognizer it could trigger`

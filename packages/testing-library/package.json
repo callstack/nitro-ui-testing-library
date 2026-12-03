@@ -1,0 +1,109 @@
+{
+  "name": "nitro-ui-testing-library",
+  "version": "0.1.0",
+  "description": "Testing Library for NitroUI apps, built on test-renderer.",
+  "keywords": [
+    "bun",
+    "jest",
+    "mobile",
+    "native",
+    "nitro-ui",
+    "nitroui",
+    "react",
+    "test-renderer",
+    "testing",
+    "testing-library",
+    "vitest"
+  ],
+  "homepage": "https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/testing-library#readme",
+  "bugs": {
+    "url": "https://github.com/callstack/nitro-ui-testing-library/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/callstack/nitro-ui-testing-library.git",
+    "directory": "packages/testing-library"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./jest-setup": {
+      "import": {
+        "types": "./dist/jest-setup.d.mts",
+        "default": "./dist/jest-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/jest-setup.d.cts",
+        "default": "./dist/jest-setup.cjs"
+      }
+    },
+    "./vitest-setup": {
+      "import": {
+        "types": "./dist/vitest-setup.d.mts",
+        "default": "./dist/vitest-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/vitest-setup.d.cts",
+        "default": "./dist/vitest-setup.cjs"
+      }
+    },
+    "./bun-setup": {
+      "import": {
+        "types": "./dist/bun-setup.d.mts",
+        "default": "./dist/bun-setup.mjs"
+      },
+      "require": {
+        "types": "./dist/bun-setup.d.cts",
+        "default": "./dist/bun-setup.cjs"
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepack": "cp ../../README.md ../../LICENSE .",
+    "typecheck": "tsc --noEmit",
+    "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
+    "test:jest": "jest",
+    "test:vitest": "vitest run",
+    "test:bun": "bun test"
+  },
+  "dependencies": {
+    "pretty-format": "^30.5.1",
+    "test-renderer": "^1.3.2"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.4",
+    "@babel/plugin-syntax-decorators": "^8.0.1",
+    "@babel/preset-env": "^8.1.4",
+    "@babel/preset-react": "^8.0.1",
+    "@babel/preset-typescript": "^8.0.7",
+    "@types/bun": "^1.4.5",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "19.3.0",
+    "babel-jest": "^30.5.2",
+    "jest": "^30.5.2",
+    "nitro-ui-renderer": "0.3.0",
+    "react": "19.3.0",
+    "tsdown": "0.23.8",
+    "typescript": "7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "nitro-ui-renderer": ">=0.3.0",
+    "react": "^19.3.0"
+  }
+}

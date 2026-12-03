@@ -10,6 +10,26 @@ Native). It renders components with
 [test-renderer](https://github.com/mdjastrzebski/test-renderer) and supports Jest,
 Vitest and Bun's test runner.
 
+## Layout
+
+The repo is a Bun workspace monorepo. More packages are coming.
+
+- `packages/*`: the published packages, all released together with one
+  version. Each has its own `package.json`, build, typecheck and tests.
+  Folder names drop the `nitro-ui-` prefix of the npm name.
+  - `packages/testing-library`: the library. Paths in the sections
+    on tests and the library below (`src/`, `test/`, runner configs) are
+    relative to it. The root `README.md` is its README too: its `prepack`
+    script copies the root `README.md` and `LICENSE` into the package
+    (gitignored there), so npm shows the same page. Edit the root files, and
+    use absolute GitHub URLs for links to repo files, since relative links
+    break on npm. A new package writes its own short README and copies only
+    `LICENSE`.
+- `examples/*`: private apps that use the built packages like an app would.
+- The root is private. It holds the shared tooling (oxfmt, release-it, CI,
+  `scripts/`) and the release version, and its scripts run each task across
+  the packages with `bun run --filter`.
+
 ## Status
 
 This repository is being ported, step by step, from the proof of concept at
@@ -21,8 +41,8 @@ reviewed steps, rather than copying it wholesale.
 
 - **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.3.0).
   NitroUI and this library are both 0.x and change quickly, so raise the
-  minimum supported version (the `peerDependencies` range and the exact
-  devDependency) whenever we move to a newer NitroUI, and re-create
+  minimum supported version (the package's `peerDependencies` range and
+  exact devDependency) whenever we move to a newer NitroUI, and re-create
   `examples/basic` from the new template. Don't keep compatibility
   code for older NitroUI versions.
 - **React:** pin the devDependency to the exact version `nitro-ui-renderer`
@@ -37,24 +57,38 @@ reviewed steps, rather than copying it wholesale.
 This repo uses [Bun](https://bun.com) as its package manager, like the rest of
 the NitroUI ecosystem.
 
-- Install dependencies: `bun install`. `bunfig.toml` sets the isolated linker,
-  so code can only import dependencies declared in `package.json`. Don't switch
-  it to hoisted to work around a missing dependency: declare the dependency.
+Run these from the root, where they cover every package. A package's own
+scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
+`test:bun`) work the same from its directory.
+
+- Install dependencies: `bun install`. The root `bunfig.toml` sets the
+  isolated linker, so code can only import dependencies declared in its own
+  package's `package.json`. Don't switch it to hoisted to work around a
+  missing dependency: declare the dependency. The root only declares the
+  shared tooling; build and test tools belong to each package.
 - Typecheck: `bun run typecheck`
-- Build: `bun run build` runs [tsdown](https://tsdown.dev) (`tsdown.config.ts`),
-  which writes ESM and CommonJS (for Jest) with type declarations to `dist/`.
-  The package exports point at `dist/`, so build before running the example
-  app (`bun run test:examples` does).
+- Build: `bun run build` runs each package's build. The library uses
+  [tsdown](https://tsdown.dev) (`tsdown.config.ts`), which writes ESM and
+  CommonJS (for Jest) with type declarations to `dist/`. The package exports
+  point at `dist/`, so build before running the example app
+  (`bun run test:examples` does).
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
-  Plain `bun test` runs only Bun's runner.
+  Plain `bun test` works only in a package's directory, where its
+  `bunfig.toml` sets the preload.
 - Run every check (format, typecheck, tests, example app): `bun run validate`.
 - Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
   `.release-it.json`): it runs `validate`, bumps the version, builds, writes
-  the changelog from Conventional Commits, tags, publishes to npm and creates
-  the GitHub release.
+  the changelog from Conventional Commits, publishes to npm, tags and creates
+  the GitHub release. Every public package in `packages/` is released with
+  the same version, kept in the root `package.json`:
+  `scripts/release-packages.js`, a local release-it plugin, copies it to each
+  package, updates `bun.lock` and publishes them with `bun publish` (which
+  replaces `workspace:` ranges with real versions). New packages need no
+  release setup, but must start at the current version. Try it with
+  `bun run release --dry-run`.
 - CI runs on GitHub Actions. The test jobs live in the reusable
   `.github/workflows/test.yml`, one job each for typecheck, `bun test`, and
   Jest and Vitest on Node 24.
@@ -65,7 +99,8 @@ the NitroUI ecosystem.
     so a new release is caught even when nothing is pushed.
   - To try a specific NitroUI version locally, run
     `NITRO_UI_VERSION=x.y.z ./scripts/use-latest-nitro-ui.sh`, then revert
-    `package.json` and `bun.lock`.
+    the `package.json` files and `bun.lock`. Add new packages that depend on
+    NitroUI to the script.
 
 ## Example app
 
@@ -80,7 +115,7 @@ NitroUI.
 - Re-create it from the template whenever the NitroUI template changes,
   usually when raising the NitroUI version. The steps and the deliberate
   changes from the template are in `examples/basic/README.md`.
-- Its NitroUI packages and React must match the root's exact versions: the
+- Its NitroUI packages and React must match the library's exact versions: the
   library and the app share one `nitro-ui-renderer` and one React only when
   the versions are the same. `scripts/use-latest-nitro-ui.sh` updates both.
 - The template's `App` isn't tested, because `nitro-ui-navigation` isn't

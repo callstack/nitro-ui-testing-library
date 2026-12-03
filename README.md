@@ -86,7 +86,7 @@ module.exports = {
 }
 ```
 
-See [`examples/basic`](examples/basic) for a complete NitroUI app tested on all three runners.
+See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
 
 ## ✨ Example
 
@@ -117,12 +117,15 @@ test('counts taps', async () => {
 
 ## 🤝 Contributing
 
+This repo is a monorepo. The library lives in [`packages/testing-library`](https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/testing-library), and [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) is an app that uses it like yours would.
+
 ```sh
 bun install
-bun run test   # Jest, Vitest and bun test
+bun run test       # Jest, Vitest and bun test, in every package
+bun run validate   # format, typecheck, tests and the example app
 ```
 
-See [`AGENTS.md`](AGENTS.md) for more on the repo's setup.
+See [`AGENTS.md`](https://github.com/callstack/nitro-ui-testing-library/blob/main/AGENTS.md) for more on the repo's setup.
 
 ## License
 

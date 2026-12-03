@@ -15,7 +15,7 @@ react=$(npm view "nitro-ui-renderer@$version" dependencies.react)
 
 echo "Using nitro-ui-renderer@$version with react@$react"
 (
-  cd packages/nitro-ui-testing-library
+  cd packages/testing-library
   bun add --dev --exact "nitro-ui-renderer@$version" "react@$react"
 )
 

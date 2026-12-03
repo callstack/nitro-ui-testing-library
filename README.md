@@ -4,9 +4,9 @@
 
 ## 📦 Packages
 
-| Package                                                         | Description                          |
-| --------------------------------------------------------------- | ------------------------------------ |
-| [`nitro-ui-testing-library`](packages/nitro-ui-testing-library) | Render, query and interact with apps |
+| Package                                                | Description                          |
+| ------------------------------------------------------ | ------------------------------------ |
+| [`nitro-ui-testing-library`](packages/testing-library) | Render, query and interact with apps |
 
 See [`examples/basic`](examples/basic) for a complete NitroUI app tested on all three runners.
 

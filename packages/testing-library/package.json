@@ -15,7 +15,7 @@
     "testing-library",
     "vitest"
   ],
-  "homepage": "https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/nitro-ui-testing-library#readme",
+  "homepage": "https://github.com/callstack/nitro-ui-testing-library/tree/main/packages/testing-library#readme",
   "bugs": {
     "url": "https://github.com/callstack/nitro-ui-testing-library/issues"
   },
@@ -23,7 +23,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/callstack/nitro-ui-testing-library.git",
-    "directory": "packages/nitro-ui-testing-library"
+    "directory": "packages/testing-library"
   },
   "files": [
     "dist"

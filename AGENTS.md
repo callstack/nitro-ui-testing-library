@@ -16,7 +16,8 @@ The repo is a Bun workspace monorepo. More packages are coming.
 
 - `packages/*`: the published packages, all released together with one
   version. Each has its own `package.json`, build, typecheck and tests.
-  - `packages/nitro-ui-testing-library`: the library. Paths in the sections
+  Folder names drop the `nitro-ui-` prefix of the npm name.
+  - `packages/testing-library`: the library. Paths in the sections
     on tests and the library below (`src/`, `test/`, runner configs) are
     relative to it.
 - `examples/*`: private apps that use the built packages like an app would.

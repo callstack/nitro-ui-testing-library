@@ -25,7 +25,8 @@ export async function renderWithProviders(
       </StoreProvider>
     ),
   })
-  return { ...result, store }
+  // Not a spread: `root` and `container` are getters that follow rerenders.
+  return Object.assign(result, { store })
 }
 ```
 

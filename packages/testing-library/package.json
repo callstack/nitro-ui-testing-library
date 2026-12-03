@@ -73,6 +73,7 @@
   },
   "scripts": {
     "build": "tsdown",
+    "prepack": "cp ../../README.md ../../LICENSE .",
     "typecheck": "tsc --noEmit",
     "test": "bun run test:jest && bun run test:vitest && bun run test:bun",
     "test:jest": "jest",

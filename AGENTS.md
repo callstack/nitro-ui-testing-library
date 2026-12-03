@@ -19,7 +19,12 @@ The repo is a Bun workspace monorepo. More packages are coming.
   Folder names drop the `nitro-ui-` prefix of the npm name.
   - `packages/testing-library`: the library. Paths in the sections
     on tests and the library below (`src/`, `test/`, runner configs) are
-    relative to it.
+    relative to it. The root `README.md` is its README too: its `prepack`
+    script copies the root `README.md` and `LICENSE` into the package
+    (gitignored there), so npm shows the same page. Edit the root files, and
+    use absolute GitHub URLs for links to repo files, since relative links
+    break on npm. A new package writes its own short README and copies only
+    `LICENSE`.
 - `examples/*`: private apps that use the built packages like an app would.
 - The root is private. It holds the shared tooling (oxfmt, release-it, CI,
   `scripts/`) and the release version, and its scripts run each task across

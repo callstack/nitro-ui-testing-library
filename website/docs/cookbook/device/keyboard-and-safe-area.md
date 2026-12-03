@@ -9,6 +9,8 @@ A message bar pinned to the bottom of the screen. It sits above the home indicat
 ```tsx title="Composer.tsx"
 import { TextInput, useKeyboardInset, useSafeAreaInsets, View } from 'nitro-ui-renderer'
 
+import { Button } from './Button'
+
 export function Composer({ onSend }: { onSend: () => void }) {
   const { bottom } = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()

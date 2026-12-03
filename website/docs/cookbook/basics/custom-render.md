@@ -35,6 +35,8 @@ Use it like `render`. `screen` still works, since it holds the latest render:
 ```tsx title="Cart.test.tsx"
 import { screen } from 'nitro-ui-testing-library'
 
+import { Cart } from '../src/Cart'
+import { createStore } from '../src/store'
 import { renderWithProviders } from '../test-utils'
 
 test('shows the items in the cart', async () => {

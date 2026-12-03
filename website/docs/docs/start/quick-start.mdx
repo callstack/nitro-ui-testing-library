@@ -13,12 +13,6 @@ The library has peer dependencies on `nitro-ui-renderer` (0.3.0 or newer) and `r
 
 ## Test runner setup
 
-Jest, Vitest and `bun test` are all supported. Each runner loads the library's setup entry for that runner, which:
-
-- mocks NitroUI's native modules, so NitroUI loads without a device,
-- cleans up after each test: unmounts what was rendered and resets the simulated [device](/docs/api/device),
-- adds the [matchers](/docs/api/matchers) to `expect`.
-
 <RunnerTabs>
 <RunnerTab runner="vitest">
 

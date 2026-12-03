@@ -2,20 +2,21 @@
   "hooks": {
     "before:init": "bun run validate",
     "after:bump": "bun run build",
-    "after:release": "echo Successfully released ${name} v${version} to ${repo.repository}."
+    "after:release": "echo Successfully released v${version} to ${repo.repository}."
   },
   "git": {
     "commitMessage": "chore: release v${version}",
     "tagName": "v${version}"
   },
   "npm": {
-    "publish": true
+    "publish": false
   },
   "github": {
     "release": true,
     "releaseName": "v${version}"
   },
   "plugins": {
+    "./scripts/release-packages.js": {},
     "@release-it/conventional-changelog": {
       "preset": {
         "name": "conventionalcommits",

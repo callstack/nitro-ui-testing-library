@@ -1,0 +1,85 @@
+# Device
+
+`device` simulates changes around the app: the keyboard, safe areas, the system color scheme and the window size. NitroUI's own hooks and listeners see the changes, so components that use `useKeyboardInset()`, `useSafeAreaInsets()` or `useColorScheme()` update like on a device.
+
+```tsx
+import { device, render, screen } from 'nitro-ui-testing-library'
+
+test('follows the system dark mode', async () => {
+  await render(<ThemedCard title="Notes" />)
+
+  await device.setColorScheme('dark')
+
+  expect(screen.getByText('Notes')).toHaveProp('color', 'white')
+})
+```
+
+Each setter is async and runs the listeners inside `act()`, and only for values that changed. Always `await` them. To start a test on a different device, pass the [`device` option](/docs/api/render#device) to `render`.
+
+## Defaults
+
+The device starts as a portrait iPhone 17, and resets to these defaults after each test:
+
+| Property         | Default                                         |
+| ---------------- | ----------------------------------------------- |
+| Window size      | 402 × 874 points                                |
+| Safe-area insets | 62 at the top, 34 at the bottom, 0 on the sides |
+| Keyboard inset   | 0 (no keyboard)                                 |
+| Color scheme     | `'light'`                                       |
+
+## `setKeyboardInset()`
+
+```ts
+setKeyboardInset(inset: number): Promise<void>
+```
+
+Shows the keyboard at `inset` points above the safe area, or hides it with 0. `useKeyboardInset()` returns the new inset.
+
+```tsx
+await userEvent.type(screen.getByPlaceholderText('Message'), 'Hello')
+await device.setKeyboardInset(336)
+
+expect(screen.getByPlaceholderText('Message').parent).toHaveLayout({ paddingBottom: 34 + 336 })
+```
+
+Focusing an input doesn't show the keyboard: tests set the inset explicitly. When the app calls `Keyboard.dismiss()`, the inset goes back to 0 and the focused input is blurred, unless `keepFocus` is set.
+
+## `setSafeAreaInsets()`
+
+```ts
+setSafeAreaInsets(insets: Partial<{ top: number; right: number; bottom: number; left: number }>): Promise<void>
+```
+
+Sets the safe-area insets that `useSafeAreaInsets()` returns. The value replaces the current insets, so unset edges are 0. Pass `{}` for a device with no insets.
+
+```tsx
+await device.setSafeAreaInsets({ top: 24 })
+```
+
+## `setColorScheme()`
+
+```ts
+setColorScheme(colorScheme: 'light' | 'dark'): Promise<void>
+```
+
+Sets the system color scheme. An override the app sets with `Appearance.setColorScheme()` still wins, until the app sets it back to `'auto'`, like on a device.
+
+## `setSize()`
+
+```ts
+setSize(size: { width: number; height: number }): Promise<void>
+```
+
+Resizes the window, for example to simulate rotation or split view.
+
+```tsx
+await device.setSize({ width: 874, height: 402 })
+```
+
+All values are in points and must be non-negative numbers.
+
+:::note Not simulated yet
+
+Hardware key presses (`addOnKeyPressedListener`) and presenting view controllers.
+
+:::

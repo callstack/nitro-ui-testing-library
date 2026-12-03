@@ -1,0 +1,152 @@
+import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme'
+
+# Quick Start
+
+## Installation
+
+Open a terminal in your NitroUI app's folder and run:
+
+<PackageManagerTabs command="add -D nitro-ui-testing-library" />
+
+The library has peer dependencies on `nitro-ui-renderer` (0.3.0 or newer) and `react` (19.3, the version NitroUI uses). Your NitroUI app already has both.
+
+## Test runner setup
+
+Jest, Vitest and `bun test` are all supported. Each runner loads the library's setup entry for that runner, which:
+
+- mocks NitroUI's native modules, so NitroUI loads without a device,
+- cleans up after each test: unmounts what was rendered and resets the simulated [device](/docs/api/device),
+- adds the [matchers](/docs/api/matchers) to `expect`.
+
+<Tabs groupId="runner">
+<Tab label="Vitest">
+
+<PackageManagerTabs command="add -D vitest" />
+
+```ts title="vitest.config.ts"
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  test: {
+    // Lets tests use `test` and `expect` without importing them.
+    globals: true,
+    setupFiles: ['nitro-ui-testing-library/vitest-setup'],
+    // NitroUI packages ship TypeScript sources, so compile them too.
+    server: { deps: { inline: [/nitro-ui-/] } },
+  },
+})
+```
+
+</Tab>
+<Tab label="Bun">
+
+`bun test` compiles TypeScript and JSX natively, so it needs only the preload:
+
+```toml title="bunfig.toml"
+[test]
+preload = ["nitro-ui-testing-library/bun-setup"]
+```
+
+</Tab>
+<Tab label="Jest">
+
+Jest compiles TypeScript and JSX with Babel:
+
+<PackageManagerTabs command="add -D jest babel-jest @babel/core @babel/preset-env @babel/preset-typescript @babel/preset-react @babel/plugin-syntax-decorators" />
+
+```js title="jest.config.cjs"
+module.exports = {
+  testEnvironment: 'node',
+  setupFiles: ['nitro-ui-testing-library/jest-setup'],
+  // NitroUI packages ship TypeScript sources, so compile them too.
+  transformIgnorePatterns: [
+    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
+  ],
+}
+```
+
+```js title="babel.config.cjs"
+module.exports = {
+  presets: [
+    ['@babel/preset-env', { targets: { node: 'current' } }],
+    '@babel/preset-typescript',
+    ['@babel/preset-react', { runtime: 'automatic' }],
+  ],
+  // NitroUI's native module specs use decorators.
+  plugins: [['@babel/plugin-syntax-decorators', { version: '2023-11' }]],
+}
+```
+
+</Tab>
+</Tabs>
+
+## TypeScript
+
+The NitroUI template's `tsconfig.json` loads no global types, so add your runner's test types. On Vitest and Bun, also add the setup entry, which adds the matcher types. On Jest, importing the library adds them.
+
+<Tabs groupId="runner">
+<Tab label="Vitest">
+
+```jsonc title="tsconfig.json"
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals", "nitro-ui-testing-library/vitest-setup"],
+  },
+  "include": ["src"],
+}
+```
+
+</Tab>
+<Tab label="Bun">
+
+Install `@types/bun` first.
+
+```jsonc title="tsconfig.json"
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun", "bun-types/test-globals", "nitro-ui-testing-library/bun-setup"],
+  },
+  "include": ["src"],
+}
+```
+
+</Tab>
+<Tab label="Jest">
+
+Install `@types/jest` first.
+
+```jsonc title="tsconfig.json"
+{
+  "extends": "nitro-ui-cli/tsconfig.json",
+  "compilerOptions": {
+    "types": ["jest"],
+  },
+  "include": ["src"],
+}
+```
+
+</Tab>
+</Tabs>
+
+## Your first test
+
+```tsx title="src/components/__tests__/Counter.test.tsx"
+import { render, screen, userEvent } from 'nitro-ui-testing-library'
+
+import { Counter } from '../Counter'
+
+test('counts taps', async () => {
+  await render(<Counter />)
+
+  await userEvent.tap(screen.getByText('Increment'))
+  await userEvent.tap(screen.getByText('Increment'))
+
+  expect(screen.getByText('Count: 2')).toBeMounted()
+})
+```
+
+The examples in these docs use Jest's `jest.fn()`. On Vitest, use `vi.fn()`, and on Bun, `jest.fn()` or `mock()` from `bun:test`.
+
+See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.

@@ -1,0 +1,9 @@
+[
+  { "type": "file", "name": "render", "label": "Render function" },
+  { "type": "file", "name": "screen", "label": "Screen object" },
+  "queries",
+  "matchers",
+  { "type": "file", "name": "user-event", "label": "User Event" },
+  { "type": "file", "name": "device", "label": "Device" },
+  { "type": "dir", "name": "misc", "label": "Miscellaneous" }
+]

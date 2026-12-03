@@ -29,9 +29,13 @@ echo "Using nitro-ui-renderer@$version with react@$react"
     "react@$react"
 )
 
-copies=$(find node_modules/.bun -maxdepth 1 -name 'react@*' | wc -l | tr -d ' ')
-if [[ "$copies" != 1 ]]; then
-  echo "Expected one React copy, found $copies:" >&2
-  find node_modules/.bun -maxdepth 1 -name 'react@*' >&2
+# Everything that loads NitroUI must resolve the same React. The website has
+# its own React, which is fine: it never loads NitroUI.
+renderer=$(realpath packages/testing-library/node_modules/nitro-ui-renderer)
+copies=$(realpath packages/testing-library/node_modules/react examples/basic/node_modules/react \
+  "$renderer/../react" | sort -u)
+if [[ $(echo "$copies" | wc -l | tr -d ' ') != 1 ]]; then
+  echo "Expected one React copy for NitroUI, found:" >&2
+  echo "$copies" >&2
   exit 1
 fi

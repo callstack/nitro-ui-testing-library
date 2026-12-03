@@ -1,0 +1,73 @@
+# Async utilities
+
+## `findBy*` queries
+
+The [`findBy*` queries](/docs/api/queries#find-by) are the simplest way to wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
+
+```tsx
+expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+```
+
+They take `waitFor`'s options as their last argument:
+
+```tsx
+await screen.findByText('Loaded', {}, { timeout: 3000 })
+```
+
+## `waitFor`
+
+```ts
+function waitFor<T>(
+  expectation: () => T | Promise<T>,
+  options?: {
+    timeout?: number
+    interval?: number
+    onTimeout?: (error: Error) => Error
+  },
+): Promise<T>
+```
+
+Retries `expectation` until it stops throwing, then resolves with its result. If it still throws after `timeout`, `waitFor` rejects with the last error.
+
+```tsx
+await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1))
+```
+
+Use `waitFor` for things that happen asynchronously but don't show up as an element, like a mock being called. To wait for an element, prefer `findBy*`.
+
+### Options
+
+- `timeout`: how long to keep retrying, in milliseconds. Defaults to 1000.
+- `interval`: how often to retry, in milliseconds. Defaults to 50.
+- `onTimeout`: transforms the error `waitFor` rejects with on timeout.
+
+### Fake timers
+
+`waitFor` and the `findBy*` queries work with real timers and with the fake timers of Jest, Vitest and Bun. With fake timers, they advance the timers by `interval` between attempts, inside `act()`, so a test waiting on a 10 second timer doesn't take 10 seconds.
+
+```tsx
+beforeEach(() => jest.useFakeTimers())
+afterEach(() => jest.useRealTimers())
+
+test('shows the content after loading', async () => {
+  await render(<Loader delay={500} />)
+  expect(await screen.findByText('Loaded')).toBeMounted()
+})
+```
+
+Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Don't switch between real and fake timers while a `waitFor` is running: it rejects with an error.
+
+:::warning `waitFor` with fake timers on Bun
+
+On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer `waitFor` or `findBy*` call stalls while an app timer is pending. Await the promise and catch the error instead:
+
+```tsx
+const error = await screen.findByText('Loaded').catch((error: Error) => error)
+expect(error).toBeInstanceOf(Error)
+```
+
+:::
+
+### When the test ends
+
+If a test ends while `waitFor` is still retrying, cleanup aborts it, and it rejects with `waitFor was aborted by cleanup`.

@@ -1,0 +1,44 @@
+# Other helpers
+
+## `within` {#within}
+
+```ts
+function within(element: TestInstance): BoundQueries
+```
+
+Returns all the [queries](/docs/api/queries), scoped to `element` and its descendants. Use it when the same text appears in several places:
+
+```tsx
+import { render, screen, within } from 'nitro-ui-testing-library'
+
+await render(<ContactList />)
+
+const ada = screen.getByText('Ada Lovelace').parent!
+await userEvent.tap(within(ada).getByText('Call'))
+```
+
+## `act` {#act}
+
+```ts
+function act<T>(callback: () => T | Promise<T>): Promise<T>
+```
+
+Runs `callback` inside React's `act()` and flushes all resulting updates. It's always async: `await act(() => ...)`.
+
+`render`, `userEvent`, `device` and the async utilities already use `act`, so you rarely need it. Use it when your test changes something outside the library's APIs that makes a component update, like calling a store's method or an app API such as `Appearance.setColorScheme()`:
+
+```tsx
+await act(() => Appearance.setColorScheme('dark'))
+```
+
+See [Understanding Act](/docs/advanced/understanding-act) for more.
+
+## `cleanup` {#cleanup}
+
+```ts
+function cleanup(): Promise<void>
+```
+
+Unmounts everything rendered with `render`, aborts pending `waitFor` calls, blurs the focused `TextInput` and resets the simulated [device](/docs/api/device).
+
+The setup entry for your runner runs it after each test, so you don't need to call it yourself. On Jest, and on Vitest with `globals: true`, importing the library also registers it.

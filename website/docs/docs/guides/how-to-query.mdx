@@ -1,0 +1,65 @@
+# How to Query
+
+This guide helps you pick the right query for your test. A query has two parts: a [variant](/docs/api/queries#query-variants) (`getBy`, `queryBy`, `findBy` and their `All` forms) and a [predicate](/docs/api/queries#query-predicates) (`ByText`, `ByPlaceholderText`, `ByDisplayValue`).
+
+## Picking a variant
+
+| You expect the element to be…        | Use        |
+| ------------------------------------ | ---------- |
+| there now                            | `getBy*`   |
+| absent                               | `queryBy*` |
+| there after something async finishes | `findBy*`  |
+
+Use the `All` forms (`getAllBy*`, `queryAllBy*`, `findAllBy*`) when more than one element can match. The single forms throw when there's more than one match, which keeps tests from silently picking the wrong element.
+
+```tsx
+// There now.
+expect(screen.getByText('Sign in')).toBeMounted()
+
+// Absent.
+expect(screen.queryByText('Password must be at least 8 characters')).not.toBeMounted()
+
+// There once the sign-in request finishes.
+expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+```
+
+## Picking a predicate
+
+Query by what the user sees:
+
+1. **`*ByText`** for anything that shows text: labels, buttons, messages. A button is found by its title, and [`userEvent.tap`](/docs/api/user-event#tap) walks up from the `Text` to the recognizer on the button.
+2. **`*ByPlaceholderText`** for empty inputs.
+3. **`*ByDisplayValue`** for inputs that already hold text.
+
+There's no `*ByRole`, `*ByLabelText` or `*ByTestId` yet, since NitroUI has no accessibility props or test IDs.
+
+## Reaching elements without text
+
+Some elements show no text: a card's background, an input's container. Find the closest element with text, then move to it through the tree:
+
+```tsx
+const bar = screen.getByPlaceholderText('Message').parent!
+expect(bar).toHaveLayout({ paddingBottom: 34 })
+```
+
+Keep these steps short and in a helper, so a change to the component's structure needs one fix.
+
+## Scoping queries
+
+When the same text appears more than once, scope the query to part of the tree with [`within`](/docs/api/misc/other#within):
+
+```tsx
+const ada = screen.getByText('Ada Lovelace').parent!
+await userEvent.tap(within(ada).getByText('Call'))
+```
+
+## Matching text
+
+A string matches the whole text, after trimming and collapsing whitespace. For partial matches, use a regex or `exact: false`:
+
+```tsx
+screen.getByText(/Welcome/)
+screen.getByText('welcome', { exact: false })
+```
+
+See [text match options](/docs/api/queries#text-match-options) for details.

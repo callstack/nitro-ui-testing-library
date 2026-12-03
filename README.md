@@ -122,7 +122,8 @@ This repo is a monorepo. The library lives in [`packages/testing-library`](https
 ```sh
 bun install
 bun run test       # Jest, Vitest and bun test, in every package
-bun run validate   # format, typecheck, tests and the example app
+bun run validate   # format, typecheck, tests, the example app and the docs
+bun run docs:dev   # the documentation site, from website/
 ```
 
 See [`AGENTS.md`](https://github.com/callstack/nitro-ui-testing-library/blob/main/AGENTS.md) for more on the repo's setup.

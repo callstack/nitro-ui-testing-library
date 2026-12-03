@@ -1,0 +1,184 @@
+# Queries
+
+Queries are one of the main building blocks of NitroUI Testing Library. They find the elements a user would see or interact with, so your test can make assertions about them or trigger [user events](/docs/api/user-event).
+
+## Accessing queries
+
+All queries are available on the [`screen`](/docs/api/screen) object and on the result of [`render`](/docs/api/render). Use `screen`:
+
+```tsx
+import { render, screen } from 'nitro-ui-testing-library'
+
+test('accessing queries', async () => {
+  await render(<SignInForm />)
+  expect(screen.getByPlaceholderText('Email')).toBeMounted()
+})
+```
+
+To search only part of the tree, use [`within`](/docs/api/misc/other#within).
+
+## Query parts
+
+Each query is named after its variant and its predicate, e.g. `getByText` is the `getBy` variant of the `ByText` predicate.
+
+## Query variants
+
+| Variant      | No match | One match | Many matches | Async |
+| ------------ | -------- | --------- | ------------ | ----- |
+| `getBy`      | throws   | returns   | throws       | no    |
+| `getAllBy`   | throws   | array     | array        | no    |
+| `queryBy`    | `null`   | returns   | throws       | no    |
+| `queryAllBy` | `[]`     | array     | array        | no    |
+| `findBy`     | throws   | returns   | throws       | yes   |
+| `findAllBy`  | throws   | array     | array        | yes   |
+
+### `getBy*` queries {#get-by}
+
+```ts
+getByX(...): TestInstance
+```
+
+Return the single matching element, or throw an error when there are no matches or more than one. Use them when you expect the element to be there. When nothing matches, the error message includes the rendered tree, so you can see what was there.
+
+### `getAllBy*` queries {#get-all-by}
+
+```ts
+getAllByX(...): TestInstance[]
+```
+
+Return all matching elements, or throw an error when there are none.
+
+### `queryBy*` queries {#query-by}
+
+```ts
+queryByX(...): TestInstance | null
+```
+
+Return the single matching element, or `null` when there are none. They throw when there's more than one match. Use them to check that an element isn't there:
+
+```tsx
+expect(screen.queryByText('Keyboard shown')).not.toBeMounted()
+```
+
+### `queryAllBy*` queries {#query-all-by}
+
+```ts
+queryAllByX(...): TestInstance[]
+```
+
+Return all matching elements, or an empty array.
+
+### `findBy*` queries {#find-by}
+
+```ts
+findByX(
+  ...,
+  waitForOptions?: { timeout?: number; interval?: number; onTimeout?: (error: Error) => Error },
+): Promise<TestInstance>
+```
+
+Return a promise that resolves once a single matching element shows up. They retry `getBy*` with [`waitFor`](/docs/api/misc/async#waitfor) until it passes or times out (after 1000 ms by default). Use them for elements that appear after something asynchronous, like a network request:
+
+```tsx
+expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+```
+
+They work with real and fake timers.
+
+### `findAllBy*` queries {#find-all-by}
+
+```ts
+findAllByX(...): Promise<TestInstance[]>
+```
+
+Like `findBy*`, but resolve with all matching elements once there's at least one.
+
+## Query predicates
+
+:::note Fewer predicates than RNTL
+
+React Native Testing Library also has `*ByRole`, `*ByLabelText`, `*ByHintText` and `*ByTestId`. They need accessibility props or a test ID, which NitroUI doesn't have yet, so this library doesn't have them either.
+
+:::
+
+### `*ByText` {#by-text}
+
+```ts
+getByText(text: string | RegExp, options?: { exact?: boolean; normalizer?: (text: string) => string }): TestInstance
+```
+
+Finds `Text` elements whose displayed text matches. That's their string children, or the `text` prop.
+
+```tsx
+import { render, screen } from 'nitro-ui-testing-library'
+
+await render(<Text>Count: 2</Text>)
+const element = screen.getByText('Count: 2')
+```
+
+### `*ByPlaceholderText` {#by-placeholder-text}
+
+```ts
+getByPlaceholderText(placeholder: string | RegExp, options?: TextMatchOptions): TestInstance
+```
+
+Finds `TextInput` elements whose `placeholder` prop matches.
+
+```tsx
+await render(<TextInput placeholder="Email" />)
+const element = screen.getByPlaceholderText('Email')
+```
+
+### `*ByDisplayValue` {#by-display-value}
+
+```ts
+getByDisplayValue(value: string | RegExp, options?: TextMatchOptions): TestInstance
+```
+
+Finds `TextInput` elements whose current text matches: their `defaultValue`, plus anything typed with [`userEvent.type`](/docs/api/user-event#type) or set through the input's ref.
+
+```tsx
+await render(<TextInput defaultValue="Ada" />)
+const element = screen.getByDisplayValue('Ada')
+```
+
+## Common options
+
+### Text match options
+
+```ts
+type TextMatch = string | RegExp
+
+type TextMatchOptions = {
+  exact?: boolean
+  normalizer?: (text: string) => string
+}
+```
+
+A string matches the whole text, case-sensitively. A regex matches if it matches any part of the text.
+
+#### `exact`
+
+Defaults to `true`. With `exact: false`, a string matches any part of the text, case-insensitively. It has no effect on regexes.
+
+```tsx
+screen.getByText('Hello World') // matches "Hello World"
+screen.getByText('llo Worl', { exact: false }) // matches "Hello World"
+screen.getByText('hello world', { exact: false }) // matches "Hello World"
+screen.getByText(/World/) // matches "Hello World"
+screen.getByText(/world/i) // matches "Hello World"
+```
+
+#### `normalizer`
+
+Transforms text before matching, on both the element's text and a string matcher. The default normalizer trims the text and collapses whitespace into single spaces. To adjust it, start from `getDefaultNormalizer`:
+
+```tsx
+import { getDefaultNormalizer } from 'nitro-ui-testing-library'
+
+screen.getByText('  Indented', {
+  normalizer: getDefaultNormalizer({ trim: false }),
+})
+```
+
+`getDefaultNormalizer` takes `trim` and `collapseWhitespace`, both `true` by default.

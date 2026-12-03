@@ -1,0 +1,22 @@
+{
+  "name": "nitro-ui-testing-library-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "rspress dev",
+    "build": "rspress build",
+    "preview": "rspress preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@callstack/rspress-theme": "^0.6.8",
+    "@rspress/core": "^2.1.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "typescript": "7.0.2"
+  }
+}

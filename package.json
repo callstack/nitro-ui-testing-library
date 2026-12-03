@@ -9,7 +9,8 @@
   },
   "workspaces": [
     "packages/*",
-    "examples/*"
+    "examples/*",
+    "website"
   ],
   "type": "module",
   "scripts": {
@@ -20,9 +21,11 @@
     "test:vitest": "bun run --filter './packages/*' test:vitest",
     "test:bun": "bun run --filter './packages/*' test:bun",
     "test:examples": "bun run build && bun run --filter './examples/*' typecheck && bun run --filter './examples/*' test",
+    "docs:dev": "bun run --cwd website dev",
+    "docs:build": "bun run --cwd website typecheck && bun run --cwd website build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "validate": "bun run format:check && bun run typecheck && bun run test && bun run test:examples",
+    "validate": "bun run format:check && bun run typecheck && bun run test && bun run test:examples && bun run docs:build",
     "release": "release-it"
   },
   "devDependencies": {

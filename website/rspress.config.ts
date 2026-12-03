@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 import { pluginCallstackTheme } from '@callstack/rspress-theme/plugin'
 import { defineConfig } from '@rspress/core'
 
@@ -11,7 +13,7 @@ export default defineConfig({
   title,
   description,
   outDir: 'build',
-  globalStyles: new URL('docs/styles/index.css', import.meta.url).pathname,
+  globalStyles: fileURLToPath(new URL('docs/styles/index.css', import.meta.url)),
   route: {
     cleanUrls: true,
   },

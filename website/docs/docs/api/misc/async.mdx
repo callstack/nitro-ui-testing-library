@@ -43,7 +43,7 @@ Use `waitFor` for things that happen asynchronously but don't show up as an elem
 
 ### Fake timers
 
-`waitFor` and the `findBy*` queries work with real timers and with the fake timers of Jest, Vitest and Bun. With fake timers, they advance the timers by `interval` between attempts, inside `act()`, so a test waiting on a 10 second timer doesn't take 10 seconds.
+`waitFor` and the `findBy*` queries work with real timers and with the fake timers of Jest, Vitest and Bun. With fake timers, they advance the timers by `interval` between attempts, inside `act()`, so waiting costs no real time. The `timeout` still counts in fake time, so a test waiting on a 10 second timer needs `{ timeout: 10_000 }` or more.
 
 ```tsx
 beforeEach(() => jest.useFakeTimers())

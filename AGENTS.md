@@ -26,6 +26,14 @@ The repo is a Bun workspace monorepo. More packages are coming.
     break on npm. A new package writes its own short README and copies only
     `LICENSE`.
 - `examples/*`: private apps that use the built packages like an app would.
+- `website`: the private documentation site, built with
+  [Rspress](https://rspress.rs) and the Callstack theme
+  (`@callstack/rspress-theme`). Its pages are in `website/docs/`, shaped
+  like React Native Testing Library's docs: Getting started, API reference,
+  Guides, Advanced Guides and a Cookbook. Each folder's `_meta.json` sets the
+  sidebar order, and `_nav.json` the top navigation. It's a separate
+  workspace, not part of a package, so its dependencies stay out of the
+  library and `--filter './packages/*'` skips it.
 - The root is private. It holds the shared tooling (oxfmt, release-it, CI,
   `scripts/`) and the release version, and its scripts run each task across
   the packages with `bun run --filter`.
@@ -47,8 +55,10 @@ reviewed steps, rather than copying it wholesale.
   code for older NitroUI versions.
 - **React:** pin the devDependency to the exact version `nitro-ui-renderer`
   depends on (currently 19.3.0). A second React copy breaks hooks. After
-  changing dependencies, check that `node_modules/.bun` has only one `react@`
-  entry.
+  changing dependencies, check that the library, the example app and
+  `nitro-ui-renderer` resolve the same React (`scripts/use-latest-nitro-ui.sh`
+  checks this). The website has its own React (Rspress needs a newer one),
+  which is fine because it never loads NitroUI.
 - **test-renderer:** 1.3.2 or newer, the first release with the
   `createRefValue` root option and `TestInstance.refValue`.
 
@@ -78,7 +88,12 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its
   `bunfig.toml` sets the preload.
-- Run every check (format, typecheck, tests, example app): `bun run validate`.
+- Docs: `bun run docs:dev` starts the website locally, and `bun run docs:build`
+  typechecks its config and builds it to `website/build/`. The build fails on
+  dead links. When you change the public API, update the matching pages in
+  `website/docs/` and the root `README.md` in the same change.
+- Run every check (format, typecheck, tests, example app, docs build):
+  `bun run validate`.
 - Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
   `.release-it.json`): it runs `validate`, bumps the version, builds, writes
   the changelog from Conventional Commits, publishes to npm, tags and creates
@@ -92,11 +107,13 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
 - CI runs on GitHub Actions. The test jobs live in the reusable
   `.github/workflows/test.yml`, one job each for typecheck, `bun test`, and
   Jest and Vitest on Node 24.
-  - `ci.yml` (pushes to `main` and PRs) runs the format check, then the tests
-    twice: against the NitroUI version pinned in `bun.lock`, and against
+  - `ci.yml` (pushes to `main` and PRs) runs the format check and the docs
+    build, then the tests twice: against the NitroUI version pinned in `bun.lock`, and against
     NitroUI's latest release (`scripts/use-latest-nitro-ui.sh`).
   - `nightly.yml` runs the tests against NitroUI's latest release every night,
     so a new release is caught even when nothing is pushed.
+  - `docs.yml` builds the website and publishes it to GitHub Pages on every
+    push to `main`, at `https://oss.callstack.com/nitro-ui-testing-library/`.
   - To try a specific NitroUI version locally, run
     `NITRO_UI_VERSION=x.y.z ./scripts/use-latest-nitro-ui.sh`, then revert
     the `package.json` files and `bun.lock`. Add new packages that depend on

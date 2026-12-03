@@ -1,0 +1,43 @@
+# Understanding Act
+
+React batches state updates and runs effects later. In a test, that means the tree can be out of date when you check it. React's `act()` fixes this: it runs a callback, then flushes every update and effect the callback caused before returning.
+
+## You rarely need `act` directly
+
+The library wraps its APIs in `act()` for you:
+
+- [`render`](/docs/api/render), `rerender` and `unmount`,
+- [`userEvent.tap`](/docs/api/user-event#tap) and [`userEvent.type`](/docs/api/user-event#type), for each step of the interaction,
+- the [`device`](/docs/api/device) setters,
+- [`waitFor`](/docs/api/misc/async#waitfor) and `findBy*` queries, when they advance fake timers.
+
+That's why all of them are async: they wait for React to finish before resolving. Always `await` them.
+
+## When to use `act`
+
+Wrap code in [`act`](/docs/api/misc/other#act) when it makes a component update and doesn't go through the library:
+
+```tsx
+import { act, render, screen } from 'nitro-ui-testing-library'
+
+test('updates when the store changes', async () => {
+  await render(<CartBadge />)
+
+  await act(() => cartStore.addItem({ id: 1 }))
+
+  expect(screen.getByText('1')).toBeMounted()
+})
+```
+
+The library's `act` is always async, so `await` it, even for synchronous callbacks.
+
+## The "not wrapped in act" warning
+
+React warns with `An update to X inside a test was not wrapped in act(...)` when a component updates outside `act()`. Usually a promise or timer finished after the test's last step. To fix it, wait for the result of that update with a [`findBy*` query](/docs/api/queries#find-by) or [`waitFor`](/docs/api/misc/async#waitfor):
+
+```tsx
+await userEvent.tap(screen.getByText('Sign in'))
+expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+```
+
+`waitFor` turns the warning off while it waits, since updates then come from timers and promises, not from the test.

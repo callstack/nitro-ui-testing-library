@@ -1,0 +1,121 @@
+# Matchers
+
+The library adds matchers for NitroUI elements to `expect`. They work on Jest, Vitest and `bun test`, and their names follow [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/docs/api/jest-matchers) where NitroUI allows.
+
+## Setup
+
+The [setup entry](/docs/start/quick-start#test-runner-setup) for your runner adds the matchers. On Vitest and Bun, the setup entry also provides the matcher types: add it to `types` in your `tsconfig.json`. On Jest, importing `nitro-ui-testing-library` adds them.
+
+## Element existence
+
+### `toBeMounted()`
+
+```ts
+expect(element).toBeMounted()
+```
+
+Checks that the element is in the rendered tree. Use it with `getBy*` queries for elements that should be there, and with `queryBy*` queries for elements that shouldn't:
+
+```tsx
+expect(screen.getByText('Welcome')).toBeMounted()
+expect(screen.queryByText('Loading…')).not.toBeMounted()
+```
+
+:::note Why not `toBeOnTheScreen`?
+
+This is RNTL's `toBeOnTheScreen`, renamed: it checks that the element is in the tree, not that it's visible on the screen.
+
+:::
+
+### `toBeEmptyElement()`
+
+```ts
+expect(element).toBeEmptyElement()
+```
+
+Checks that the element has no children, neither elements nor text.
+
+### `toContainElement()`
+
+```ts
+expect(container).toContainElement(element: TestInstance | null)
+```
+
+Checks that `container` has `element` among its descendants.
+
+```tsx
+const card = screen.getByText('Notes').parent!
+expect(card).toContainElement(screen.getByText('Notes'))
+```
+
+## Element content
+
+### `toHaveTextContent()`
+
+```ts
+expect(element).toHaveTextContent(text: string | RegExp, options?: { exact?: boolean; normalizer?: (text: string) => string })
+```
+
+Checks the text the element displays, including all its descendants' text joined together. It takes the same [text match options](/docs/api/queries#text-match-options) as the queries.
+
+```tsx
+expect(screen.getByText(/Count/)).toHaveTextContent('Count: 2')
+expect(screen.root).toHaveTextContent('Count', { exact: false })
+```
+
+### `toHaveDisplayValue()`
+
+```ts
+expect(element).toHaveDisplayValue(value: string | RegExp, options?: TextMatchOptions)
+```
+
+Checks a `TextInput`'s current text: its `defaultValue`, plus anything typed or set through its ref. It throws for elements that aren't a `TextInput`.
+
+```tsx
+await userEvent.type(screen.getByPlaceholderText('Email'), 'ADA@')
+expect(screen.getByPlaceholderText('Email')).toHaveDisplayValue('ada@')
+```
+
+## Other
+
+### `toHaveProp()`
+
+```ts
+expect(element).toHaveProp(name: string, value?: unknown)
+```
+
+Checks that the element has the prop, equal to `value` when given.
+
+```tsx
+expect(screen.getByText('Notes')).toHaveProp('color', 'white')
+```
+
+### `toHaveStyle()`
+
+```ts
+expect(element).toHaveStyle(style: Record<string, unknown>)
+```
+
+Checks that the element's NitroUI `style` prop has the given entries. Entries you don't list are ignored.
+
+```tsx
+expect(screen.getByText('Notes').parent).toHaveStyle({ background: 0x1c1c1eff })
+```
+
+### `toHaveLayout()`
+
+```ts
+expect(element).toHaveLayout(layout: Record<string, unknown>)
+```
+
+Checks that the element's NitroUI `layout` prop has the given entries. Entries you don't list are ignored. This is NitroUI-specific: NitroUI keeps layout props apart from `style`.
+
+```tsx
+expect(screen.getByPlaceholderText('Message').parent).toHaveLayout({ paddingBottom: 34 })
+```
+
+:::note Not available yet
+
+RNTL's `toBeDisabled`, `toBeEnabled`, `toBeSelected`, `toBeChecked`, `toBeBusy`, `toBeExpanded`, `toBeCollapsed`, `toBeVisible`, `toHaveAccessibleName` and `toHaveAccessibilityValue` need accessibility props or visibility, which NitroUI doesn't have yet.
+
+:::

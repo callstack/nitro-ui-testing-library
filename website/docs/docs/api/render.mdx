@@ -1,0 +1,85 @@
+# `render` API
+
+## `render` function {#render}
+
+```ts
+async function render(element: React.ReactElement, options?: RenderOptions): Promise<RenderResult>
+```
+
+The `render` function is the entry point for writing NitroUI Testing Library tests. It deeply renders the given React element with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) instead of native views, and returns helpers to query the output. It's async and uses async `act` internally, so all pending React updates run before it resolves. Always `await` it.
+
+```tsx
+import { render, screen } from 'nitro-ui-testing-library'
+
+test('basic test', async () => {
+  await render(<Counter />)
+  expect(screen.getByText('Count: 0')).toBeMounted()
+})
+```
+
+`render` also stands in for what NitroUI's `renderRoot()` does on a device: it provides the root layout context and a view controller that reports the simulated [device](/docs/api/device), so hooks like `useSafeAreaInsets()` and `useKeyboardInset()` work.
+
+### Options
+
+You can customize `render` by passing options as the second argument.
+
+#### `wrapper`
+
+```ts
+wrapper?: React.ComponentType<{ children: React.ReactElement }>
+```
+
+Wraps the tested component in an additional component. Use it for context providers, or to create a [custom render function](/cookbook/basics/custom-render).
+
+```tsx
+await render(<Profile />, {
+  wrapper: ({ children }) => <ThemeProvider theme="dark">{children}</ThemeProvider>,
+})
+```
+
+#### `device`
+
+```ts
+device?: DeviceOptions
+```
+
+The device the test starts on. Unset values keep their defaults (a portrait iPhone 17):
+
+```ts
+type DeviceOptions = {
+  /** The docked keyboard's height above the safe area, in points. Defaults to 0. */
+  keyboardInset?: number
+  /** Safe-area insets, in points. Defaults to 62 at the top and 34 at the bottom. */
+  safeAreaInsets?: Partial<{ top: number; right: number; bottom: number; left: number }>
+  /** The system color scheme. Defaults to `'light'`. */
+  colorScheme?: 'light' | 'dark'
+  /** The window's size, in points. Defaults to 402 × 874. */
+  size?: { width: number; height: number }
+}
+```
+
+A `safeAreaInsets` value replaces the default insets, so unset edges are 0:
+
+```tsx
+await render(<Composer />, { device: { safeAreaInsets: { bottom: 21 } } })
+```
+
+To change the device during a test, use the [`device`](/docs/api/device) object.
+
+### Result
+
+`render` resolves to the same queries and helpers as the [`screen`](/docs/api/screen) object. Prefer `screen` for queries: it saves you from keeping the render result around.
+
+See [this article](https://kentcdodds.com/blog/common-mistakes-with-react-testing-library#not-using-screen) from Kent C. Dodds for more details.
+
+:::note Type information
+
+Query results and element references use the `TestInstance` type from [Test Renderer](https://github.com/mdjastrzebski/test-renderer). The library re-exports it, so you can import it from `nitro-ui-testing-library`.
+
+:::
+
+:::warning Not supported yet
+
+`List` needs NitroUI's own renderer for its portals, so it can't render under test yet. `nitro-ui-navigation` isn't supported either.
+
+:::

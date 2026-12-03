@@ -1,0 +1,32 @@
+# Testing Environment
+
+This page explains what runs when you test a NitroUI app with this library, and what is simulated. It helps when a test behaves differently from the app on a device.
+
+## NitroUI without a device
+
+On a device, NitroUI renders React elements to native views through [Nitro Modules](https://nitro.margelo.com/). In a test there's no native code, so the setup entry for your runner installs fakes before NitroUI loads:
+
+- **Native modules.** A fake `NitroModulesProxy` and layout engine. Most native classes are stubs that accept every call and do nothing.
+- **Gesture recognizers.** Plain classes that keep their handlers and settings, so [`userEvent.tap`](/docs/api/user-event#tap) can run them.
+- **`Appearance` and `Keyboard`.** Backed by the simulated [device](/docs/api/device), so `Appearance.setColorScheme()` and `Keyboard.dismiss()` behave like on a device.
+- **`nitro-ui-runtime`.** Mocked, since it would replace `console` and timers with Hermes bindings.
+
+## Rendering
+
+[`render`](/docs/api/render) renders with [Test Renderer](https://github.com/mdjastrzebski/test-renderer), and does what NitroUI's `renderRoot()` does on a device:
+
+- It wraps your element in NitroUI's root layout context and a view controller that reports the simulated device's size, safe-area insets and keyboard inset.
+- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`.
+
+## The element tree
+
+Queries return `TestInstance`s: the host elements NitroUI renders, such as `View`, `Text` and `TextInput`, with the props your components passed them. Composite components (your own components) aren't in the tree. Layout props are in `layout` and visual style in `style`, as in NitroUI, so check them with [`toHaveLayout`](/docs/api/matchers#tohavelayout) and [`toHaveStyle`](/docs/api/matchers#tohavestyle).
+
+No layout is computed: an element's `layout` prop holds what you passed, not its measured frame.
+
+## What isn't simulated
+
+- `List` and `nitro-ui-navigation`.
+- Long presses with a minimum hold, pans and other gestures beyond a single tap.
+- Hardware key presses and presenting view controllers.
+- Anything native: drawing, animations, real text measurement.

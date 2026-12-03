@@ -1,0 +1,94 @@
+# `screen` object
+
+```ts
+let screen: RenderResult
+```
+
+The `screen` object holds the result of the latest [`render`](/docs/api/render) call. Using it is the recommended way to access queries and helpers, because you don't have to keep the render result around.
+
+```tsx
+import { render, screen } from 'nitro-ui-testing-library'
+
+test('shows a greeting', async () => {
+  await render(<Greeting name="Ada" />)
+  expect(screen.getByText('Hello, Ada')).toBeMounted()
+})
+```
+
+Accessing `screen` before the first `render` call, or after the test cleaned up, throws an error.
+
+## Queries
+
+`screen` exposes all the [queries](/docs/api/queries): `getByText`, `queryByPlaceholderText`, `findByDisplayValue` and the rest.
+
+## Lifecycle methods
+
+### `rerender`
+
+```ts
+function rerender(element: React.ReactElement): Promise<void>
+```
+
+Re-renders the root with a new element, for example with new props. React updates the existing tree, so state is kept.
+
+```tsx
+await render(<Counter step={1} />)
+await screen.rerender(<Counter step={5} />)
+```
+
+### `unmount`
+
+```ts
+function unmount(): Promise<void>
+```
+
+Unmounts the rendered tree. Useful to test cleanup in effects, such as removed listeners or cleared timers.
+
+```tsx
+await render(<Clock />)
+await screen.unmount()
+expect(screen.queryByText(/\d+:\d+/)).not.toBeMounted()
+```
+
+:::note
+
+You don't need to unmount after each test: [`cleanup`](/docs/api/misc/other#cleanup) does it automatically.
+
+:::
+
+## Helpers
+
+### `toJSON`
+
+```ts
+function toJSON(): JsonElement | null
+```
+
+Returns the rendered tree as JSON, for snapshots or for inspecting the output. A single root element is returned on its own, and multiple root elements stay wrapped in a fragment. Returns `null` after unmounting or when nothing is rendered.
+
+```tsx
+await render(<ThemedCard title="Notes" />)
+expect(screen.toJSON()).toMatchSnapshot()
+```
+
+:::warning Snapshots on Bun
+
+`bun test` can't format snapshots yet, so snapshots of `toJSON()` print as raw JSON there. They work, but read worse than on Jest and Vitest.
+
+:::
+
+### `root`
+
+```ts
+const root: TestInstance | null
+```
+
+The first rendered host element, such as the outermost `View`.
+
+### `container`
+
+```ts
+const container: TestInstance
+```
+
+The renderer's root container, above everything you rendered. Its `type` is an empty string. Prefer `root`, or queries, in most tests.

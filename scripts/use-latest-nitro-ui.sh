@@ -29,9 +29,26 @@ echo "Using nitro-ui-renderer@$version with react@$react"
     "react@$react"
 )
 
-copies=$(find node_modules/.bun -maxdepth 1 -name 'react@*' | wc -l | tr -d ' ')
-if [[ "$copies" != 1 ]]; then
-  echo "Expected one React copy, found $copies:" >&2
-  find node_modules/.bun -maxdepth 1 -name 'react@*' >&2
+# Everything that loads NitroUI must resolve the same React: the packages and
+# the example app, and the React that each package that needs it (test-renderer,
+# the renderer, navigation and glass) resolves as a dependency or peer, which
+# can differ from the one the app declares. The website has its own React,
+# which is fine: it never loads NitroUI.
+paths=(
+  packages/testing-library/node_modules/react
+  examples/basic/node_modules/react
+)
+for package in \
+  packages/testing-library/node_modules/test-renderer \
+  packages/testing-library/node_modules/nitro-ui-renderer \
+  examples/basic/node_modules/nitro-ui-renderer \
+  examples/basic/node_modules/nitro-ui-navigation \
+  examples/basic/node_modules/nitro-ui-glass; do
+  paths+=("$(realpath "$package")/../react")
+done
+copies=$(realpath "${paths[@]}" | sort -u)
+if [[ $(echo "$copies" | wc -l | tr -d ' ') != 1 ]]; then
+  echo "Expected one React copy for NitroUI, found:" >&2
+  echo "$copies" >&2
   exit 1
 fi

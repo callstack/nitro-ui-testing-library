@@ -1,0 +1,110 @@
+# User Event
+
+`userEvent` simulates what a user does on a device. Gestures run the recognizers a real touch would reach, and typing goes through the native `TextInput`, so your app gets the same callbacks it gets on a device.
+
+```tsx
+import { render, screen, userEvent } from 'nitro-ui-testing-library'
+
+test('counts taps', async () => {
+  await render(<Counter />)
+  await userEvent.tap(screen.getByText('Increment'))
+  expect(screen.getByText('Count: 1')).toBeMounted()
+})
+```
+
+All `userEvent` methods are async and run their updates inside `act()`. Always `await` them.
+
+:::note Differences from RNTL
+
+- Names follow NitroUI: `tap`, not `press`.
+- There's no `userEvent.setup()`: there's no state or option to keep, so call the methods on `userEvent` directly.
+- There's no `fireEvent`. NitroUI handlers live on gesture recognizers and the native `TextInput`, not on host props, so the realistic path is the only one.
+
+:::
+
+## `tap()` {#tap}
+
+```ts
+tap(element: TestInstance): Promise<void>
+```
+
+Taps `element` once with one finger. It runs the recognizer a real tap would: the closest one on `element` or an ancestor that's either:
+
+- a `TapGestureRecognizer` that needs one tap and one touch, or
+- a `LongPressGestureRecognizer` with `minimumPressDuration = 0`, NitroUI's documented pressable pattern. It gets the `Began` and then the `Ended` state.
+
+Recognizers can come from the `gestureRecognizers` prop or from `setGestureRecognizers()` on a view's ref.
+
+```tsx
+function Button({ title, onPress }: { title: string; onPress: () => void }) {
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = onPress
+    return recognizer
+  }, [onPress])
+
+  return (
+    <View gestureRecognizers={[tap]}>
+      <Text>{title}</Text>
+    </View>
+  )
+}
+
+test('calls onPress when tapped', async () => {
+  const onPress = jest.fn()
+  await render(<Button title="Save" onPress={onPress} />)
+
+  await userEvent.tap(screen.getByText('Save'))
+  expect(onPress).toHaveBeenCalledTimes(1)
+})
+```
+
+Like on a device, a tap does nothing when the recognizer can't run:
+
+- disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`,
+- disposed recognizers count as detached,
+- `isUserInteractionEnabled={false}` on the element or an ancestor blocks the touch, which goes to the view below instead.
+
+`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all, because that's almost always a mistake in the test, like querying the wrong element. Double taps and long presses that need a hold aren't triggered by `tap()`.
+
+## `type()` {#type}
+
+```ts
+type(element: TestInstance, text: string): Promise<void>
+```
+
+Types `text` into a `TextInput` like a user on a keyboard:
+
+1. Focuses the input. A newly focused input puts the caret at the end of its text, and an already focused one keeps its selection.
+2. Enters `text` one character at a time, replacing any selected text. Each edit goes to `onBeforeTextChange`, which can accept, change or reject it. Accepted edits reach `onTextChanged` and `onSelectionChanged`.
+
+The input stays focused afterwards.
+
+```tsx
+test('lowercases the email as it is typed', async () => {
+  await render(
+    <TextInput
+      placeholder="Email"
+      onBeforeTextChange={({ proposedText }) => proposedText.toLowerCase()}
+    />,
+  )
+
+  await userEvent.type(screen.getByPlaceholderText('Email'), 'ADA@')
+  expect(screen.getByPlaceholderText('Email')).toHaveDisplayValue('ada@')
+})
+```
+
+### Special keys
+
+- `{Backspace}` deletes the selection, or the character before the caret.
+- `{Enter}` adds a newline in multiline inputs. Single-line inputs ignore it: NitroUI has no submit event.
+
+```tsx
+await userEvent.type(input, 'Helo{Backspace}lo')
+```
+
+`type()` does nothing when `isUserInteractionEnabled={false}` blocks touches to the input, and throws for elements that aren't a `TextInput`.
+
+## Not available yet
+
+There's no `longPress` or `pan` yet: holding and dragging step by step need more design first. Apps that create `LongPressGestureRecognizer` or `PanGestureRecognizer` still render, but only `tap()` runs them, and only a long press with no minimum hold.

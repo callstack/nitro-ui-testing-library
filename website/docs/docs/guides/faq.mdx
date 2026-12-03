@@ -1,0 +1,29 @@
+# FAQ
+
+## Can I test native functionality?
+
+No. The library simulates the NitroUI runtime in JavaScript, so tests run without a device. It renders your components and runs their JavaScript, but no native code runs: native views and modules are stubs.
+
+The simulation covers what NitroUI apps rely on most: layout and style props, gesture recognizers, the native `TextInput`, the keyboard inset, safe areas, the color scheme and the window size. For native behavior, use end-to-end tests on a device or simulator.
+
+## How is it different from React Native Testing Library?
+
+The API is modeled on [RNTL](https://oss.callstack.com/react-native-testing-library/), but adapted to NitroUI:
+
+- `userEvent.tap()` instead of `press()`, and no `fireEvent`: NitroUI handles touches with gesture recognizers.
+- No `*ByRole`, `*ByLabelText`, `*ByHintText` or `*ByTestId` queries, since NitroUI has no accessibility props or test IDs yet.
+- `toBeMounted()` instead of `toBeOnTheScreen()`, plus NitroUI's `toHaveLayout()`.
+- A [`device`](/docs/api/device) object that simulates the keyboard, safe areas, color scheme and window size.
+- Jest, Vitest and `bun test` are all supported.
+
+## Which NitroUI versions are supported?
+
+Only the latest NitroUI release, currently `nitro-ui-renderer` 0.3.0. NitroUI and this library are both 0.x and change quickly, so the library doesn't keep compatibility code for older versions.
+
+## Can I test navigation or lists?
+
+Not yet. `List` needs NitroUI's own renderer for its portals, and `nitro-ui-navigation` isn't supported.
+
+## Should I use snapshot tests?
+
+Sparingly. Snapshots of `screen.toJSON()` catch any change to the output, including ones users don't notice, so they tend to break on refactors. Prefer explicit assertions with [queries](/docs/api/queries) and [matchers](/docs/api/matchers). On `bun test`, snapshots print as raw JSON, since Bun can't format them yet.

@@ -14,7 +14,7 @@ Peer dependencies: `nitro-ui-renderer` (>= 0.3.0) and `react` (^19.3.0, the vers
 
 ## 🏃 Test runners
 
-Vitest, Bun test and Jest are all supported. Add the setup entry for your runner. It mocks NitroUI's native modules, cleans up after each test and adds the custom matchers.
+Vitest, Bun test and Jest are all supported. Vitest is the recommended runner for now. Bun test still lacks a few things, such as snapshot formatting, which should improve over time. Add the setup entry for your runner. It mocks NitroUI's native modules, cleans up after each test and adds the custom matchers.
 
 **Vitest** (`vitest.config.ts`):
 
@@ -122,7 +122,8 @@ This repo is a monorepo. The library lives in [`packages/testing-library`](https
 ```sh
 bun install
 bun run test       # Jest, Vitest and bun test, in every package
-bun run validate   # format, typecheck, tests and the example app
+bun run validate   # format, typecheck, tests, the example app and the docs
+bun run docs:dev   # the documentation site, from website/
 ```
 
 See [`AGENTS.md`](https://github.com/callstack/nitro-ui-testing-library/blob/main/AGENTS.md) for more on the repo's setup.

@@ -1,0 +1,5 @@
+[
+  "index",
+  { "type": "dir", "name": "basics", "label": "Basic Recipes" },
+  { "type": "dir", "name": "device", "label": "Device Recipes" }
+]

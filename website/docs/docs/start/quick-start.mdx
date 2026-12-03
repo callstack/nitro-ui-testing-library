@@ -16,6 +16,8 @@ The library has peer dependencies on `nitro-ui-renderer` (0.3.0 or newer) and `r
 <RunnerTabs>
 <RunnerTab runner="vitest">
 
+Vitest is the recommended runner for now.
+
 **1. Install Vitest**
 
 <PackageManagerTabs command="add -D vitest" />
@@ -53,7 +55,17 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Vitest's globa
 </RunnerTab>
 <RunnerTab runner="bun">
 
-**1. Load the setup entry**
+`bun test` is supported, but has a few shortcomings as of Bun 1.4.5, which should improve over time:
+
+- [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
+- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [There's a simple workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
+- Fake timers freeze time for your whole app, including code that read the clock before they were turned on, so you can't time anything in real time in those tests.
+
+**1. Install Bun**
+
+Skip this if Bun is already your package manager, the NitroUI default. Otherwise, [install Bun](https://bun.com/docs/installation).
+
+**2. Load the setup entry**
 
 `bun test` compiles TypeScript and JSX natively, so it needs only the preload:
 
@@ -62,7 +74,7 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Vitest's globa
 preload = ["nitro-ui-testing-library/bun-setup"]
 ```
 
-**2. Add the types**
+**3. Add the types**
 
 <PackageManagerTabs command="add -D @types/bun" />
 
@@ -80,6 +92,8 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Bun's test glo
 
 </RunnerTab>
 <RunnerTab runner="jest">
+
+Jest is supported, but we recommend Vitest.
 
 **1. Install Jest and Babel**
 

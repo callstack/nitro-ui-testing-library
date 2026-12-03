@@ -71,6 +71,6 @@ function IconJest(props: React.SVGProps<SVGSVGElement>) {
 
 const runners = {
   vitest: { name: 'Vitest', icon: IconVitest },
-  bun: { name: 'Bun', icon: IconBun },
+  bun: { name: 'Bun test', icon: IconBun },
   jest: { name: 'Jest', icon: IconJest },
 } satisfies Record<Runner, { name: string; icon: SvgWrapperProps['icon'] }>

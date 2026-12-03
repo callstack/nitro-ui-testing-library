@@ -11,6 +11,13 @@ import {
 } from '@rspress/core/theme'
 import { useMemo } from 'react'
 
+const packageManagers: { name: string; icon: SvgWrapperProps['icon'] }[] = [
+  { name: 'bun', icon: IconBun },
+  { name: 'pnpm', icon: IconPnpm },
+  { name: 'yarn', icon: IconYarn },
+  { name: 'npm', icon: IconNpm },
+]
+
 /**
  * Tabs with a command for each package manager, in the order bun, pnpm, yarn, npm.
  *
@@ -54,10 +61,3 @@ export function PackageManagerTabs({ command }: { command: string }) {
     </Tabs>
   )
 }
-
-const packageManagers: { name: string; icon: SvgWrapperProps['icon'] }[] = [
-  { name: 'bun', icon: IconBun },
-  { name: 'pnpm', icon: IconPnpm },
-  { name: 'yarn', icon: IconYarn },
-  { name: 'npm', icon: IconNpm },
-]

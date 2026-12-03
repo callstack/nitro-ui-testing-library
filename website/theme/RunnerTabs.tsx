@@ -8,6 +8,12 @@ type RunnerTabProps = {
   children: ReactNode
 }
 
+const runners = {
+  vitest: { name: 'Vitest', icon: IconVitest },
+  bun: { name: 'Bun test', icon: IconBun },
+  jest: { name: 'Jest', icon: IconJest },
+} satisfies Record<Runner, { name: string; icon: SvgWrapperProps['icon'] }>
+
 /**
  * Tabs to pick the test runner, with the runner's logo like the package manager tabs.
  *
@@ -68,9 +74,3 @@ function IconJest(props: React.SVGProps<SVGSVGElement>) {
     </svg>
   )
 }
-
-const runners = {
-  vitest: { name: 'Vitest', icon: IconVitest },
-  bun: { name: 'Bun test', icon: IconBun },
-  jest: { name: 'Jest', icon: IconJest },
-} satisfies Record<Runner, { name: string; icon: SvgWrapperProps['icon'] }>

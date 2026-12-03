@@ -300,3 +300,7 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   defined further down; prefer them over `const` arrow functions. Never read a
   `const` or `let` declared further down, even from inside a function: module
   state and constants go at the top, and a base class before its subclasses.
+
+## References
+
+`refs/` contains read-only source code of other projects, as git submodules. Read it to learn how those projects work. Do not change it.

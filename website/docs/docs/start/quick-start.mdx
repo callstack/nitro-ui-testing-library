@@ -1,4 +1,6 @@
-import { PackageManagerTabs, Tab, Tabs } from '@rspress/core/theme'
+import { PackageManagerTabs } from '@rspress/core/theme'
+
+import { RunnerTab, RunnerTabs } from '../../../theme/RunnerTabs'
 
 # Quick Start
 
@@ -18,8 +20,8 @@ Jest, Vitest and `bun test` are all supported. Each runner loads the library's s
 - cleans up after each test: unmounts what was rendered and resets the simulated [device](/docs/api/device),
 - adds the [matchers](/docs/api/matchers) to `expect`.
 
-<Tabs groupId="runner">
-<Tab label="Vitest">
+<RunnerTabs>
+<RunnerTab runner="vitest">
 
 <PackageManagerTabs command="add -D vitest" />
 
@@ -37,8 +39,8 @@ export default defineConfig({
 })
 ```
 
-</Tab>
-<Tab label="Bun">
+</RunnerTab>
+<RunnerTab runner="bun">
 
 `bun test` compiles TypeScript and JSX natively, so it needs only the preload:
 
@@ -47,8 +49,8 @@ export default defineConfig({
 preload = ["nitro-ui-testing-library/bun-setup"]
 ```
 
-</Tab>
-<Tab label="Jest">
+</RunnerTab>
+<RunnerTab runner="jest">
 
 Jest compiles TypeScript and JSX with Babel:
 
@@ -77,15 +79,15 @@ module.exports = {
 }
 ```
 
-</Tab>
-</Tabs>
+</RunnerTab>
+</RunnerTabs>
 
 ## TypeScript
 
 The NitroUI template's `tsconfig.json` loads no global types, so add your runner's test types. On Vitest and Bun, also add the setup entry, which adds the matcher types. On Jest, importing the library adds them.
 
-<Tabs groupId="runner">
-<Tab label="Vitest">
+<RunnerTabs>
+<RunnerTab runner="vitest">
 
 ```jsonc title="tsconfig.json"
 {
@@ -97,8 +99,8 @@ The NitroUI template's `tsconfig.json` loads no global types, so add your runner
 }
 ```
 
-</Tab>
-<Tab label="Bun">
+</RunnerTab>
+<RunnerTab runner="bun">
 
 Install `@types/bun` first.
 
@@ -112,8 +114,8 @@ Install `@types/bun` first.
 }
 ```
 
-</Tab>
-<Tab label="Jest">
+</RunnerTab>
+<RunnerTab runner="jest">
 
 Install `@types/jest` first.
 
@@ -127,8 +129,8 @@ Install `@types/jest` first.
 }
 ```
 
-</Tab>
-</Tabs>
+</RunnerTab>
+</RunnerTabs>
 
 ## Your first test
 

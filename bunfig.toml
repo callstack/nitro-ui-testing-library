@@ -2,9 +2,3 @@
 # Strict, pnpm-style node_modules: code can only import declared dependencies,
 # so missing deps fail here instead of in users' projects.
 linker = "isolated"
-
-[test]
-root = "src"
-# The source setup, so tests share one copy of the library with `src`. The
-# example app loads the built one through the package exports.
-preload = ["./src/setup/bun.ts"]

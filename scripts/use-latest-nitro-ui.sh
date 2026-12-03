@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Switches the installed NitroUI to its latest release, for CI's "latest" jobs.
 # `nitro-ui-renderer` pins React as a regular dependency, so React is moved to
-# the same exact version: a second React copy breaks hooks. Changes
-# `package.json`, `examples/basic/package.json` and `bun.lock` in place; don't
+# the same exact version: a second React copy breaks hooks. Changes the
+# `package.json` of every package and example, and `bun.lock`, in place; don't
 # commit the result.
 #
 # Set `NITRO_UI_VERSION` to try a specific version instead of the latest.
@@ -14,11 +14,14 @@ version=${NITRO_UI_VERSION:-$(npm view nitro-ui-renderer@latest version)}
 react=$(npm view "nitro-ui-renderer@$version" dependencies.react)
 
 echo "Using nitro-ui-renderer@$version with react@$react"
-bun add --dev --exact "nitro-ui-renderer@$version" "react@$react"
+(
+  cd packages/nitro-ui-testing-library
+  bun add --dev --exact "nitro-ui-renderer@$version" "react@$react"
+)
 
 # The example app depends on the rest of the NitroUI SDK, which is released in
 # lockstep with the renderer. It must use the same renderer and React as the
-# library, or contexts and hooks break across the two copies.
+# packages, or contexts and hooks break across the two copies.
 (
   cd examples/basic
   bun add --exact "nitro-ui-renderer@$version" "nitro-ui-core@$version" \

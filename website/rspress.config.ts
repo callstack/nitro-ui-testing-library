@@ -22,7 +22,7 @@ export default defineConfig({
     enableContentAnimation: true,
     enableScrollToTop: true,
     editLink: {
-      docRepoBaseUrl: `${repo}/tree/main/website/docs`,
+      docRepoBaseUrl: `${repo}/edit/main/website/docs`,
     },
     footer: {
       message: `Copyright © ${new Date().getFullYear()} Callstack Open Source`,

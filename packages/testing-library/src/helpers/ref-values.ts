@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer'
 
-import { HOST_SCROLL_VIEW, HOST_TEXT_INPUT } from './host-components'
+import { createFakeListView } from './fake-list-view'
+import { HOST_LIST_VIEW, HOST_SCROLL_VIEW, HOST_TEXT_INPUT } from './host-components'
 import { createMockTextInputRef } from './mock-text-input-ref'
 import { createMockScrollViewRef, createMockViewRef } from './native-view'
 
@@ -12,6 +13,8 @@ import { createMockScrollViewRef, createMockViewRef } from './native-view'
  * - `TextInput`: a `MockTextInputRef` that holds text, selection and
  *   listeners. NitroUI's real `TextInput` wires its props to it.
  * - `ScrollView`: a native view that also holds its scroll offset and callback.
+ * - `ListView` (`List`'s host): a fake list that binds a cell to every
+ *   item, so each row renders into the list (`helpers/fake-list-view.ts`).
  * - Any other host: a native view that keeps what's assigned to it (such as
  *   `isUserInteractionEnabled`) and the recognizers passed to
  *   `setGestureRecognizers()`. Other calls, like
@@ -29,6 +32,7 @@ export function createRefValue(instance: TestInstance): object {
     )
   }
 
+  if (instance.type === HOST_LIST_VIEW) return createFakeListView()
   if (instance.type === HOST_SCROLL_VIEW) return createMockScrollViewRef()
   return createMockViewRef(instance.type)
 }

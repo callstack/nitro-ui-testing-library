@@ -1,0 +1,349 @@
+import {
+  createListDataSource,
+  List,
+  type ListDataSource,
+  TapGestureRecognizer,
+  Text,
+  TextInput,
+  View,
+} from 'nitro-ui-renderer'
+import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+
+import { act, render, screen, userEvent } from '..'
+
+type Types = { message: { text: string } }
+
+function createSource(texts: string[]) {
+  const source = createListDataSource<Types>()
+  source.replaceData(texts.map(message))
+  return source
+}
+
+function message(text: string) {
+  return { key: text, type: 'message' as const, data: { text } }
+}
+
+function Messages({ source }: { source: ListDataSource<Types> }) {
+  return (
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
+    />
+  )
+}
+
+function getTexts() {
+  return screen.getAllByText(/.*/).map((text) => text.children.join(''))
+}
+
+test('renders a row for every item', async () => {
+  await render(<Messages source={createSource(['Hello', 'World'])} />)
+
+  expect(screen.getByText('Hello')).toBeMounted()
+  expect(screen.getByText('World')).toBeMounted()
+  expect(getTexts()).toEqual(['Hello', 'World'])
+})
+
+test('rows are children of the list host', async () => {
+  await render(<Messages source={createSource(['Hello'])} />)
+
+  expect(screen.root?.type).toBe('ListView')
+  expect(screen.root).toContainElement(screen.getByText('Hello'))
+  expect(screen.getByText('Hello').parent).toBe(screen.root)
+})
+
+test('rows get the index and context from above the list', async () => {
+  const Theme = createContext('light')
+  function Row({ text, index }: { text: string; index: number }) {
+    return <Text>{`${index}: ${text} (${useContext(Theme)})`}</Text>
+  }
+  const source = createSource(['a', 'b'])
+
+  await render(
+    <Theme.Provider value="dark">
+      <List
+        dataSource={source}
+        renderers={{ message: ({ item, index }) => <Row text={item.data.text} index={index} /> }}
+      />
+    </Theme.Provider>,
+  )
+
+  expect(getTexts()).toEqual(['0: a (dark)', '1: b (dark)'])
+})
+
+test('data source changes update the rows', async () => {
+  const source = createSource(['a', 'b', 'c'])
+  await render(<Messages source={source} />)
+
+  await act(() => source.removeItem(1))
+  expect(getTexts()).toEqual(['a', 'c'])
+
+  await act(() => source.updateItem(0, { ...message('a'), data: { text: 'A' } }))
+  expect(getTexts()).toEqual(['A', 'c'])
+
+  await act(() => source.insertItem(2, message('d')))
+  expect(getTexts()).toEqual(['A', 'c', 'd'])
+
+  await act(() => source.replaceData([]))
+  expect(screen.queryAllByText(/.*/)).toHaveLength(0)
+})
+
+test('rows keep their state while their item stays', async () => {
+  function Counter({ text }: { text: string }) {
+    const [mounts, setMounts] = useState(0)
+    useEffect(() => setMounts((n) => n + 1), [])
+    return <Text>{`${text} ${mounts}`}</Text>
+  }
+  const source = createSource(['a'])
+  await render(
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Counter text={item.data.text} /> }}
+    />,
+  )
+  expect(screen.getByText('a 1')).toBeMounted()
+
+  await act(() => source.insertItem(1, message('b')))
+  expect(screen.getByText('a 1')).toBeMounted()
+  expect(screen.getByText('b 1')).toBeMounted()
+})
+
+test('a new data source replaces the rows', async () => {
+  await render(<Messages source={createSource(['a'])} />)
+  await screen.rerender(<Messages source={createSource(['b'])} />)
+
+  expect(getTexts()).toEqual(['b'])
+})
+
+test('unmounting the list removes its rows and unsubscribes', async () => {
+  const source = createSource(['a'])
+  await render(
+    <View>
+      <Messages source={source} />
+    </View>,
+  )
+  await screen.rerender(<View />)
+
+  expect(screen.queryByText('a')).not.toBeMounted()
+  await act(() => source.insertItem(1, message('b')))
+  expect(screen.queryByText('b')).not.toBeMounted()
+})
+
+test('a list renders inside other views', async () => {
+  await render(
+    <View>
+      <Text>Header</Text>
+      <Messages source={createSource(['a'])} />
+    </View>,
+  )
+
+  expect(getTexts()).toEqual(['Header', 'a'])
+})
+
+test('taps reach recognizers inside rows', async () => {
+  function Row({ text }: { text: string }) {
+    const [taps, setTaps] = useState(0)
+    const tap = useMemo(() => {
+      const recognizer = new TapGestureRecognizer()
+      recognizer.onTap = () => setTaps((n) => n + 1)
+      return recognizer
+    }, [])
+    return (
+      <View gestureRecognizers={[tap]}>
+        <Text>{`${text} ${taps}`}</Text>
+      </View>
+    )
+  }
+  const source = createSource(['a'])
+  await render(
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Row text={item.data.text} /> }}
+    />,
+  )
+
+  await userEvent.tap(screen.getByText('a 0'))
+  expect(screen.getByText('a 1')).toBeMounted()
+})
+
+test('toJSON() shows rows inside the list', async () => {
+  await render(<Messages source={createSource(['a', 'b'])} />)
+
+  expect(screen.toJSON()).toMatchObject({
+    type: 'ListView',
+    children: [
+      { type: 'Text', children: ['a'] },
+      { type: 'Text', children: ['b'] },
+    ],
+  })
+})
+
+test('each item type renders with its own renderer', async () => {
+  type FeedTypes = { header: { title: string }; message: { text: string } }
+  const source = createListDataSource<FeedTypes>()
+  source.replaceData([
+    { key: 'today', type: 'header', data: { title: 'Today' } },
+    { key: 'm1', type: 'message', data: { text: 'Hi' } },
+  ])
+
+  await render(
+    <List
+      dataSource={source}
+      renderers={{
+        header: ({ item }) => <Text fontWeight="bold">{item.data.title}</Text>,
+        message: ({ item }) => <Text>{item.data.text}</Text>,
+      }}
+    />,
+  )
+
+  expect(screen.getByText('Today')).toHaveProp('fontWeight', 'bold')
+  expect(screen.getByText('Hi')).not.toHaveProp('fontWeight')
+})
+
+test('an empty list renders no rows, next to an empty state', async () => {
+  function Inbox({ source }: { source: ListDataSource<Types> }) {
+    const [count, setCount] = useState(source.itemCount)
+    useEffect(() => source.subscribe((snapshot) => setCount(snapshot.entries.length)), [source])
+    return (
+      <View>
+        {count === 0 && <Text>No messages</Text>}
+        <Messages source={source} />
+      </View>
+    )
+  }
+  const source = createSource([])
+  await render(<Inbox source={source} />)
+
+  expect(getTexts()).toEqual(['No messages'])
+
+  await act(() => source.insertItem(0, message('Hello')))
+  expect(getTexts()).toEqual(['Hello'])
+})
+
+test('rows loaded asynchronously appear for findBy and waitFor', async () => {
+  const consoleError = jest.spyOn(console, 'error')
+  function Feed() {
+    const [source] = useState(() => createListDataSource<Types>())
+    useEffect(() => {
+      const timer = setTimeout(() => source.replaceData([message('Loaded')]), 50)
+      return () => clearTimeout(timer)
+    }, [source])
+    return <Messages source={source} />
+  }
+  await render(<Feed />)
+
+  expect(screen.queryByText('Loaded')).not.toBeMounted()
+  expect(await screen.findByText('Loaded')).toBeMounted()
+  expect(consoleError).not.toHaveBeenCalled()
+  consoleError.mockRestore()
+})
+
+test('rows fetch their own data', async () => {
+  function Row({ id }: { id: string }) {
+    const [name, setName] = useState<string>()
+    useEffect(() => {
+      void Promise.resolve(`User ${id}`).then(setName)
+    }, [id])
+    return <Text>{name ?? 'Loading'}</Text>
+  }
+  const source = createSource(['1', '2'])
+  await render(
+    <List dataSource={source} renderers={{ message: ({ item }) => <Row id={item.data.text} /> }} />,
+  )
+
+  expect(await screen.findByText('User 2')).toBeMounted()
+  expect(getTexts()).toEqual(['User 1', 'User 2'])
+})
+
+test('isContentEqualByType skips updating equal rows', async () => {
+  let renders = 0
+  function Row({ text }: { text: string }) {
+    renders += 1
+    return <Text>{text}</Text>
+  }
+  const source = createListDataSource<Types>({
+    isContentEqualByType: {
+      message: (a, b) => a.data.text.toLowerCase() === b.data.text.toLowerCase(),
+    },
+  })
+  source.replaceData([message('a')])
+  await render(
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Row text={item.data.text} /> }}
+    />,
+  )
+  const before = renders
+
+  // Equal content: the row keeps showing the old item.
+  await act(() => source.updateItem(0, { ...message('a'), data: { text: 'A' } }))
+  expect(getTexts()).toEqual(['a'])
+  expect(renders).toBe(before)
+
+  await act(() => source.updateItem(0, { ...message('a'), data: { text: 'b' } }))
+  expect(getTexts()).toEqual(['b'])
+})
+
+test('releasing the data source empties the list', async () => {
+  const source = createSource(['a', 'b'])
+  await render(<Messages source={source} />)
+
+  await act(() => source.release())
+  expect(screen.queryAllByText(/.*/)).toHaveLength(0)
+})
+
+test('typing into a TextInput inside a row', async () => {
+  function EditableRow({ text }: { text: string }) {
+    const [value, setValue] = useState(text)
+    return (
+      <View>
+        <TextInput placeholder={`Edit ${text}`} onTextChanged={(change) => setValue(change.text)} />
+        <Text>{`Value: ${value}`}</Text>
+      </View>
+    )
+  }
+  const source = createSource(['a', 'b'])
+  await render(
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <EditableRow text={item.data.text} /> }}
+    />,
+  )
+
+  await userEvent.type(screen.getByPlaceholderText('Edit b'), 'Hi')
+  expect(screen.getByPlaceholderText('Edit b')).toHaveDisplayValue('Hi')
+  expect(getTexts()).toEqual(['Value: a', 'Value: Hi'])
+})
+
+test('a list inside a row of another list', async () => {
+  type FeedTypes = { carousel: { items: string[] } }
+  function Carousel({ items }: { items: string[] }) {
+    const [source] = useState(() => createSource(items))
+    return <Messages source={source} />
+  }
+  const feed = createListDataSource<FeedTypes>()
+  feed.replaceData([{ key: 'c', type: 'carousel', data: { items: ['x', 'y'] } }])
+
+  await render(
+    <List
+      dataSource={feed}
+      renderers={{ carousel: ({ item }) => <Carousel items={item.data.items} /> }}
+    />,
+  )
+
+  const [outer, inner] = screen.container.queryAll((node) => node.type === 'ListView')
+  expect(inner?.parent).toBe(outer)
+  expect(screen.getByText('x').parent).toBe(inner)
+  expect(getTexts()).toEqual(['x', 'y'])
+})
+
+// TODO: test-renderer appends portal children in the order the portals
+// mounted, so a row inserted before others goes after them. Assert data order
+// once rows render into per-cell host elements.
+test('rows inserted before others go last', async () => {
+  const source = createSource(['b'])
+  await render(<Messages source={source} />)
+
+  await act(() => source.insertItem(0, message('a')))
+  expect(getTexts()).toEqual(['b', 'a'])
+})

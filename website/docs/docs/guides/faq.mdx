@@ -22,7 +22,7 @@ Only the latest NitroUI release, currently `nitro-ui-renderer` 0.5.0. NitroUI an
 
 ## Can I test navigation or lists?
 
-Not yet. `List` needs NitroUI's own renderer for its portals, and `nitro-ui-navigation` isn't supported.
+Lists, yes: `List` renders every row, so queries find them and `userEvent` reaches them. Change the rows through the data source inside [`act`](/docs/api/misc/other), for example `await act(() => source.insertItem(0, item))`. A row inserted before others shows up after them in the tree for now, so don't rely on row order after inserts or moves. Navigation isn't supported yet: `nitro-ui-navigation` doesn't render under test.
 
 ## Should I use snapshot tests?
 

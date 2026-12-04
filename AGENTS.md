@@ -201,8 +201,17 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   that reports the simulated device. It's type-checked against NitroUI's
   `ViewController`, so spec changes fail the typecheck. Check `nitro-ui-renderer/src/renderRoot.ts` for new contexts when
   raising the NitroUI version.
-- Not supported: `List`, which needs NitroUI's own renderer for portals
-  (`RendererContext`).
+- It also provides `RendererContext`, loaded by path like the layout
+  context, with a stand-in renderer (`helpers/test-renderer-context.ts`).
+  `List` uses it to portal rows into native cells and to `flushSync` them.
+  `ListView` refs get a fake list (`helpers/fake-list-view.ts`) that binds a
+  cell to every item in a microtask, like iOS, and rows portal into the
+  list's host element with test-renderer's `createPortal`. Portal children
+  go in mount order, so a row inserted before others ends up after them.
+- `test-renderer` currently comes from a vendored POC tarball
+  (`vendor/test-renderer-1.3.2-poc-portals-7474d22.tgz`, built from the
+  `poc/portals-and-flush-sync` branch) for `createPortal` and `flushSync`.
+  Switch back to npm once they're released.
 
 ## Queries, matchers and `waitFor`
 

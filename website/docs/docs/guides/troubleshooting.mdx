@@ -35,7 +35,7 @@ The error message includes the rendered tree. Common causes:
 
 - The text appears later. Use a [`findBy*` query](/docs/api/queries#find-by).
 - The text doesn't match exactly. A string matches the whole text, so use a regex or `exact: false` for part of it.
-- The element is in a `List`, which isn't supported yet.
+- The element is in a `List` row that a data source change added outside `act()`. Wrap the change: `await act(() => source.insertItem(0, item))`.
 
 ## Missing types for matchers
 

@@ -205,12 +205,22 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   context, with a stand-in renderer (`helpers/test-renderer-context.ts`).
   `List` uses it to portal rows into native cells and to `flushSync` them.
   `ListView` refs get a fake list (`helpers/fake-list-view.ts`) that binds a
-  cell to every item in a microtask, like iOS, and rows portal into the
-  list's host element with test-renderer's `createPortal`. Portal children
-  go in mount order, so a row inserted before others ends up after them.
+  cell to every item in a microtask, like iOS. Each cell is a test-renderer
+  native container (`root.createContainer('ListCell')`) that the fake list
+  attaches to the list in data order, and `List` portals the row into it.
+  The fake list passes the container itself as the cell's content view,
+  since `List` only hands it on to `createPortal`.
+- Attached containers are transparent: they're never in the tree. So the
+  stand-in renderer wraps each row in a `ListCell` host element, which stands
+  for the cell's native content view: the tree is `ListView > ListCell >
+  row`, in data order. `ListCell` has no props, isn't a NitroUI host type,
+  and gives each row one element for `within()`. `TestContainer` is a type
+  only, so the fake list keeps its own set of cell containers
+  (`isCellContainer`) for the portal check.
 - `test-renderer` currently comes from a vendored POC tarball
-  (`vendor/test-renderer-1.3.2-poc-portals-7474d22.tgz`, built from the
-  `poc/portals-and-flush-sync` branch) for `createPortal` and `flushSync`.
+  (`vendor/test-renderer-1.3.2-poc-portals-v2-828400e.tgz`, built from the
+  `poc/portals-v2` branch) for `createPortal`, `flushSync` and
+  `root.createContainer`.
   Switch back to npm once they're released.
 
 ## Queries, matchers and `waitFor`

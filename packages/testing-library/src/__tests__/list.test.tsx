@@ -9,7 +9,7 @@ import {
 } from 'nitro-ui-renderer'
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 
-import { act, render, screen, userEvent } from '..'
+import { act, render, screen, userEvent, within } from '..'
 
 type Types = { message: { text: string } }
 
@@ -44,12 +44,38 @@ test('renders a row for every item', async () => {
   expect(getTexts()).toEqual(['Hello', 'World'])
 })
 
-test('rows are children of the list host', async () => {
-  await render(<Messages source={createSource(['Hello'])} />)
+test('each row is in its own ListCell, inside the list', async () => {
+  await render(<Messages source={createSource(['Hello', 'World'])} />)
+  const list = screen.root!
+  const cell = screen.getByText('Hello').parent!
 
-  expect(screen.root?.type).toBe('ListView')
-  expect(screen.root).toContainElement(screen.getByText('Hello'))
-  expect(screen.getByText('Hello').parent).toBe(screen.root)
+  expect(list.type).toBe('ListView')
+  expect(cell.type).toBe('ListCell')
+  expect(cell.toJSON()?.props).toEqual({})
+  expect(cell.parent).toBe(list)
+  expect(list.children).toHaveLength(2)
+})
+
+test('within() scopes queries to one row, also with several root elements', async () => {
+  const source = createSource(['Ada', 'Grace'])
+  await render(
+    <List
+      dataSource={source}
+      renderers={{
+        message: ({ item }) => (
+          <>
+            <Text>{item.data.text}</Text>
+            <Text>Follow</Text>
+          </>
+        ),
+      }}
+    />,
+  )
+  const cell = screen.getByText('Grace').parent!
+
+  expect(screen.getAllByText('Follow')).toHaveLength(2)
+  expect(within(cell).getByText('Follow').parent).toBe(cell)
+  expect(within(cell).queryByText('Ada')).not.toBeMounted()
 })
 
 test('rows get the index and context from above the list', async () => {
@@ -129,6 +155,15 @@ test('unmounting the list removes its rows and unsubscribes', async () => {
   expect(screen.queryByText('b')).not.toBeMounted()
 })
 
+test('unmounting the root with a list in it', async () => {
+  const source = createSource(['a'])
+  await render(<Messages source={source} />)
+
+  await expect(screen.unmount()).resolves.toBeUndefined()
+  expect(screen.toJSON()).toBeNull()
+  await act(() => source.insertItem(1, message('b')))
+})
+
 test('a list renders inside other views', async () => {
   await render(
     <View>
@@ -166,14 +201,14 @@ test('taps reach recognizers inside rows', async () => {
   expect(screen.getByText('a 1')).toBeMounted()
 })
 
-test('toJSON() shows rows inside the list', async () => {
+test('toJSON() shows each row inside its cell', async () => {
   await render(<Messages source={createSource(['a', 'b'])} />)
 
   expect(screen.toJSON()).toMatchObject({
     type: 'ListView',
     children: [
-      { type: 'Text', children: ['a'] },
-      { type: 'Text', children: ['b'] },
+      { type: 'ListCell', props: {}, children: [{ type: 'Text', children: ['a'] }] },
+      { type: 'ListCell', props: {}, children: [{ type: 'Text', children: ['b'] }] },
     ],
   })
 })
@@ -332,18 +367,58 @@ test('a list inside a row of another list', async () => {
   )
 
   const [outer, inner] = screen.container.queryAll((node) => node.type === 'ListView')
-  expect(inner?.parent).toBe(outer)
-  expect(screen.getByText('x').parent).toBe(inner)
+  expect(inner?.parent?.parent).toBe(outer)
+  expect(screen.getByText('x').parent?.parent).toBe(inner)
   expect(getTexts()).toEqual(['x', 'y'])
 })
 
-// TODO: test-renderer appends portal children in the order the portals
-// mounted, so a row inserted before others goes after them. Assert data order
-// once rows render into per-cell host elements.
-test('rows inserted before others go last', async () => {
-  const source = createSource(['b'])
-  await render(<Messages source={source} />)
+describe('rows follow the data order', () => {
+  function Counter({ text }: { text: string }) {
+    const [mounts, setMounts] = useState(0)
+    useEffect(() => setMounts((n) => n + 1), [])
+    return <Text>{`${text} ${mounts}`}</Text>
+  }
+  function Counters({ source }: { source: ListDataSource<Types> }) {
+    return (
+      <List
+        dataSource={source}
+        renderers={{ message: ({ item }) => <Counter text={item.data.text} /> }}
+      />
+    )
+  }
 
-  await act(() => source.insertItem(0, message('a')))
-  expect(getTexts()).toEqual(['b', 'a'])
+  test('when inserting before other rows', async () => {
+    const source = createSource(['b'])
+    await render(<Counters source={source} />)
+
+    await act(() => source.insertItem(0, message('a')))
+    expect(getTexts()).toEqual(['a 1', 'b 1'])
+  })
+
+  test('when moving a row, which keeps its state', async () => {
+    const source = createSource(['a', 'b', 'c'])
+    await render(<Counters source={source} />)
+
+    await act(() => source.moveItem(2, 0))
+    expect(getTexts()).toEqual(['c 1', 'a 1', 'b 1'])
+  })
+
+  test('when replacing the data in a new order', async () => {
+    const source = createSource(['a', 'b', 'c'])
+    await render(<Counters source={source} />)
+
+    await act(() => source.replaceData(['c', 'b', 'a', 'd'].map(message)))
+    expect(getTexts()).toEqual(['c 1', 'b 1', 'a 1', 'd 1'])
+    expect(screen.root!.children).toHaveLength(4)
+  })
+
+  test('when removing rows between others', async () => {
+    const source = createSource(['a', 'b', 'c'])
+    await render(<Counters source={source} />)
+
+    await act(() => source.removeItem(1))
+    await act(() => source.insertItem(1, message('x')))
+    expect(getTexts()).toEqual(['a 1', 'x 1', 'c 1'])
+    expect(screen.root!.children).toHaveLength(3)
+  })
 })

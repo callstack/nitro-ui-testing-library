@@ -1,41 +1,50 @@
 import type { ViewDefinitionMap, ViewRef } from 'nitro-ui-renderer'
+import type { TestContainer } from 'test-renderer'
 
-import { createMockViewRef, withMockNativeFallback } from './native-view'
+import { HOST_LIST_CELL } from './host-components'
+import { withMockNativeFallback } from './native-view'
 
 type ListView = ViewDefinitionMap['ListView']['view']
 type ApplySnapshot = ListView['applySnapshot']
 type ItemDescriptor = Parameters<ApplySnapshot>[0][number]
 type BindCell = Parameters<ApplySnapshot>[2]
 
+/** Creates native containers in the root that renders the list. */
+export type CreateContainer = (type: string) => TestContainer
+
 type Cell = {
   id: number
-  content: ViewRef
+  container: TestContainer
   version: number
   index: number
 }
 
-/** The list that owns each cell's content view, so its rows portal into it. */
-const cellLists = new WeakMap<object, object>()
+/** The containers fake lists created for their cells. */
+const cellContainers = new WeakSet<object>()
 
 /**
- * Returns the list that owns `view` when it's the content view of a list
- * cell, so the test renderer can portal the cell's row into the list.
+ * Whether `view` is the content view of a list cell, which is the cell's
+ * container, so the test renderer can portal the cell's row into it.
  */
-export function getCellList(view: object): object | undefined {
-  return cellLists.get(view)
+export function isCellContainer(view: object): view is TestContainer {
+  return cellContainers.has(view)
 }
 
 /**
  * A stand-in for NitroUI's native `ListView`, the ref value of a `List`'s
- * host element. Like a list tall enough to show every row, it binds a cell to
- * each item, so every row renders and queries find it. A cell stays with its
- * item while the item stays in the data, and is rebound when the item's
- * version or index changes, as on a device.
+ * host element. Like a list tall enough to show every row, it gives each item
+ * a cell: a native container attached to the list in data order. `List`
+ * portals the item's row into the cell's container, so rows follow their
+ * cells when items are inserted, moved or removed. Containers are
+ * transparent, so the test renderer wraps each row in a `ListCell` element
+ * (`helpers/test-renderer-context.ts`).
  *
- * Like iOS, it applies snapshots in a microtask after the current JS turn, so
- * the React commit that attached the list has finished.
+ * A cell stays with its item while the item stays in the data, and is rebound
+ * when the item's version or index changes, as on a device. Like iOS, it
+ * applies snapshots in a microtask after the current JS turn, so the React
+ * commit that attached the list has finished.
  */
-export function createFakeListView(): object {
+export function createFakeListView(createContainer: CreateContainer): object {
   const cells = new Map<string, Cell>()
   let nextCellId = 0
   let generation = 0
@@ -52,6 +61,7 @@ export function createFakeListView(): object {
     },
     clearDataSource() {
       generation += 1
+      for (const cell of cells.values()) cell.container.detach()
       cells.clear()
     },
   }
@@ -59,21 +69,28 @@ export function createFakeListView(): object {
 
   function applyItems(items: ItemDescriptor[], bindCell: BindCell) {
     const retained = new Set(items.map((item) => item.id))
-    for (const id of cells.keys()) {
-      if (!retained.has(id)) cells.delete(id)
+    for (const [id, cell] of cells) {
+      if (retained.has(id)) continue
+      cell.container.detach()
+      cells.delete(id)
     }
+
     items.forEach((item, index) => {
-      const cell = cells.get(item.id)
+      let cell = cells.get(item.id)
+      const isNew = cell === undefined
       if (cell === undefined) {
-        const content = createMockViewRef('ListCell') as ViewRef
-        cellLists.set(content, view)
-        const id = nextCellId++
-        cells.set(item.id, { id, content, version: item.version, index })
-        bindCell(id, content, item.id, index)
-      } else if (cell.version !== item.version || cell.index !== index) {
+        const container = createContainer(HOST_LIST_CELL)
+        cellContainers.add(container)
+        cell = { id: nextCellId++, container, version: -1, index }
+        cells.set(item.id, cell)
+      }
+      // Cells before this one are already in place, so this puts it at `index`.
+      cell.container.attach(view, index)
+      if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
         cell.index = index
-        bindCell(cell.id, cell.content, item.id, index)
+        // `List` only passes the content view on to the renderer's `createPortal`.
+        bindCell(cell.id, cell.container as unknown as ViewRef, item.id, index)
       }
     })
   }

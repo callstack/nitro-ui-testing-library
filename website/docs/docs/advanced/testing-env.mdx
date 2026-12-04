@@ -27,7 +27,7 @@ No layout is computed: an element's `layout` prop holds what you passed, not its
 ## What isn't simulated
 
 - `nitro-ui-navigation`.
-- `List` scrolling, recycling and pull-to-refresh. Under test, a `List` renders a row for every item, as children of the list's `ListView` element.
+- `List` scrolling, recycling and pull-to-refresh. Under test, a `List` renders a row for every item. Each row is in a `ListCell` element inside the list's `ListView` element, in data order. `ListCell` stands for the native cell: your app doesn't render it.
 - Long presses with a minimum hold, pans and other gestures beyond a single tap.
 - Hardware key presses and presenting view controllers.
 - Anything native: drawing, animations, real text measurement.

@@ -9,8 +9,8 @@ export const HOST_SCROLL_VIEW = 'ScrollView'
 export const HOST_LIST_VIEW = 'ListView'
 
 /**
- * Not a NitroUI host type: the test renderer wraps each `List` row in it, to
- * show the native cell the row renders into on a device.
+ * Not a NitroUI host type: the `type` of the native containers the fake list
+ * creates for its cells, which each hold one `List` row, as on a device.
  */
 export const HOST_LIST_CELL = 'ListCell'
 

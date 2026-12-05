@@ -1,5 +1,5 @@
 import type { ViewDefinitionMap, ViewRef } from 'nitro-ui-renderer'
-import type { TestContainer } from 'test-renderer'
+import { attachContainer, createContainer, detachContainer, type TestInstance } from 'test-renderer'
 
 import { HOST_LIST_CELL } from './host-components'
 import { withMockNativeFallback } from './native-view'
@@ -9,12 +9,9 @@ type ApplySnapshot = ListView['applySnapshot']
 type ItemDescriptor = Parameters<ApplySnapshot>[0][number]
 type BindCell = Parameters<ApplySnapshot>[2]
 
-/** Creates native containers in the root that renders the list. */
-export type CreateContainer = (type: string) => TestContainer
-
 type Cell = {
   id: number
-  container: TestContainer
+  container: TestInstance
   version: number
   index: number
 }
@@ -26,25 +23,24 @@ const cellContainers = new WeakSet<object>()
  * Whether `view` is the content view of a list cell, which is the cell's
  * container, so the test renderer can portal the cell's row into it.
  */
-export function isCellContainer(view: object): view is TestContainer {
+export function isCellContainer(view: object): view is TestInstance {
   return cellContainers.has(view)
 }
 
 /**
  * A stand-in for NitroUI's native `ListView`, the ref value of a `List`'s
  * host element. Like a list tall enough to show every row, it gives each item
- * a cell: a native container attached to the list in data order. `List`
- * portals the item's row into the cell's container, so rows follow their
- * cells when items are inserted, moved or removed. Containers are
- * transparent, so the test renderer wraps each row in a `ListCell` element
- * (`helpers/test-renderer-context.ts`).
+ * a cell: a `ListCell` native container (test-renderer's `createContainer`)
+ * attached to the list in data order. `List` portals the item's row into the
+ * cell, so rows follow their cells when items are inserted, moved or removed.
+ * The tree is `ListView > ListCell > row`.
  *
  * A cell stays with its item while the item stays in the data, and is rebound
  * when the item's version or index changes, as on a device. Like iOS, it
  * applies snapshots in a microtask after the current JS turn, so the React
  * commit that attached the list has finished.
  */
-export function createFakeListView(createContainer: CreateContainer): object {
+export function createFakeListView(): object {
   const cells = new Map<string, Cell>()
   let nextCellId = 0
   let generation = 0
@@ -61,7 +57,7 @@ export function createFakeListView(createContainer: CreateContainer): object {
     },
     clearDataSource() {
       generation += 1
-      for (const cell of cells.values()) cell.container.detach()
+      for (const cell of cells.values()) detachContainer(cell.container)
       cells.clear()
     },
   }
@@ -71,7 +67,7 @@ export function createFakeListView(createContainer: CreateContainer): object {
     const retained = new Set(items.map((item) => item.id))
     for (const [id, cell] of cells) {
       if (retained.has(id)) continue
-      cell.container.detach()
+      detachContainer(cell.container)
       cells.delete(id)
     }
 
@@ -85,7 +81,7 @@ export function createFakeListView(createContainer: CreateContainer): object {
         cells.set(item.id, cell)
       }
       // Cells before this one are already in place, so this puts it at `index`.
-      cell.container.attach(view, index)
+      attachContainer(cell.container, view, index)
       if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
         cell.index = index

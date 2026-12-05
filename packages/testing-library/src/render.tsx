@@ -1,5 +1,5 @@
 import type { ComponentType, ReactElement } from 'react'
-import { createRoot, type JsonElement, type Root, type TestInstance } from 'test-renderer'
+import { createRoot, type JsonElement, type TestInstance } from 'test-renderer'
 
 import { act } from './act'
 import { addToCleanupQueue } from './cleanup'
@@ -29,11 +29,9 @@ export async function render(
 ) {
   if (device) await applyDeviceOptions(device)
   const contexts = await loadPrivateContexts()
-  const renderer: Root = createRoot({
+  const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,
-    // Native views such as a `List` create containers in this root.
-    createRefValue: (instance) =>
-      createRefValue(instance, (type) => renderer.createContainer(type)),
+    createRefValue,
   })
 
   const wrap = (element: ReactElement) => (

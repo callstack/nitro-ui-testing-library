@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { type CreateContainer, createFakeListView } from './fake-list-view'
+import { createFakeListView } from './fake-list-view'
 import { HOST_LIST_VIEW, HOST_SCROLL_VIEW, HOST_TEXT_INPUT } from './host-components'
 import { createMockTextInputRef } from './mock-text-input-ref'
 import { createMockScrollViewRef, createMockViewRef } from './native-view'
@@ -13,8 +13,8 @@ import { createMockScrollViewRef, createMockViewRef } from './native-view'
  * - `TextInput`: a `MockTextInputRef` that holds text, selection and
  *   listeners. NitroUI's real `TextInput` wires its props to it.
  * - `ListView` (`List`'s host): a fake list that gives every item a cell, a
- *   native container from `createContainer`, and keeps the cells in data
- *   order (`helpers/fake-list-view.ts`).
+ *   native container, and keeps the cells in data order
+ *   (`helpers/fake-list-view.ts`).
  * - `ScrollView`: a native view that also holds its scroll offset and callback.
  * - Any other host: a native view that keeps what's assigned to it (such as
  *   `isUserInteractionEnabled`) and the recognizers passed to
@@ -24,7 +24,7 @@ import { createMockScrollViewRef, createMockViewRef } from './native-view'
  * test-renderer calls this once per host element and reuses the result for
  * every ref and for `instance.refValue`.
  */
-export function createRefValue(instance: TestInstance, createContainer: CreateContainer): object {
+export function createRefValue(instance: TestInstance): object {
   if (instance.type === HOST_TEXT_INPUT) {
     // NitroUI's host factory creates the native input with this text and mode.
     return createMockTextInputRef(
@@ -33,7 +33,7 @@ export function createRefValue(instance: TestInstance, createContainer: CreateCo
     )
   }
 
-  if (instance.type === HOST_LIST_VIEW) return createFakeListView(createContainer)
+  if (instance.type === HOST_LIST_VIEW) return createFakeListView()
   if (instance.type === HOST_SCROLL_VIEW) return createMockScrollViewRef()
   return createMockViewRef(instance.type)
 }

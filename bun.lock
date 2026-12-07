@@ -44,7 +44,7 @@
       "version": "0.1.0",
       "dependencies": {
         "pretty-format": "^30.5.1",
-        "test-renderer": "1.3.3",
+        "test-renderer": "^1.3.3",
       },
       "devDependencies": {
         "@babel/core": "^8.1.4",

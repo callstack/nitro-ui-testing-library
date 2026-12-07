@@ -47,7 +47,7 @@ reviewed steps, rather than copying it wholesale.
 
 ## Supported versions
 
-- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.3.0).
+- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.4.0).
   NitroUI and this library are both 0.x and change quickly, so raise the
   minimum supported version (the package's `peerDependencies` range and
   exact devDependency) whenever we move to a newer NitroUI, and re-create

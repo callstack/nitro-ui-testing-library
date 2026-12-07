@@ -15,7 +15,7 @@ bun run test        # Jest, then Vitest, then bun test
 
 ## What's from the template
 
-Created with `bunx create-nitro-ui@0.3.0 Basic --no-install`. Changed from the
+Created with `bunx create-nitro-ui@0.4.0 Basic --no-install`. Changed from the
 generated app:
 
 - `ios/` and `android/` are removed: tests don't need native projects, so the
@@ -28,13 +28,13 @@ generated app:
 - `.agents/` (the template's agent skills) and `src/assets/` are removed.
   `src/App.tsx` drops what used the assets: the logo `Image` and the Android
   tab icons (`android: undefined`). The iOS SF Symbol icons stay.
+- `src/App.tsx` uses NitroUI's default text rendering and line limits.
 - `AGENTS.md`: a note at the top that this is a test fixture.
 - Added: `src/components/` with their tests, the runner configs
   (`jest.config.cjs`, `babel.config.cjs`, `vitest.config.ts`, `bunfig.toml`)
   and `test/`.
 
-`src/index.tsx` is the template's, and `src/App.tsx` is too apart from the
-asset changes above and formatting. `App` isn't tested: its tabs come from `nitro-ui-navigation`,
+`src/index.tsx` comes from the template. `App` isn't tested: its tabs come from `nitro-ui-navigation`,
 which the testing library doesn't support yet.
 
 ## Re-creating it

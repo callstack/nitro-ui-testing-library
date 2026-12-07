@@ -1,8 +1,8 @@
 import type { TestInstance } from 'test-renderer'
 
-import { HOST_TEXT_INPUT } from './host-components'
+import { HOST_SCROLL_VIEW, HOST_TEXT_INPUT } from './host-components'
 import { createMockTextInputRef } from './mock-text-input-ref'
-import { createNativeView } from './native-view'
+import { createMockScrollViewRef, createMockViewRef } from './native-view'
 
 /**
  * What a ref to a NitroUI host element receives under test (test-renderer's
@@ -11,6 +11,7 @@ import { createNativeView } from './native-view'
  *
  * - `TextInput`: a `MockTextInputRef` that holds text, selection and
  *   listeners. NitroUI's real `TextInput` wires its props to it.
+ * - `ScrollView`: a native view that also holds its scroll offset and callback.
  * - Any other host: a native view that keeps what's assigned to it (such as
  *   `isUserInteractionEnabled`) and the recognizers passed to
  *   `setGestureRecognizers()`. Other calls, like
@@ -28,5 +29,6 @@ export function createRefValue(instance: TestInstance): object {
     )
   }
 
-  return createNativeView(instance.type)
+  if (instance.type === HOST_SCROLL_VIEW) return createMockScrollViewRef()
+  return createMockViewRef(instance.type)
 }

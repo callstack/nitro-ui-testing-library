@@ -1,25 +1,39 @@
+import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
+import { createScrollEvents } from './scroll-events'
 
 /**
- * A stand-in for a native view, for host elements other than `TextInput`.
+ * A stand-in for a native view with shared gesture handling.
  * Unlike a plain native stub, it keeps what's assigned to it and the
  * recognizers passed to `setGestureRecognizers()`, so `userEvent` sees
- * gestures attached through a ref. Anything else falls back to no-op stubs.
+ * gestures attached through a ref.
+ * Anything else falls back to no-op stubs.
  */
-export function createNativeView(name: string): object {
+export function createMockViewRef(type: string): object {
+  return withMockNativeFallback(createViewTarget(), `View(${type})`)
+}
+
+/** A native view that also tracks its scroll offset and callback. */
+export function createMockScrollViewRef(): object {
+  const view = Object.assign(createViewTarget(), createScrollEvents())
+  return withMockNativeFallback(view, `View(${HOST_SCROLL_VIEW})`)
+}
+
+function createViewTarget(): Record<string, unknown> {
   const view: Record<string, unknown> = {
     setGestureRecognizers(recognizers?: unknown[]) {
       view.gestureRecognizers = recognizers
     },
   }
-  return withNativeStubFallback(view, name)
+
+  return view
 }
 
 /**
  * Wraps `target` so members it doesn't define return no-op native stubs,
  * letting a partial fake stand in for a whole native object.
  */
-export function withNativeStubFallback<T extends object>(target: T, name: string): T {
+export function withMockNativeFallback<T extends object>(target: T, name: string): T {
   return new Proxy(target, {
     get(target, prop, receiver) {
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {

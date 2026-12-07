@@ -73,7 +73,7 @@ export class MockTextInputRef {
       focusedInput = this
       this.isFocused = true
       // Native inputs place the caret at the end when they gain focus.
-      this.select({ start: this.text.length, end: this.text.length })
+      this.testOnly_select({ start: this.text.length, end: this.text.length })
     }
 
     return true
@@ -103,7 +103,7 @@ export class MockTextInputRef {
    * transform `proposedText`, then reports the change. Returns whether the
    * text changed.
    */
-  edit(proposedText: string, caret: number): boolean {
+  testOnly_edit(proposedText: string, caret: number): boolean {
     const accepted = this.beforeTextChange
       ? this.beforeTextChange({ text: this.text, proposedText })
       : proposedText
@@ -118,7 +118,7 @@ export class MockTextInputRef {
     return true
   }
 
-  select(range: TextRange) {
+  testOnly_select(range: TextRange) {
     this.selectedTextRange = range
     this.emit(this.selectionListeners)
   }

@@ -139,12 +139,18 @@ test('stops scrolling when the ScrollView unmounts mid-drag', async () => {
   }
 
   await render(<Screen />)
-  const emitScroll = jest.spyOn(screen.root!.refValue as any, 'emitScroll')
+  const view = screen.root!.refValue as { emitScroll(event: unknown): void }
+  const emitScroll = view.emitScroll
+  let emitCount = 0
+  view.emitScroll = (event) => {
+    emitCount++
+    emitScroll.call(view, event)
+  }
 
   await userEvent.scrollTo(screen.root!, { y: 120 })
 
   expect(offsets).toEqual([40])
-  expect(emitScroll).toHaveBeenCalledTimes(1)
+  expect(emitCount).toBe(1)
 })
 
 test('throws for a ScrollView that is no longer mounted', async () => {

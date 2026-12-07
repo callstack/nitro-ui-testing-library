@@ -1,18 +1,23 @@
+import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
+import { createScrollEvents } from './scroll-events'
 
 /**
  * A stand-in for a native view, for host elements other than `TextInput`.
  * Unlike a plain native stub, it keeps what's assigned to it and the
  * recognizers passed to `setGestureRecognizers()`, so `userEvent` sees
- * gestures attached through a ref. Anything else falls back to no-op stubs.
+ * gestures attached through a ref. `ScrollView` also keeps its scroll callback.
+ * Anything else falls back to no-op stubs.
  */
-export function createNativeView(name: string): object {
+export function createNativeView(type: string): object {
   const view: Record<string, unknown> = {
     setGestureRecognizers(recognizers?: unknown[]) {
       view.gestureRecognizers = recognizers
     },
   }
-  return withNativeStubFallback(view, name)
+
+  if (type === HOST_SCROLL_VIEW) Object.assign(view, createScrollEvents())
+  return withNativeStubFallback(view, `View(${type})`)
 }
 
 /**

@@ -28,5 +28,5 @@ export function createRefValue(instance: TestInstance): object {
     )
   }
 
-  return createNativeView(`View(${instance.type})`)
+  return createNativeView(instance.type)
 }

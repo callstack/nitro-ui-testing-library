@@ -5,6 +5,7 @@
  */
 export const HOST_TEXT = 'Text'
 export const HOST_TEXT_INPUT = 'TextInput'
+export const HOST_SCROLL_VIEW = 'ScrollView'
 
 /** Host types allowed to contain raw strings. Matches NitroUI's `shouldSetTextContent`. */
 export const TEXT_COMPONENT_TYPES = [HOST_TEXT]

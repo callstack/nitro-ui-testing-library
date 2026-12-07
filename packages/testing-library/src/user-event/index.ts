@@ -1,12 +1,13 @@
+import { scrollTo } from './scroll'
 import { tap } from './tap'
 import { type } from './type'
 
 /**
  * Simulates what a user does on a device. Gestures run the recognizers a real
- * touch would reach, and typing goes through the native `TextInput`, so app
- * code gets the same callbacks it gets on a device.
+ * touch would reach. Typing and scrolling go through native view callbacks.
  */
 export const userEvent = {
   tap,
   type,
+  scrollTo,
 }

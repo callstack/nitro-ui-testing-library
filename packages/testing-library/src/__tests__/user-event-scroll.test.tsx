@@ -1,0 +1,111 @@
+import { ScrollView, Text, View } from 'nitro-ui-renderer'
+import { useState } from 'react'
+
+import { render, screen, userEvent } from '..'
+
+test('scrolls through intermediate offsets and starts the next drag where it stopped', async () => {
+  const offsets: number[] = []
+  await render(<ScrollView onScroll={({ contentOffset }) => offsets.push(contentOffset.y)} />)
+  const view = screen.root!
+
+  await userEvent.scrollTo(view, { y: 120 })
+
+  expect(offsets).toEqual([40, 80, 120])
+
+  offsets.length = 0
+  await userEvent.scrollTo(view, { y: 120 })
+  expect(offsets).toEqual([])
+
+  await userEvent.scrollTo(view, { y: 60 })
+  expect(offsets.some((y) => y > 60 && y < 120)).toBe(true)
+  expect(offsets.at(-1)).toBe(60)
+})
+
+test('uses the requested number of steps including the target', async () => {
+  const offsets: number[] = []
+  await render(<ScrollView onScroll={({ contentOffset }) => offsets.push(contentOffset.y)} />)
+  const view = screen.root!
+
+  await userEvent.scrollTo(view, { y: 100, steps: 4 })
+  expect(offsets).toEqual([25, 50, 75, 100])
+
+  offsets.length = 0
+  await userEvent.scrollTo(view, { y: 0, steps: 1 })
+  expect(offsets).toEqual([0])
+})
+
+test('rejects invalid step counts before scrolling', async () => {
+  const onScroll = jest.fn()
+  await render(<ScrollView onScroll={onScroll} />)
+
+  for (const steps of [0, -1, 1.5, Infinity, NaN]) {
+    await expect(userEvent.scrollTo(screen.root!, { y: 100, steps })).rejects.toThrow(
+      'scrollTo() expects steps to be a positive safe integer.',
+    )
+  }
+
+  expect(onScroll).not.toHaveBeenCalled()
+})
+
+test('scrolls horizontally from the current offset and keeps the vertical position', async () => {
+  const onScroll = jest.fn()
+  await render(<ScrollView onScroll={onScroll} />)
+  const view = screen.root!
+  await userEvent.scrollTo(view, { y: 10 })
+
+  await userEvent.scrollTo(view, { x: 30 })
+
+  expect(onScroll).toHaveBeenLastCalledWith({ contentOffset: { x: 30, y: 10 } })
+})
+
+test('updates the screen through ScrollView onScroll', async () => {
+  function Position() {
+    const [label, setLabel] = useState('')
+    return (
+      <ScrollView onScroll={({ contentOffset: { x, y } }) => setLabel(`${x}, ${y}`)}>
+        <Text>{label}</Text>
+      </ScrollView>
+    )
+  }
+
+  await render(<Position />)
+
+  await userEvent.scrollTo(screen.root!, { y: -12 })
+
+  expect(screen.getByText('0, -12')).toBeMounted()
+})
+
+test('uses the latest scroll handler', async () => {
+  const first = jest.fn()
+  const second = jest.fn()
+  await render(<ScrollView onScroll={first} />)
+
+  await screen.rerender(<ScrollView onScroll={second} />)
+  await userEvent.scrollTo(screen.root!, { y: 10 })
+
+  expect(first).not.toHaveBeenCalled()
+  expect(second).toHaveBeenLastCalledWith({ contentOffset: { x: 0, y: 10 } })
+})
+
+test('does nothing when touches are blocked', async () => {
+  const onScroll = jest.fn()
+  await render(
+    <View isUserInteractionEnabled={false}>
+      <ScrollView onScroll={onScroll}>
+        <Text>Scroll content</Text>
+      </ScrollView>
+    </View>,
+  )
+
+  await userEvent.scrollTo(screen.getByText('Scroll content').parent!, { y: 10 })
+
+  expect(onScroll).not.toHaveBeenCalled()
+})
+
+test('throws for elements other than ScrollView', async () => {
+  await render(<Text>Plain text</Text>)
+
+  await expect(userEvent.scrollTo(screen.getByText('Plain text'), { y: 10 })).rejects.toThrow(
+    'scrollTo() works only with ScrollView elements, got: Text',
+  )
+})

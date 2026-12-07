@@ -47,6 +47,7 @@ export function isCellContainer(view: object): view is TestInstance {
  */
 export function createFakeListView(instance: TestInstance): object {
   const cells = new Map<string, Cell>()
+  let order: string[] = []
   let nextCellId = 0
   let generation = 0
 
@@ -74,6 +75,7 @@ export function createFakeListView(instance: TestInstance): object {
       generation += 1
       for (const cell of cells.values()) detachContainer(cell.container)
       cells.clear()
+      order = []
     },
   } satisfies Pick<ListView, 'applySnapshot' | 'clearDataSource' | 'setOnScroll'> &
     ListRefreshEvents
@@ -88,12 +90,15 @@ export function createFakeListView(instance: TestInstance): object {
    */
   function applyItems(items: ItemDescriptor[], bindCell: BindCell, snapshotGeneration: number) {
     const retained = new Set(items.map((item) => item.id))
+    const retainedOrder = order.filter((id) => retained.has(id))
     for (const [id, cell] of cells) {
       if (retained.has(id)) continue
       detachContainer(cell.container)
       cells.delete(id)
     }
 
+    let orderChanged = false
+    let retainedIndex = 0
     for (const [index, item] of items.entries()) {
       let cell = cells.get(item.id)
       const isNew = cell === undefined
@@ -103,8 +108,10 @@ export function createFakeListView(instance: TestInstance): object {
         cell = { id: nextCellId++, container, version: -1, index }
         cells.set(item.id, cell)
       }
-      // Cells before this one are already in place, so this puts it at `index`.
-      attachContainer(cell.container, view, index)
+      // Insertions leave the remaining retained cells in order. Once a retained
+      // cell moves, later cells may also need moving to restore the order.
+      if (!isNew) orderChanged ||= retainedOrder[retainedIndex++] !== item.id
+      if (isNew || orderChanged) attachContainer(cell.container, view, index)
       if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
         cell.index = index
@@ -113,6 +120,7 @@ export function createFakeListView(instance: TestInstance): object {
         if (generation !== snapshotGeneration) return false
       }
     }
+    order = items.map((item) => item.id)
     return true
   }
 

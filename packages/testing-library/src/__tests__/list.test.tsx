@@ -528,4 +528,16 @@ describe('rows follow the data order', () => {
     expect(getTexts()).toEqual(['a 1', 'x 1', 'c 1'])
     expect(screen.root!.children).toHaveLength(3)
   })
+
+  test('after successive reorders, removals and appends', async () => {
+    const source = createSource(['a', 'b', 'c', 'd'])
+    await render(<Counters source={source} />)
+
+    await act(() => source.replaceData(['c', 'a', 'd', 'b'].map(message)))
+    await act(() => source.replaceData(['c', 'd', 'b', 'e'].map(message)))
+    expect(getTexts()).toEqual(['c 1', 'd 1', 'b 1', 'e 1'])
+
+    await act(() => source.replaceData(['c', 'e', 'b', 'd'].map(message)))
+    expect(getTexts()).toEqual(['c 1', 'e 1', 'b 1', 'd 1'])
+  })
 })

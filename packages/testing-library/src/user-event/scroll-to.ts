@@ -31,16 +31,16 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
 
   if (isTouchBlocked(element)) return
 
-  const start = view.getScrollOffset()[axis]
+  const start = view.testOnly_getScrollOffset()[axis]
   if (start === target) return
 
   for (let step = 1; step <= steps; step++) {
     if (element.parent == null || element.refValue !== view) return
     const progress = step / steps
     const next = step === steps ? target : start * (1 - progress) + target * progress
-    const offset = view.getScrollOffset()
+    const offset = view.testOnly_getScrollOffset()
     if (offset[axis] === next) continue
-    await act(() => view.emitScroll({ contentOffset: { ...offset, [axis]: next } }))
+    await act(() => view.testOnly_emitScroll({ contentOffset: { ...offset, [axis]: next } }))
   }
 }
 
@@ -52,7 +52,7 @@ function getScrollView(element: TestInstance): ScrollEvents {
   }
 
   const view = element.refValue as ScrollEvents | null
-  if (element.parent == null || view == null || !('emitScroll' in view)) {
+  if (element.parent == null || view == null || !('testOnly_emitScroll' in view)) {
     throw new Error('scrollTo() could not find a mounted native ScrollView.')
   }
 

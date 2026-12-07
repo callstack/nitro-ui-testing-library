@@ -1,8 +1,8 @@
 import type { ScrollEvent, ViewDefinitionMap } from 'nitro-ui-renderer'
 
 export type ScrollEvents = Pick<ViewDefinitionMap['ScrollView']['view'], 'setOnScroll'> & {
-  getScrollOffset(): ScrollEvent['contentOffset']
-  emitScroll(event: ScrollEvent): void
+  testOnly_getScrollOffset(): ScrollEvent['contentOffset']
+  testOnly_emitScroll(event: ScrollEvent): void
 }
 
 /** Holds this view's scroll position and the native callback registered by NitroUI. */
@@ -13,10 +13,10 @@ export function createScrollEvents(): ScrollEvents {
     setOnScroll(callback) {
       onScroll = callback
     },
-    getScrollOffset() {
+    testOnly_getScrollOffset() {
       return offset
     },
-    emitScroll(event) {
+    testOnly_emitScroll(event) {
       offset = { ...event.contentOffset }
       onScroll?.(event)
     },

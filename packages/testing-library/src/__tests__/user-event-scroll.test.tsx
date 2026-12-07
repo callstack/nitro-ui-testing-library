@@ -139,10 +139,10 @@ test('stops scrolling when the ScrollView unmounts mid-drag', async () => {
   }
 
   await render(<Screen />)
-  const view = screen.root!.refValue as { emitScroll(event: unknown): void }
-  const emitScroll = view.emitScroll
+  const view = screen.root!.refValue as { testOnly_emitScroll(event: unknown): void }
+  const emitScroll = view.testOnly_emitScroll
   let emitCount = 0
-  view.emitScroll = (event) => {
+  view.testOnly_emitScroll = (event) => {
     emitCount++
     emitScroll.call(view, event)
   }

@@ -140,6 +140,7 @@ describe('size', () => {
       }, [viewController])
       return <Text>{`Size: ${size.width}x${size.height}`}</Text>
     }
+
     await render(<WindowSize />)
     expect(screen.getByText('Size: 402x874')).toBeMounted()
 

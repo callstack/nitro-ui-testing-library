@@ -62,12 +62,15 @@ export function updateDevice(changes: Partial<DeviceState>) {
   if (state.keyboardInset !== previous.keyboardInset) {
     emit(listeners.keyboardInset, state.keyboardInset)
   }
+
   if (!sameInsets(state.safeAreaInsets, previous.safeAreaInsets)) {
     emit(listeners.safeAreaInsets, state.safeAreaInsets)
   }
+
   if (state.size.width !== previous.size.width || state.size.height !== previous.size.height) {
     emit(listeners.size, state.size)
   }
+
   if (getColorScheme() !== colorSchemeBefore) emit(listeners.colorScheme, getColorScheme())
 }
 

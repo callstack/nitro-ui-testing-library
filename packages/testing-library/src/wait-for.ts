@@ -94,6 +94,7 @@ function waitForInternal<T>(
               'pending work before switching timers.',
           )
         }
+
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
@@ -112,6 +113,7 @@ function waitForInternal<T>(
             'pending work before switching timers.',
         )
       }
+
       check()
     }
 
@@ -161,6 +163,7 @@ function waitForInternal<T>(
           rejection = onTimeoutError
         }
       }
+
       finish({ error: rejection })
     }
 

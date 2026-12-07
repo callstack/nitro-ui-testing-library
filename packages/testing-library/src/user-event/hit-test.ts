@@ -16,6 +16,7 @@ export function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
   ) {
     chain.push(node)
   }
+
   return chain
 }
 
@@ -30,6 +31,7 @@ export function isInteractionDisabled(host: TestInstance): boolean {
   if (host.props.isUserInteractionEnabled !== undefined) {
     return host.props.isUserInteractionEnabled === false
   }
+
   const view = host.refValue as { isUserInteractionEnabled?: boolean } | null
   return (
     view != null && 'isUserInteractionEnabled' in view && view.isUserInteractionEnabled === false
@@ -40,5 +42,6 @@ export function findLastIndex<T>(items: T[], predicate: (item: T) => boolean): n
   for (let index = items.length - 1; index >= 0; index--) {
     if (predicate(items[index]!)) return index
   }
+
   return -1
 }

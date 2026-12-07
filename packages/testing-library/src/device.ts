@@ -51,6 +51,7 @@ export async function applyDeviceOptions(options: DeviceOptions) {
   if (options.keyboardInset !== undefined) {
     changes.keyboardInset = checkPoints('keyboardInset', options.keyboardInset)
   }
+
   if (options.safeAreaInsets !== undefined)
     changes.safeAreaInsets = toInsets(options.safeAreaInsets)
   if (options.colorScheme !== undefined) changes.colorScheme = options.colorScheme
@@ -79,5 +80,6 @@ function checkPoints(name: string, value: number): number {
   if (!Number.isFinite(value) || value < 0) {
     throw new Error(`${name} must be a non-negative number of points, got: ${value}`)
   }
+
   return value
 }

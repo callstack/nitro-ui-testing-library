@@ -34,7 +34,7 @@ The repo is a Bun workspace monorepo. More packages are coming.
   sidebar order, and `_nav.json` the top navigation. It's a separate
   workspace, not part of a package, so its dependencies stay out of the
   library and `--filter './packages/*'` skips it.
-- The root is private. It holds the shared tooling (oxfmt, release-it, CI,
+- The root is private. It holds the shared tooling (oxfmt, Oxlint, release-it, CI,
   `scripts/`) and the release version, and its scripts run each task across
   the packages with `bun run --filter`.
 
@@ -84,6 +84,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   (`bun run test:examples` does).
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
+- Lint with Oxlint: `bun run lint` (apply fixes with `bun run lint --fix`).
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its
@@ -92,7 +93,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   typechecks its config and builds it to `website/build/`. The build fails on
   dead links. When you change the public API, update the matching pages in
   `website/docs/` and the root `README.md` in the same change.
-- Run every check (format, typecheck, tests, example app, docs build):
+- Run every check (format, lint, typecheck, tests, example app, docs build):
   `bun run validate`.
 - Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
   `.release-it.json`): it runs `validate`, bumps the version, builds, writes
@@ -107,7 +108,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
 - CI runs on GitHub Actions. The test jobs live in the reusable
   `.github/workflows/test.yml`, one job each for typecheck, `bun test`, and
   Jest and Vitest on Node 24.
-  - `ci.yml` (pushes to `main` and PRs) runs the format check and the docs
+  - `ci.yml` (pushes to `main` and PRs) runs formatting, lint, and the docs
     build, then the tests twice: against the NitroUI version pinned in `bun.lock`, and against
     NitroUI's latest release (`scripts/use-latest-nitro-ui.sh`).
   - `nightly.yml` runs the tests against NitroUI's latest release every night,
@@ -292,6 +293,8 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   shared helpers in their own file. Split a file when it grows to cover more
   than one concept, not just because it's long.
 - Code style matches upstream NitroUI: single quotes, no semicolons, enforced by oxfmt.
+- Leave a blank line after a multiline block when another statement follows in
+  the same scope. Oxlint checks this spacing.
 - Put the most important code first: what a reader opens the file for (a
   query's matching logic, the matchers, `render`), then the helpers it uses,
   then wiring such as the `makeQueries(...)` call and its bindings, or the

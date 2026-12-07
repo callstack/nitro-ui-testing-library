@@ -25,6 +25,7 @@ export function toHaveDisplayValue(
         `toHaveDisplayValue() works only with TextInput elements, got: ${element.type}`,
     )
   }
+
   const value = getTextInputValue(element)
 
   return {

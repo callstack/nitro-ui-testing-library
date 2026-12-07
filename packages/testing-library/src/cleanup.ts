@@ -15,6 +15,7 @@ export async function cleanup() {
   for (const fn of cleanupQueue) {
     await fn()
   }
+
   cleanupQueue.clear()
   resetDevice()
   clearFocusedTextInput()

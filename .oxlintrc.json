@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": {
+    "correctness": "off"
+  },
+  "ignorePatterns": ["refs/**"],
+  "jsPlugins": ["@stylistic/eslint-plugin"],
+  "rules": {
+    "@stylistic/padding-line-between-statements": [
+      "error",
+      {
+        "blankLine": "always",
+        "prev": {
+          "selector": ":matches(BlockStatement, SwitchStatement, TryStatement, [body.type='BlockStatement'], IfStatement:has(> BlockStatement))",
+          "lineMode": "multiline"
+        },
+        "next": "*"
+      }
+    ]
+  }
+}

@@ -75,6 +75,7 @@ export class MockTextInputRef {
       // Native inputs place the caret at the end when they gain focus.
       this.select({ start: this.text.length, end: this.text.length })
     }
+
     return true
   }
 
@@ -143,6 +144,7 @@ export function createMockTextInputRef(multiline: boolean, text: string): MockTe
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {
         return Reflect.get(target, prop, receiver)
       }
+
       return createNativeStub(`TextInput.${prop}`)
     },
   })

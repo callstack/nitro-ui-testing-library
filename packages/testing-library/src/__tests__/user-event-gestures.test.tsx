@@ -45,6 +45,7 @@ describe('tap', () => {
       const tap = useMemo(() => createTap(() => setSaved((previous) => !previous)), [])
       return <Text gestureRecognizers={[tap]}>{saved ? 'Remove bookmark' : 'Bookmark note'}</Text>
     }
+
     await render(<Bookmark />)
 
     await userEvent.tap(screen.getByText('Bookmark note'))
@@ -175,6 +176,7 @@ describe('tap', () => {
         </View>
       )
     }
+
     await render(<RefGesture />)
 
     await userEvent.tap(screen.getByText('Tap me'))

@@ -46,6 +46,7 @@ function acceptsTap(
   if (recognizer instanceof FakeTapGestureRecognizer) {
     return recognizer.numberOfTapsRequired === 1 && recognizer.numberOfTouchesRequired === 1
   }
+
   // A quick tap begins and ends a long press that needs no hold.
   return (
     recognizer instanceof FakeLongPressGestureRecognizer &&

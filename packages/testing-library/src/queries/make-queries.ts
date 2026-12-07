@@ -51,6 +51,7 @@ export function makeQueries<Arg, Options>(
         const message = getMissingError(arg)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getAllFn)
       }
+
       return results
     }
 
@@ -60,6 +61,7 @@ export function makeQueries<Arg, Options>(
       if (results.length > 1) {
         throw new ErrorWithStack(withElementTree(getMultipleError(arg)), queryFn)
       }
+
       return results[0] ?? null
     }
 
@@ -74,6 +76,7 @@ export function makeQueries<Arg, Options>(
         const message = getMissingError(arg)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getFn)
       }
+
       return results[0]!
     }
 

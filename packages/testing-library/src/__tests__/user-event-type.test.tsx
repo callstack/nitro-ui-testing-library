@@ -25,6 +25,7 @@ test('updates the screen through onTextChanged', async () => {
       </View>
     )
   }
+
   await render(<Greeting />)
 
   await userEvent.type(screen.getByPlaceholderText('Name'), 'Grace')

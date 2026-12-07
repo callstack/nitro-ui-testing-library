@@ -34,6 +34,7 @@ export async function advanceFakeTimers(ms: number) {
         'nitro-ui-testing-library setup entry for your test runner.',
     )
   }
+
   if (api.advanceTimersByTimeAsync) {
     await api.advanceTimersByTimeAsync(ms)
   } else {

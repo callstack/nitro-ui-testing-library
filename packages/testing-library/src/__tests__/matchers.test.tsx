@@ -12,6 +12,7 @@ function failureMessage(assertion: () => void): string {
     // own way (Bun leaves keys unquoted), so tests check the parts we write.
     return stripVTControlCharacters((error as Error).message)
   }
+
   throw new Error('Expected the assertion to fail')
 }
 

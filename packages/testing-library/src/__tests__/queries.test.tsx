@@ -74,6 +74,7 @@ describe('*ByText', () => {
     } catch (error) {
       stack = (error as Error).stack ?? ''
     }
+
     const frames = stack.split('\n').filter((line) => line.trim().startsWith('at '))
     expect(frames[0]).toContain('queries.test.tsx')
   })

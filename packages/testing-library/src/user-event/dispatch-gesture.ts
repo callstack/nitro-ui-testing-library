@@ -59,6 +59,7 @@ export async function dispatchGesture<R extends Recognizer>(
         foundDisposed = true
         continue
       }
+
       found = true
       if (!recognizer.isEnabled) continue
 
@@ -72,6 +73,7 @@ export async function dispatchGesture<R extends Recognizer>(
         recognizer.state = GestureState.Possible
         recognizer.numberOfTouches = 0
       }
+
       return
     }
   }

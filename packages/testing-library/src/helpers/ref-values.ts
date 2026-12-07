@@ -27,5 +27,6 @@ export function createRefValue(instance: TestInstance): object {
       instance.props.initialText ?? '',
     )
   }
+
   return createNativeView(`View(${instance.type})`)
 }

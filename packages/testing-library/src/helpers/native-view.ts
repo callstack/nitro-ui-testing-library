@@ -25,6 +25,7 @@ export function withNativeStubFallback<T extends object>(target: T, name: string
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {
         return Reflect.get(target, prop, receiver)
       }
+
       return createNativeStub(`${name}.${prop}`)
     },
   })

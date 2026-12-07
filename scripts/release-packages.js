@@ -59,10 +59,12 @@ export default class ReleasePackages extends Plugin {
       this.log.warn('Not authenticated with npm. A real release would stop here.')
       return
     }
+
     if (!this.config.isCI && process.stdin.isTTY) {
       await this.exec(['npm', 'login'], { options: { interactive: true, cache: false } })
       if (await this.isAuthenticated()) return
     }
+
     throw new Error('Not authenticated with npm. Run `npm login` and try again.')
   }
 
@@ -85,6 +87,7 @@ export default class ReleasePackages extends Plugin {
         fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`)
       }
     }
+
     // `bun.lock` records each workspace package's version.
     await this.exec('bun install')
   }

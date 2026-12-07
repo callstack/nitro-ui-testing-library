@@ -44,10 +44,12 @@ function getTextInput(element: TestInstance): MockTextInputRef {
       `type() works only with TextInput elements, got: ${element?.type ?? String(element)}`,
     )
   }
+
   const input = getMockTextInputRef(element)
   if (input == null) {
     throw new Error('type() could not find the native TextInput. Is it still mounted?')
   }
+
   return input
 }
 
@@ -72,6 +74,7 @@ function getEdit(input: MockTextInputRef, key: string): Edit | null {
       const isLowSurrogate = /[\uDC00-\uDFFF]/.test(text[start - 1]!)
       start -= isLowSurrogate && start > 1 ? 2 : 1
     }
+
     return { proposedText: text.slice(0, start) + text.slice(end), caret: start }
   }
 

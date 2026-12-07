@@ -25,12 +25,15 @@
     "docs:build": "bun run --cwd website typecheck && bun run --cwd website build",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "validate": "bun run format:check && bun run typecheck && bun run test && bun run test:examples && bun run docs:build",
+    "lint": "oxlint",
+    "validate": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run test:examples && bun run docs:build",
     "release": "release-it"
   },
   "devDependencies": {
     "@release-it/conventional-changelog": "^12.0.2",
+    "@stylistic/eslint-plugin": "^6.1.0",
     "oxfmt": "^0.81.0",
+    "oxlint": "^1.97.0",
     "release-it": "^21.1.3"
   },
   "packageManager": "bun@1.4.5"

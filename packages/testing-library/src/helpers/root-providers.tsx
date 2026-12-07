@@ -24,6 +24,7 @@ export function loadRootLayoutContext(): Promise<RootLayoutContextType> {
       (module: { RootLayoutContext: RootLayoutContextType }) => module.RootLayoutContext,
     )
   }
+
   return rootLayoutContext
 }
 

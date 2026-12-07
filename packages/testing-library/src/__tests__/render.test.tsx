@@ -36,6 +36,7 @@ test('unmount removes the tree and runs effect cleanups', async () => {
     useEffect(() => onUnmount, [])
     return <View />
   }
+
   await render(<Tracked />)
 
   await screen.unmount()
@@ -62,6 +63,7 @@ test('wrapper renders around the element', async () => {
   function Wrapper({ children }: { children: ReactElement }) {
     return <View style={{ opacity: 0.5 }}>{children}</View>
   }
+
   await render(<Text>Inside</Text>, { wrapper: Wrapper })
 
   expect(screen.root?.props.style).toEqual({ opacity: 0.5 })
@@ -74,6 +76,7 @@ test("root hooks see a portrait iPhone's safe area and no keyboard", async () =>
     seen.push(useSafeAreaInsets(), useKeyboardInset())
     return <View />
   }
+
   await render(<Insets />)
 
   expect(seen).toEqual([{ top: 62, right: 0, bottom: 34, left: 0 }, 0])
@@ -85,6 +88,7 @@ test('cleanup unmounts and resets screen', async () => {
     useEffect(() => onUnmount, [])
     return <View />
   }
+
   await render(<Tracked />)
 
   await cleanup()
@@ -103,6 +107,7 @@ describe('automatic cleanup', () => {
       useEffect(() => () => void unmounts++, [])
       return <View />
     }
+
     await render(<Tracked />)
     expect(unmounts).toBe(0)
   })

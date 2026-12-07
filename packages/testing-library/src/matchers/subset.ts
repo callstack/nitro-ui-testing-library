@@ -19,5 +19,6 @@ export function pick(actual: unknown, expected: Record<string, unknown>) {
   for (const key of Object.keys(expected)) {
     if (key in actual) picked[key] = (actual as Record<string, unknown>)[key]
   }
+
   return picked
 }

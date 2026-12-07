@@ -1,6 +1,6 @@
 # User Event
 
-`userEvent` simulates what a user does on a device. Gestures run the recognizers a real touch would reach, typing goes through the native `TextInput`, and scrolling goes through the scroll view's native callbacks, so your app gets the same callbacks it gets on a device.
+`userEvent` simulates what a user does on a device. Taps run gesture recognizers, typing goes through the native `TextInput`, scrolling calls the handler registered by a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
@@ -143,6 +143,26 @@ test('loads more feed items on scroll', async () => {
 ```
 
 `scroll()` does nothing if the view has no scroll handler or if `isUserInteractionEnabled={false}` blocks touches. Tests supply the offset directly, including negative values for overscroll. Every list row stays rendered regardless of the offset.
+
+## `pullToRefresh()` {#pulltorefresh}
+
+```ts
+pullToRefresh(element: TestInstance): Promise<void>
+```
+
+Simulates pulling far enough from the top of a vertical `List` and releasing. Pass the `ListView` host element. The event calls the current `refreshControl.onRefresh` handler.
+
+```tsx
+test('refreshes the feed', async () => {
+  await render(<Feed />) // Feed renders a List with a refreshControl at its root.
+
+  await userEvent.pullToRefresh(screen.root!)
+
+  expect(await screen.findByText('Latest results')).toBeMounted()
+})
+```
+
+`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 

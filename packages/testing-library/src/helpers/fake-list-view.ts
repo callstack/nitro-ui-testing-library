@@ -1,4 +1,4 @@
-import type { ViewDefinitionMap, ViewRef } from 'nitro-ui-renderer'
+import type { RefreshControl, ViewDefinitionMap, ViewRef } from 'nitro-ui-renderer'
 import { attachContainer, createContainer, detachContainer, type TestInstance } from 'test-renderer'
 
 import { HOST_LIST_CELL } from './host-components'
@@ -9,6 +9,10 @@ type ListView = ViewDefinitionMap['ListView']['view']
 type ApplySnapshot = ListView['applySnapshot']
 type ItemDescriptor = Parameters<ApplySnapshot>[0][number]
 type BindCell = Parameters<ApplySnapshot>[2]
+
+export type ListRefreshEvents = {
+  emitRefresh(): void
+}
 
 type Cell = {
   id: number
@@ -41,13 +45,22 @@ export function isCellContainer(view: object): view is TestInstance {
  * applies snapshots in a microtask after the current JS turn, so the React
  * commit that attached the list has finished.
  */
-export function createFakeListView(): object {
+export function createFakeListView(instance: TestInstance): object {
   const cells = new Map<string, Cell>()
   let nextCellId = 0
   let generation = 0
 
   const list = {
     ...createScrollEvents(),
+    emitRefresh() {
+      // Test Renderer skips NitroUI's host prop setters. Read the latest committed
+      // props to reflect refresh control changes and removals on the existing view.
+      const { horizontal } = instance.props
+      const refreshControl: RefreshControl | undefined = instance.props.refreshControl
+      if (horizontal === true || refreshControl == null || refreshControl.refreshing) return
+      const { onRefresh } = refreshControl
+      onRefresh()
+    },
     applySnapshot(items, _animated, bindCell, onApplied) {
       const snapshotGeneration = generation
       // Jest fakes queueMicrotask. Promise jobs still run under fake timers.
@@ -62,7 +75,8 @@ export function createFakeListView(): object {
       for (const cell of cells.values()) detachContainer(cell.container)
       cells.clear()
     },
-  } satisfies Pick<ListView, 'applySnapshot' | 'clearDataSource' | 'setOnScroll'>
+  } satisfies Pick<ListView, 'applySnapshot' | 'clearDataSource' | 'setOnScroll'> &
+    ListRefreshEvents
   const view = withMockNativeFallback(list, 'View(ListView)')
 
   /**

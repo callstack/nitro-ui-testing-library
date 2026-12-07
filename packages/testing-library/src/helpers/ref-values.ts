@@ -33,7 +33,7 @@ export function createRefValue(instance: TestInstance): object {
     )
   }
 
-  if (instance.type === HOST_LIST_VIEW) return createFakeListView()
+  if (instance.type === HOST_LIST_VIEW) return createFakeListView(instance)
   if (instance.type === HOST_SCROLL_VIEW) return createMockScrollViewRef()
   return createMockViewRef(instance.type)
 }

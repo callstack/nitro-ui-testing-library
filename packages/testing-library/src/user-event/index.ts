@@ -1,4 +1,4 @@
-import { scrollTo } from './scroll'
+import { scrollTo } from './scroll-to'
 import { tap } from './tap'
 import { type } from './type'
 

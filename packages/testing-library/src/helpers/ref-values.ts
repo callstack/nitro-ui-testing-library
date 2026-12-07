@@ -15,7 +15,7 @@ import { createMockScrollViewRef, createMockViewRef } from './native-view'
  * - `ListView` (`List`'s host): a fake list that gives every item a cell, a
  *   test-renderer portal container, and keeps the cells in data order
  *   (`helpers/fake-list-view.ts`).
- * - `ScrollView`: a native view that also holds its scroll offset and callback.
+ * - `ScrollView` and `ListView` hold their scroll offsets and callbacks.
  * - Any other host: a native view that keeps what's assigned to it (such as
  *   `isUserInteractionEnabled`) and the recognizers passed to
  *   `setGestureRecognizers()`. Other calls, like

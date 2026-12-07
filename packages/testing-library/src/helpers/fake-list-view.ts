@@ -3,6 +3,7 @@ import { attachContainer, createContainer, detachContainer, type TestInstance } 
 
 import { HOST_LIST_CELL } from './host-components'
 import { withMockNativeFallback } from './native-view'
+import { createScrollEvents } from './scroll-events'
 
 type ListView = ViewDefinitionMap['ListView']['view']
 type ApplySnapshot = ListView['applySnapshot']
@@ -45,7 +46,8 @@ export function createFakeListView(): object {
   let nextCellId = 0
   let generation = 0
 
-  const list: Pick<ListView, 'applySnapshot' | 'clearDataSource'> = {
+  const list = {
+    ...createScrollEvents(),
     applySnapshot(items, _animated, bindCell, onApplied) {
       const snapshotGeneration = generation
       // Jest fakes queueMicrotask. Promise jobs still run under fake timers.
@@ -60,7 +62,7 @@ export function createFakeListView(): object {
       for (const cell of cells.values()) detachContainer(cell.container)
       cells.clear()
     },
-  }
+  } satisfies Pick<ListView, 'applySnapshot' | 'clearDataSource' | 'setOnScroll'>
   const view = withMockNativeFallback(list, 'View(ListView)')
 
   /**

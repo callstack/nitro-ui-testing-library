@@ -5,8 +5,8 @@
  */
 export const HOST_TEXT = 'Text'
 export const HOST_TEXT_INPUT = 'TextInput'
-export const HOST_SCROLL_VIEW = 'ScrollView'
 export const HOST_LIST_VIEW = 'ListView'
+export const HOST_SCROLL_VIEW = 'ScrollView'
 
 /**
  * Not a NitroUI host type: the `type` of the portal containers the fake list

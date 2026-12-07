@@ -3,6 +3,7 @@ import {
   List,
   type ListDataSource,
   type ListRenderers,
+  type ScrollEvent,
   TapGestureRecognizer,
   Text,
   TextInput,
@@ -386,15 +387,39 @@ test('replacing the data with equal content keeps the rows until they rebind', a
   expect(getTexts()).toEqual(['z', 'A', 'B'])
 })
 
-test('removing onScroll keeps the existing row mounted and responsive to data changes', async () => {
+test('scrolling a list can load more rows', async () => {
   const source = createSource(['a'])
+  const onScroll = jest.fn(({ contentOffset }: ScrollEvent) => {
+    if (contentOffset.y >= 120) source.insertItem(1, message('b'))
+  })
+
+  await render(
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
+      onScroll={onScroll}
+    />,
+  )
+
+  await userEvent.scroll(screen.root!, { offset: { x: 0, y: 120 } })
+
+  expect(onScroll).toHaveBeenCalledWith({ contentOffset: { x: 0, y: 120 } })
+  expect(onScroll).toHaveBeenCalledTimes(1)
+  expect(getTexts()).toEqual(['a', 'b'])
+})
+
+test('removing onScroll disconnects the handler and keeps the existing row mounted', async () => {
+  const source = createSource(['a'])
+  const onScroll = jest.fn()
   const renderers: ListRenderers<Types> = {
     message: ({ item }) => <Text>{item.data.text}</Text>,
   }
-  await render(<List dataSource={source} renderers={renderers} onScroll={() => {}} />)
+  await render(<List dataSource={source} renderers={renderers} onScroll={onScroll} />)
   const row = screen.getByText('a')
 
   await screen.rerender(<List dataSource={source} renderers={renderers} />)
+  await userEvent.scroll(screen.root!, { offset: { x: 0, y: 120 } })
+  expect(onScroll).not.toHaveBeenCalled()
   expect(screen.getByText('a')).toBe(row)
 
   await act(() => source.updateItem(0, { ...message('a'), data: { text: 'updated' } }))

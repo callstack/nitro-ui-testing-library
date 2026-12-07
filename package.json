@@ -23,6 +23,7 @@
     "test:examples": "bun run build && bun run --filter './examples/*' typecheck && bun run --filter './examples/*' test",
     "docs:dev": "bun run --cwd website dev",
     "docs:build": "bun run --cwd website typecheck && bun run --cwd website build",
+    "refs:update": "bash scripts/update-refs.sh",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "lint": "oxlint",

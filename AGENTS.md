@@ -306,4 +306,7 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 
 ## References
 
-`refs/` contains read-only source code of other projects, as git submodules. Read it to learn how those projects work. Do not change it.
+Run `bun run refs:update` to clone NitroUI and test-renderer into the ignored
+`refs/` directory or fast-forward existing checkouts to upstream `main`.
+These optional local checkouts are read-only references. The script skips
+dirty checkouts and reports any update that needs attention.

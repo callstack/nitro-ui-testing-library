@@ -130,14 +130,6 @@ Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optiona
 
 `scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. Every list row stays rendered regardless of the offset. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
 
-## `scroll()` {#scroll}
-
-```ts
-scroll(element: TestInstance, options: { offset: { x: number; y: number } }): Promise<void>
-```
-
-Sends one native `ScrollEvent` with the supplied `contentOffset` and updates the starting position for the next `scrollTo()` call on that view. It does nothing when `isUserInteractionEnabled={false}` blocks touches.
-
 ## `pullToRefresh()` {#pulltorefresh}
 
 ```ts

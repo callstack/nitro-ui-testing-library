@@ -453,7 +453,7 @@ test('removing onScroll disconnects the handler and keeps the existing row mount
   const row = screen.getByText('a')
 
   await screen.rerender(<List dataSource={source} renderers={renderers} />)
-  await userEvent.scroll(screen.root!, { offset: { x: 0, y: 120 } })
+  await userEvent.scrollTo(screen.root!, { y: 120 })
   expect(onScroll).not.toHaveBeenCalled()
   expect(screen.getByText('a')).toBe(row)
 

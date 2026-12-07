@@ -1,5 +1,4 @@
 import { pullToRefresh } from './pull-to-refresh'
-import { scroll } from './scroll'
 import { scrollTo } from './scroll-to'
 import { tap } from './tap'
 import { type } from './type'
@@ -13,7 +12,6 @@ export type { ScrollToOptions } from './scroll-to'
 export const userEvent = {
   tap,
   type,
-  scroll,
   scrollTo,
   pullToRefresh,
 }

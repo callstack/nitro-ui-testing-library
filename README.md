@@ -42,7 +42,7 @@ See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tre
 
 ## Testing lists
 
-`List` renders every row in data order, so queries and `userEvent` can reach them. `await userEvent.scrollTo(list, { y: 120 })` sends scroll events through intermediate offsets to the target, and `userEvent.pullToRefresh()` calls the refresh handler. Viewport movement, cell recycling and the native refresh indicator require a device or simulator. [Testing Lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists)
+`List` renders every row in data order, so queries and `userEvent` can reach them. `await userEvent.scrollTo(list, { y: 120, steps: 4 })` moves to the target in four steps, and `userEvent.pullToRefresh()` calls the refresh handler. Viewport movement, cell recycling and the native refresh indicator require a device or simulator. [Testing Lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists)
 
 ## 📚 Learn more
 

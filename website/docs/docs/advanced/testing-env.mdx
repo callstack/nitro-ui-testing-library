@@ -28,7 +28,7 @@ No layout is computed: an element's `layout` prop holds what you passed, not its
 
 - `nitro-ui-navigation`.
 - `List` recycling, viewport movement and the native refresh indicator. Under test, a `List` renders a row for every item. Each row is in a `ListCell` element inside the list's `ListView` element, in data order. Each `ListCell` stands for a native cell.
-- `List` layout effects from `anchorItem`, `estimatedItemSize` and `contentPadding`. The test renderer does not invoke their native setters; `estimatedItemSize` is still validated by `List`.
+- `List` layout effects from `anchorItem`, `estimatedItemSize` and `contentPadding`. `List` still validates `estimatedItemSize` in JavaScript.
 - Long presses with a minimum hold, pans and other gesture recognizers.
 - Hardware key presses and presenting view controllers.
 - Anything native: drawing, animations, real text measurement.

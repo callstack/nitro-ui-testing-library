@@ -1,6 +1,6 @@
 # Testing Lists
 
-`List` renders every item in data order. Queries can find any row, and `userEvent` can interact with it. Each row is inside a `ListCell` element, which stands for the native cell. To scope a query to a row, find the nearest cell; the text may be nested inside other views:
+`List` renders every item in data order. Each row is inside a `ListCell` element, which stands for the native cell. Find the nearest cell to scope a query even when the matched text is nested inside other views.
 
 ```tsx
 import { screen, within } from 'nitro-ui-testing-library'
@@ -14,10 +14,10 @@ if (!cell) throw new Error('Expected Ada to be in a ListCell')
 expect(within(cell).getByText('Online')).toBeMounted()
 ```
 
-When changing a data source directly, wrap the change in [`act`](/docs/api/misc/other) so the rows update before assertions:
+Wrap direct changes to the data source in `act` so the rows update before assertions. [The `act` API](/docs/api/misc/other)
 
 ```tsx
 await act(() => source.insertItem(0, item))
 ```
 
-Use [`userEvent.scroll`](/docs/api/user-event#scroll) to send a scroll event and [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) to invoke a list's refresh handler. The test environment does not simulate viewport movement, cell recycling, native refresh UI or native list layout. See [Testing Environment](/docs/advanced/testing-env#what-isnt-simulated) for details.
+Use `userEvent.scroll` to send a scroll event and `userEvent.pullToRefresh` to invoke a list's refresh handler. Viewport movement, cell recycling, native refresh UI and native list layout require a device or simulator. [User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)

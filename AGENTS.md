@@ -59,8 +59,8 @@ reviewed steps, rather than copying it wholesale.
   `nitro-ui-renderer` resolve the same React (`scripts/use-latest-nitro-ui.sh`
   checks this). The website has its own React (Rspress needs a newer one),
   which is fine because it never loads NitroUI.
-- **test-renderer:** 1.3.3 or later within 1.x, the first release with the portal container APIs
-  and `flushSync` that `List` needs.
+- **test-renderer 1.x.** Use 1.3.3 or later for the portal container APIs and
+  `flushSync` that `List` needs.
 
 ## Common tasks
 

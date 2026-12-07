@@ -31,6 +31,7 @@ test('pulling to refresh updates the app', async () => {
       </View>
     )
   }
+
   await render(<RefreshableFeed />)
 
   await userEvent.pullToRefresh(screen.getByText('Feed row').parent!.parent!)

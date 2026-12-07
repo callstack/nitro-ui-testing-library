@@ -32,6 +32,7 @@ export function loadPrivateContexts(): Promise<PrivateContexts> {
       loadContext<RendererContextType>('RendererContext'),
     ]).then(([RootLayoutContext, RendererContext]) => ({ RootLayoutContext, RendererContext }))
   }
+
   return privateContexts
 }
 

@@ -101,6 +101,7 @@ test('rows get the index and context from above the list', async () => {
   function Row({ text, index }: { text: string; index: number }) {
     return <Text>{`${index}: ${text} (${useContext(Theme)})`}</Text>
   }
+
   const source = createSource(['a', 'b'])
 
   await render(
@@ -138,6 +139,7 @@ test('rows keep their state while their item stays', async () => {
     useEffect(() => setMounts((n) => n + 1), [])
     return <Text>{`${text} ${mounts}`}</Text>
   }
+
   const source = createSource(['a'])
   await render(
     <List
@@ -175,6 +177,7 @@ test('changing the axis remounts the list and keeps the rows', async () => {
       />
     )
   }
+
   const source = createSource(['a', 'b'])
   await render(<AxisList source={source} horizontal={false} />)
   const before = screen.root
@@ -214,6 +217,7 @@ test('stops binding rows when the list unmounts during a bind', async () => {
     }, [text, remove])
     return <Text>{text}</Text>
   }
+
   function App() {
     const [show, setShow] = useState(true)
     return (
@@ -271,6 +275,7 @@ test('taps reach recognizers inside rows', async () => {
       </View>
     )
   }
+
   const source = createSource(['a'])
   await render(
     <List
@@ -328,6 +333,7 @@ test('an empty list renders no rows, next to an empty state', async () => {
       </View>
     )
   }
+
   const source = createSource([])
   await render(<Inbox source={source} />)
 
@@ -347,6 +353,7 @@ test('rows loaded asynchronously appear for findBy and waitFor', async () => {
     }, [source])
     return <Messages source={source} />
   }
+
   await render(<Feed />)
 
   expect(screen.queryByText('Loaded')).not.toBeMounted()
@@ -363,6 +370,7 @@ test('rows fetch their own data', async () => {
     }, [id])
     return <Text>{name ?? 'Loading'}</Text>
   }
+
   const source = createSource(['1', '2'])
   await render(
     <List dataSource={source} renderers={{ message: ({ item }) => <Row id={item.data.text} /> }} />,
@@ -378,6 +386,7 @@ test('isContentEqualByType skips updating equal rows', async () => {
     renders += 1
     return <Text>{text}</Text>
   }
+
   const source = createListDataSource<Types>({
     isContentEqualByType: {
       message: (a, b) => a.data.text.toLowerCase() === b.data.text.toLowerCase(),
@@ -479,6 +488,7 @@ test('typing into a TextInput inside a row', async () => {
       </View>
     )
   }
+
   const source = createSource(['a', 'b'])
   await render(
     <List
@@ -498,6 +508,7 @@ test('a list inside a row of another list', async () => {
     const [source] = useState(() => createSource(items))
     return <Messages source={source} />
   }
+
   const feed = createListDataSource<FeedTypes>()
   feed.replaceData([{ key: 'c', type: 'carousel', data: { items: ['x', 'y'] } }])
 
@@ -520,6 +531,7 @@ describe('rows follow the data order', () => {
     useEffect(() => setMounts((n) => n + 1), [])
     return <Text>{`${text} ${mounts}`}</Text>
   }
+
   function Counters({ source }: { source: ListDataSource<Types> }) {
     return (
       <List

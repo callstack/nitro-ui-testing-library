@@ -18,6 +18,7 @@ export const testRenderer = {
     if (!isCellContainer(container.rootView)) {
       throw new Error('Portals into native views other than List cells are not supported yet.')
     }
+
     return createPortal(children, container.rootView, key)
   },
   flushSync(update: () => void) {

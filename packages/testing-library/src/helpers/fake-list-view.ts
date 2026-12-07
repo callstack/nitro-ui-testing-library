@@ -108,6 +108,7 @@ export function createFakeListView(instance: TestInstance): object {
         cell = { id: nextCellId++, container, version: -1, index }
         cells.set(item.id, cell)
       }
+
       // Insertions leave the remaining retained cells in order. Once a retained
       // cell moves, later cells may also need moving to restore the order.
       if (!isNew) orderChanged ||= retainedOrder[retainedIndex++] !== item.id
@@ -120,6 +121,7 @@ export function createFakeListView(instance: TestInstance): object {
         if (generation !== snapshotGeneration) return false
       }
     }
+
     order = items.map((item) => item.id)
     return true
   }

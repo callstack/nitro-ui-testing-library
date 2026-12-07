@@ -6,7 +6,7 @@ Tests run in Node or Bun, with no device or simulator, on [Vitest](https://vites
 
 :::note Supported versions
 
-NitroUI and this library are both 0.x and change quickly, so only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.3.0, with React 19.3.
+NitroUI and this library are both 0.x and change quickly, so only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.4.0, with React 19.3.
 
 :::
 

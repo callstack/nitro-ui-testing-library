@@ -16,7 +16,7 @@ On a device, NitroUI renders React elements to native views through [Nitro Modul
 [`render`](/docs/api/render) renders with [Test Renderer](https://github.com/mdjastrzebski/test-renderer), and does what NitroUI's `renderRoot()` does on a device:
 
 - It wraps your element in NitroUI's root layout context and a view controller that reports the simulated device's size, safe-area insets and keyboard inset.
-- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`. `List` and `ScrollView` also keep the handler called by [`userEvent.scroll`](/docs/api/user-event#scroll). A `List` uses its current refresh control when [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) runs.
+- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`. `List` and `ScrollView` also keep the scroll offset and handler used by [`userEvent.scrollTo`](/docs/api/user-event#scrollto). A `List` uses its current refresh control when [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) runs.
 
 ## The element tree
 

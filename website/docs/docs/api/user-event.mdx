@@ -18,7 +18,7 @@ All `userEvent` methods are async and run their updates inside `act()`. Always `
 
 - Names follow NitroUI: `tap`, not `press`.
 - There's no `userEvent.setup()`: there's no state or option to keep, so call the methods on `userEvent` directly.
-- There's no `fireEvent`. NitroUI handlers live on gesture recognizers and the native `TextInput`, not on host props, so the realistic path is the only one.
+- There's no `fireEvent`. Each user event follows NitroUI's native callback path.
 
 :::
 
@@ -114,15 +114,21 @@ scrollTo(
 ): Promise<void>
 ```
 
-Drags a host `ScrollView` element to an absolute offset in logical points. Use `y` for a vertical drag and `x` for a horizontal drag.
+Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the scrollable host element (`ListView` for `List`, `ScrollView` for `ScrollView`). Use `y` for a vertical drag and `x` for a horizontal drag. A `List` accepts the axis set by its `horizontal` prop.
 
 ```tsx
-await userEvent.scrollTo(screen.root!, { y: 120, steps: 4 })
+test('loads more feed items on scroll', async () => {
+  await render(<Feed />) // Feed renders a List at its root.
+
+  await userEvent.scrollTo(screen.root!, { y: 1200 })
+
+  expect(await screen.findByText('More results')).toBeMounted()
+})
 ```
 
 Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optional `steps` sets how many equal increments divide the movement, including the final step at the target. It defaults to `3` and must be a positive safe integer. For example, `scrollTo(view, { y: 100, steps: 4 })` from zero emits offsets at `25`, `50`, `75`, and `100`. Use `steps: 1` for a single event at the target. Each step keeps the other axis at its current position. An unchanged offset emits no event.
 
-`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
+`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. Every list row stays rendered regardless of the offset. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
 
 ## `scroll()` {#scroll}
 
@@ -130,19 +136,7 @@ Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optiona
 scroll(element: TestInstance, options: { offset: { x: number; y: number } }): Promise<void>
 ```
 
-Sends one native `ScrollEvent` with `contentOffset` set to the supplied absolute position in logical points. Pass the scrollable host element itself (`ListView` for `List`, `ScrollView` for `ScrollView`).
-
-```tsx
-test('loads more feed items on scroll', async () => {
-  await render(<Feed />) // Feed renders a List at its root.
-
-  await userEvent.scroll(screen.root!, { offset: { x: 0, y: 1200 } })
-
-  expect(await screen.findByText('More results')).toBeMounted()
-})
-```
-
-`scroll()` does nothing if the view has no scroll handler or if `isUserInteractionEnabled={false}` blocks touches. Tests supply the offset directly, including negative values for overscroll. Every list row stays rendered regardless of the offset.
+Sends one native `ScrollEvent` with the supplied `contentOffset` and updates the starting position for the next `scrollTo()` call on that view. It does nothing when `isUserInteractionEnabled={false}` blocks touches.
 
 ## `pullToRefresh()` {#pulltorefresh}
 

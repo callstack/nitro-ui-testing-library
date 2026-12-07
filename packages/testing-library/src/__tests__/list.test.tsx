@@ -434,10 +434,12 @@ test('scrolling a list can load more rows', async () => {
     />,
   )
 
-  await userEvent.scroll(screen.root!, { offset: { x: 0, y: 120 } })
+  await expect(userEvent.scrollTo(screen.root!, { x: 120 })).rejects.toThrow(
+    'scrollTo() expects y for this List.',
+  )
+  await userEvent.scrollTo(screen.root!, { y: 120 })
 
   expect(onScroll).toHaveBeenCalledWith({ contentOffset: { x: 0, y: 120 } })
-  expect(onScroll).toHaveBeenCalledTimes(1)
   expect(getTexts()).toEqual(['a', 'b'])
 })
 

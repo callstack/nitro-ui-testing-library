@@ -1,7 +1,7 @@
 import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
-import { HOST_SCROLL_VIEW } from '../helpers/host-components'
+import { HOST_LIST_VIEW, HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
 
@@ -29,6 +29,11 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
     throw new Error('scrollTo() expects steps to be a positive safe integer.')
   }
 
+  if (element.type === HOST_LIST_VIEW) {
+    const listAxis = element.props.horizontal === true ? 'x' : 'y'
+    if (axis !== listAxis) throw new Error(`scrollTo() expects ${listAxis} for this List.`)
+  }
+
   if (isTouchBlocked(element)) return
 
   const start = view.testOnly_getScrollOffset()[axis]
@@ -45,15 +50,15 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
 }
 
 function getScrollView(element: TestInstance): ScrollEvents {
-  if (element?.type !== HOST_SCROLL_VIEW) {
+  if (element?.type !== HOST_LIST_VIEW && element?.type !== HOST_SCROLL_VIEW) {
     throw new Error(
-      `scrollTo() works only with ScrollView elements, got: ${element?.type ?? String(element)}`,
+      `scrollTo() works only with List and ScrollView elements, got: ${element?.type ?? String(element)}`,
     )
   }
 
   const view = element.refValue as ScrollEvents | null
   if (element.parent == null || view == null || !('testOnly_emitScroll' in view)) {
-    throw new Error('scrollTo() could not find a mounted native ScrollView.')
+    throw new Error('scrollTo() could not find a mounted native ListView or ScrollView.')
   }
 
   return view

@@ -20,4 +20,4 @@ Wrap direct changes to the data source in `act` so the rows update before assert
 await act(() => source.insertItem(0, item))
 ```
 
-Use `userEvent.scroll` to send a scroll event and `userEvent.pullToRefresh` to invoke a list's refresh handler. Viewport movement, cell recycling, native refresh UI and native list layout require a device or simulator. [User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)
+Use `userEvent.scrollTo(list, { y: 120 })` to drag to an offset and `userEvent.pullToRefresh` to invoke a list's refresh handler. Viewport movement, cell recycling, native refresh UI and native list layout require a device or simulator. [User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)

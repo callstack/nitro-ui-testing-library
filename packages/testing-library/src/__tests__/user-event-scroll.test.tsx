@@ -102,11 +102,11 @@ test('does nothing when touches are blocked', async () => {
   expect(onScroll).not.toHaveBeenCalled()
 })
 
-test('throws for elements other than ScrollView', async () => {
+test('throws for elements other than List and ScrollView', async () => {
   await render(<Text>Plain text</Text>)
 
   await expect(userEvent.scrollTo(screen.getByText('Plain text'), { y: 10 })).rejects.toThrow(
-    'scrollTo() works only with ScrollView elements, got: Text',
+    'scrollTo() works only with List and ScrollView elements, got: Text',
   )
 })
 
@@ -160,7 +160,7 @@ test('throws for a ScrollView that is no longer mounted', async () => {
   await unmount()
 
   await expect(userEvent.scrollTo(view, { y: 10 })).rejects.toThrow(
-    'scrollTo() could not find a mounted native ScrollView.',
+    'scrollTo() could not find a mounted native ListView or ScrollView.',
   )
   expect(onScroll).not.toHaveBeenCalled()
 })

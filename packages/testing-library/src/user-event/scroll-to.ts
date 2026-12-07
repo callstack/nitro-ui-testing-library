@@ -5,7 +5,9 @@ import { HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
 
-type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never }) & { steps?: number }
+export type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never }) & {
+  steps?: number
+}
 
 const DEFAULT_SCROLL_STEPS = 3
 

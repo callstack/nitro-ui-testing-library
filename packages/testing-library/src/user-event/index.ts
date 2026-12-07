@@ -1,4 +1,6 @@
 import { scrollTo } from './scroll-to'
+
+export type { ScrollToOptions } from './scroll-to'
 import { tap } from './tap'
 import { type } from './type'
 

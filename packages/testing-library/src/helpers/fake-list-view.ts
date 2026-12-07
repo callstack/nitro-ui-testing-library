@@ -60,7 +60,7 @@ export function createFakeListView(instance: TestInstance): object {
       const { horizontal } = instance.props
       const refreshControl: RefreshControl | undefined = instance.props.refreshControl
       if (horizontal === true || refreshControl == null || refreshControl.refreshing) return
-      // A pull only refreshes from the top. Further down, it scrolls the list instead.
+      // A pull only refreshes from the top. `pullToRefresh()` scrolls there first.
       if (scrollEvents.testOnly_getScrollOffset().y > 0) return
       const { onRefresh } = refreshControl
       onRefresh()

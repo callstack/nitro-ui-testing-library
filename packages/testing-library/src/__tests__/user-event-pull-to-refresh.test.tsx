@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { render, screen, userEvent } from '..'
 
 type Items = { row: { title: string } }
-type FeedProps = Pick<ListProps<Items>, 'horizontal' | 'refreshControl'>
+type FeedProps = Pick<ListProps<Items>, 'horizontal' | 'onScroll' | 'refreshControl'>
 
 function Feed(props: FeedProps) {
   const [dataSource] = useState(() => {
@@ -67,17 +67,21 @@ test('takes effect once the current refresh finishes', async () => {
   expect(onRefresh).toHaveBeenCalledTimes(1)
 })
 
-test('refreshes only from the top of the list', async () => {
-  const onRefresh = jest.fn()
-  await render(<Feed refreshControl={{ onRefresh, refreshing: false }} />)
+test('scrolls back to the top before refreshing', async () => {
+  const offsets: number[] = []
+  let refreshedAt: number | undefined
+  await render(
+    <Feed
+      onScroll={(event) => offsets.push(event.contentOffset.y)}
+      refreshControl={{ onRefresh: () => (refreshedAt = offsets.at(-1)), refreshing: false }}
+    />,
+  )
 
-  await userEvent.scrollTo(screen.root!, { y: 800 })
+  await userEvent.scrollTo(screen.root!, { y: 900, steps: 1 })
   await userEvent.pullToRefresh(screen.root!)
-  expect(onRefresh).not.toHaveBeenCalled()
 
-  await userEvent.scrollTo(screen.root!, { y: 0 })
-  await userEvent.pullToRefresh(screen.root!)
-  expect(onRefresh).toHaveBeenCalledTimes(1)
+  expect(offsets.map(Math.round)).toEqual([900, 600, 300, 0])
+  expect(refreshedAt).toBe(0)
 })
 
 test('ignores a pull on a horizontal list', async () => {

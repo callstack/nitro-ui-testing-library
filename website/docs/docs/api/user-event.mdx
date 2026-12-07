@@ -136,7 +136,7 @@ Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optiona
 pullToRefresh(element: TestInstance): Promise<void>
 ```
 
-Simulates pulling far enough from the top of a vertical `List` and releasing. Pass the `ListView` host element. The event calls the current `refreshControl.onRefresh` handler.
+Simulates pulling far enough from the top of a vertical `List` and releasing. Pass the `ListView` host element. When the list is scrolled down, it first scrolls back to the top the way `scrollTo(list, { y: 0 })` does, so `onScroll` sees the list return to `0`. Then it calls the current `refreshControl.onRefresh` handler.
 
 ```tsx
 test('refreshes the feed', async () => {
@@ -148,7 +148,7 @@ test('refreshes the feed', async () => {
 })
 ```
 
-`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, is scrolled down from the top (scroll back with `scrollTo()` first), or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
+`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 

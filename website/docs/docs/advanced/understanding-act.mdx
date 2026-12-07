@@ -7,7 +7,7 @@ React batches state updates and runs effects later. In a test, that means the tr
 The library wraps its APIs in `act()` for you:
 
 - [`render`](/docs/api/render), `rerender` and `unmount`,
-- [`userEvent.tap`](/docs/api/user-event#tap) and [`userEvent.type`](/docs/api/user-event#type), for each step of the interaction,
+- [`userEvent.tap`](/docs/api/user-event#tap) [`userEvent.type`](/docs/api/user-event#type) and [`userEvent.scrollTo`](/docs/api/user-event#scrollto), for each step of the interaction,
 - the [`device`](/docs/api/device) setters,
 - [`waitFor`](/docs/api/misc/async#waitfor) and `findBy*` queries, when they advance fake timers.
 

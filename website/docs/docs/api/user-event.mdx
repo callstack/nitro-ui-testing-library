@@ -1,6 +1,6 @@
 # User Event
 
-`userEvent` simulates what a user does on a device. Gestures run the recognizers a real touch would reach, and typing goes through the native `TextInput`, so your app gets the same callbacks it gets on a device.
+`userEvent` simulates what a user does on a device. Gestures run the recognizers a real touch would reach, typing goes through the native `TextInput`, and scrolling goes through the scroll view's native callbacks, so your app gets the same callbacks it gets on a device.
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'

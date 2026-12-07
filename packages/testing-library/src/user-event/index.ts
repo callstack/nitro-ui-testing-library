@@ -1,8 +1,8 @@
 import { scrollTo } from './scroll-to'
-
-export type { ScrollToOptions } from './scroll-to'
 import { tap } from './tap'
 import { type } from './type'
+
+export type { ScrollToOptions } from './scroll-to'
 
 /**
  * Simulates what a user does on a device. Gestures run the recognizers a real

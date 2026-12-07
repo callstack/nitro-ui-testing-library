@@ -9,7 +9,7 @@ import {
   TextInput,
   View,
 } from 'nitro-ui-renderer'
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 
 import { act, render, screen, userEvent, within } from '..'
 
@@ -202,6 +202,39 @@ test('unmounting the list removes its rows and unsubscribes', async () => {
   expect(screen.queryByText('a')).not.toBeMounted()
   await act(() => source.insertItem(1, message('b')))
   expect(screen.queryByText('b')).not.toBeMounted()
+})
+
+test('stops binding rows when the list unmounts during a bind', async () => {
+  const source = createSource(['a', 'b'])
+  const rendered: string[] = []
+  function Row({ text, remove }: { text: string; remove: () => void }) {
+    rendered.push(text)
+    useLayoutEffect(() => {
+      if (text === 'a') remove()
+    }, [text, remove])
+    return <Text>{text}</Text>
+  }
+  function App() {
+    const [show, setShow] = useState(true)
+    return (
+      <View>
+        {show && (
+          <List
+            dataSource={source}
+            renderers={{
+              message: ({ item }) => <Row text={item.data.text} remove={() => setShow(false)} />,
+            }}
+          />
+        )}
+      </View>
+    )
+  }
+
+  await render(<App />)
+  expect(rendered).toEqual(['a'])
+  expect(screen.root!.children).toHaveLength(0)
+  await act(() => source.insertItem(2, message('c')))
+  expect(screen.root!.children).toHaveLength(0)
 })
 
 test('unmounting the root with a list in it', async () => {

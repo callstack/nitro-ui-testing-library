@@ -5,6 +5,9 @@ tested by `nitro-ui-testing-library` on Jest, Vitest and `bun test`. It shows
 how an app sets up each runner, and CI runs it against the pinned and the
 latest NitroUI.
 
+`src/components/MessageList.tsx` and its test show how to render a `List`
+and update its rows through a data source.
+
 It uses the built library, so run `bun run build` at the repo root first
 (`bun run test:examples` there does both).
 

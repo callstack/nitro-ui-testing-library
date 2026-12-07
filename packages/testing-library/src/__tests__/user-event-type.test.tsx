@@ -51,7 +51,7 @@ test('replaces the selected text of a focused input', async () => {
   // user dragging over the text would.
   const input = ref.current as unknown as MockTextInputRef
   input.focus()
-  input.select({ start: 0, end: 3 })
+  input.testOnly_select({ start: 0, end: 3 })
 
   await userEvent.type(screen.getByPlaceholderText('Name'), 'Augusta')
   expect(screen.getByPlaceholderText('Name')).toHaveDisplayValue('Augusta Lovelace')

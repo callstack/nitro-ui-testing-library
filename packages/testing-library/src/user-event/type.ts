@@ -34,7 +34,7 @@ export async function type(element: TestInstance, text: string): Promise<void> {
   for (const key of splitKeys(text)) {
     const edit = getEdit(input, key)
     if (edit == null) continue
-    await act(() => void input.edit(edit.proposedText, edit.caret))
+    await act(() => void input.testOnly_edit(edit.proposedText, edit.caret))
   }
 }
 

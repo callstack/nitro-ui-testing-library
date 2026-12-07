@@ -122,7 +122,7 @@ await userEvent.scrollTo(screen.root!, { y: 120, steps: 4 })
 
 Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optional `steps` sets how many equal increments divide the movement, including the final step at the target. It defaults to `3` and must be a positive safe integer. For example, `scrollTo(view, { y: 100, steps: 4 })` from zero emits offsets at `25`, `50`, `75`, and `100`. Use `steps: 1` for a single event at the target. Each step keeps the other axis at its current position. An unchanged offset emits no event.
 
-`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll.
+`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
 
 ## Not available yet
 

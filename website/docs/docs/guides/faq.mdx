@@ -22,7 +22,7 @@ Only the latest NitroUI release, currently `nitro-ui-renderer` 0.5.0. NitroUI an
 
 ## Can I test navigation or lists?
 
-Lists, yes: `List` renders every row, so queries find them and `userEvent` reaches them. Change the rows through the data source inside [`act`](/docs/api/misc/other), for example `await act(() => source.insertItem(0, item))`. Rows follow the data order, also after inserts, moves and sorting. Each row is in its own `ListCell` element, which stands for the native cell, so `within(screen.getByText('Ada').parent!)` scopes queries to one row. Navigation isn't supported yet: `nitro-ui-navigation` doesn't render under test.
+Lists, yes: `List` renders every row, and queries and `userEvent` can reach them. See [Testing Lists](/docs/guides/testing-lists) for row queries, data source updates and simulation limits. Navigation isn't supported yet: `nitro-ui-navigation` doesn't render under test.
 
 ## Should I use snapshot tests?
 

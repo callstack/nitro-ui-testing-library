@@ -82,7 +82,7 @@
   },
   "dependencies": {
     "pretty-format": "^30.5.1",
-    "test-renderer": "file:../../vendor/test-renderer-1.3.2-poc-portals-v3-1f90c34.tgz"
+    "test-renderer": "file:../../vendor/test-renderer-1.3.2-ecstatic-cray-0b22b68.tgz"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",

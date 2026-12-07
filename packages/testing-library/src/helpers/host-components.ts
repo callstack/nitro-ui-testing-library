@@ -9,7 +9,7 @@ export const HOST_SCROLL_VIEW = 'ScrollView'
 export const HOST_LIST_VIEW = 'ListView'
 
 /**
- * Not a NitroUI host type: the `type` of the native containers the fake list
+ * Not a NitroUI host type: the `type` of the portal containers the fake list
  * creates for its cells, which each hold one `List` row, as on a device.
  */
 export const HOST_LIST_CELL = 'ListCell'

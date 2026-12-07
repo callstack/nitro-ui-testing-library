@@ -30,7 +30,7 @@ export function isCellContainer(view: object): view is TestInstance {
 /**
  * A stand-in for NitroUI's native `ListView`, the ref value of a `List`'s
  * host element. Like a list tall enough to show every row, it gives each item
- * a cell: a `ListCell` native container (test-renderer's `createContainer`)
+ * a cell: a `ListCell` portal container (test-renderer's `createContainer`)
  * attached to the list in data order. `List` portals the item's row into the
  * cell, so rows follow their cells when items are inserted, moved or removed.
  * The tree is `ListView > ListCell > row`.
@@ -51,8 +51,7 @@ export function createFakeListView(): object {
       queueMicrotask(() => {
         // `clearDataSource()` drops snapshots that haven't applied yet.
         if (snapshotGeneration !== generation) return
-        applyItems(items, bindCell)
-        onApplied()
+        if (applyItems(items, bindCell, snapshotGeneration)) onApplied()
       })
     },
     clearDataSource() {
@@ -63,7 +62,14 @@ export function createFakeListView(): object {
   }
   const view = withMockNativeFallback(list, 'View(ListView)')
 
-  function applyItems(items: ItemDescriptor[], bindCell: BindCell) {
+  /**
+   * Binds the snapshot's items. Returns `false` when the list was cleared
+   * while binding: a bind runs `flushSync`, which also commits other pending
+   * updates, such as one that unmounts this list, whose cleanup calls
+   * `clearDataSource()`. Like a native list, it stops binding then: the cells
+   * are gone, so the rest of the snapshot has nowhere to go.
+   */
+  function applyItems(items: ItemDescriptor[], bindCell: BindCell, snapshotGeneration: number) {
     const retained = new Set(items.map((item) => item.id))
     for (const [id, cell] of cells) {
       if (retained.has(id)) continue
@@ -71,7 +77,7 @@ export function createFakeListView(): object {
       cells.delete(id)
     }
 
-    items.forEach((item, index) => {
+    for (const [index, item] of items.entries()) {
       let cell = cells.get(item.id)
       const isNew = cell === undefined
       if (cell === undefined) {
@@ -87,8 +93,10 @@ export function createFakeListView(): object {
         cell.index = index
         // `List` only passes the content view on to the renderer's `createPortal`.
         bindCell(cell.id, cell.container as unknown as ViewRef, item.id, index)
+        if (generation !== snapshotGeneration) return false
       }
-    })
+    }
+    return true
   }
 
   return view

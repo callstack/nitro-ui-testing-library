@@ -13,7 +13,7 @@ import { createMockScrollViewRef, createMockViewRef } from './native-view'
  * - `TextInput`: a `MockTextInputRef` that holds text, selection and
  *   listeners. NitroUI's real `TextInput` wires its props to it.
  * - `ListView` (`List`'s host): a fake list that gives every item a cell, a
- *   native container, and keeps the cells in data order
+ *   test-renderer portal container, and keeps the cells in data order
  *   (`helpers/fake-list-view.ts`).
  * - `ScrollView`: a native view that also holds its scroll offset and callback.
  * - Any other host: a native view that keeps what's assigned to it (such as

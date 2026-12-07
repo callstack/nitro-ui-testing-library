@@ -141,6 +141,37 @@ test('a new data source replaces the rows', async () => {
   expect(getTexts()).toEqual(['b'])
 })
 
+test('changing the axis remounts the list and keeps the rows', async () => {
+  function AxisList({
+    source,
+    horizontal,
+  }: {
+    source: ListDataSource<Types>
+    horizontal: boolean
+  }) {
+    return (
+      <List
+        dataSource={source}
+        horizontal={horizontal}
+        renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
+      />
+    )
+  }
+  const source = createSource(['a', 'b'])
+  await render(<AxisList source={source} horizontal={false} />)
+  const before = screen.root
+
+  await act(async () => {
+    source.insertItem(0, message('z'))
+    await screen.rerender(<AxisList source={source} horizontal />)
+  })
+
+  expect(screen.root).not.toBe(before)
+  expect(screen.root).toHaveProp('horizontal', true)
+  expect(getTexts()).toEqual(['z', 'a', 'b'])
+  expect(screen.root!.children).toHaveLength(3)
+})
+
 test('unmounting the list removes its rows and unsubscribes', async () => {
   const source = createSource(['a'])
   await render(

@@ -350,6 +350,42 @@ test('isContentEqualByType skips updating equal rows', async () => {
   expect(getTexts()).toEqual(['b'])
 })
 
+test('replacing the data with equal content keeps the rows until they rebind', async () => {
+  const source = createListDataSource<Types>({
+    isContentEqualByType: {
+      message: (a, b) => a.data.text.toLowerCase() === b.data.text.toLowerCase(),
+    },
+  })
+  const item = (key: string, text: string) => ({ ...message(key), data: { text } })
+  source.replaceData([item('a', 'a'), item('b', 'b')])
+  await render(<Messages source={source} />)
+
+  // Same IDs, versions and order: List doesn't send the snapshot to the native list.
+  await act(() => source.replaceData([item('a', 'A'), item('b', 'B')]))
+  expect(getTexts()).toEqual(['a', 'b'])
+
+  // Inserting moves the rows, so their cells rebind with the new data.
+  await act(() => source.insertItem(0, message('z')))
+  expect(getTexts()).toEqual(['z', 'A', 'B'])
+})
+
+test('a list with onScroll renders its rows', async () => {
+  const onScroll = jest.fn()
+  const source = createSource(['a'])
+  await render(
+    <List
+      dataSource={source}
+      onScroll={onScroll}
+      renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
+    />,
+  )
+
+  expect(getTexts()).toEqual(['a'])
+  await screen.rerender(<Messages source={source} />)
+  expect(getTexts()).toEqual(['a'])
+  expect(onScroll).not.toHaveBeenCalled()
+})
+
 test('releasing the data source empties the list', async () => {
   const source = createSource(['a', 'b'])
   await render(<Messages source={source} />)

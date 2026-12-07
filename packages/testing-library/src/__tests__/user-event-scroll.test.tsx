@@ -109,3 +109,52 @@ test('throws for elements other than ScrollView', async () => {
     'scrollTo() works only with ScrollView elements, got: Text',
   )
 })
+
+test('requires exactly one finite offset before scrolling', async () => {
+  const onScroll = jest.fn()
+  await render(<ScrollView onScroll={onScroll} />)
+
+  const invalidOptions = [{}, { x: 1, y: 2 }, { y: NaN }, { x: Infinity }, { y: -Infinity }]
+  for (const options of invalidOptions) {
+    await expect(userEvent.scrollTo(screen.root!, options as any)).rejects.toThrow(
+      'scrollTo() expects exactly one finite offset, x or y.',
+    )
+  }
+
+  expect(onScroll).not.toHaveBeenCalled()
+})
+
+test('stops scrolling when the ScrollView unmounts mid-drag', async () => {
+  const offsets: number[] = []
+  function Screen() {
+    const [visible, setVisible] = useState(true)
+    return visible ? (
+      <ScrollView
+        onScroll={({ contentOffset }) => {
+          offsets.push(contentOffset.y)
+          setVisible(false)
+        }}
+      />
+    ) : null
+  }
+
+  await render(<Screen />)
+  const emitScroll = jest.spyOn(screen.root!.refValue as any, 'emitScroll')
+
+  await userEvent.scrollTo(screen.root!, { y: 120 })
+
+  expect(offsets).toEqual([40])
+  expect(emitScroll).toHaveBeenCalledTimes(1)
+})
+
+test('throws for a ScrollView that is no longer mounted', async () => {
+  const onScroll = jest.fn()
+  const { unmount } = await render(<ScrollView onScroll={onScroll} />)
+  const view = screen.root!
+  await unmount()
+
+  await expect(userEvent.scrollTo(view, { y: 10 })).rejects.toThrow(
+    'scrollTo() could not find a mounted native ScrollView.',
+  )
+  expect(onScroll).not.toHaveBeenCalled()
+})

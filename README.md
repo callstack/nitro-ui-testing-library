@@ -40,6 +40,10 @@ test('counts taps', async () => {
 
 See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
 
+## Testing lists
+
+`List` renders every row in data order, so queries and `userEvent` can reach them. `userEvent.scroll()` sends scroll events, and `userEvent.pullToRefresh()` calls the refresh handler. Viewport movement, cell recycling and the native refresh indicator are not simulated. See [Testing Lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists) for examples and details.
+
 ## 📚 Learn more
 
 - [Introduction](https://oss.callstack.com/nitro-ui-testing-library/docs/start/intro): how it compares to end-to-end tests

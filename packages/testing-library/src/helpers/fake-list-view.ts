@@ -48,7 +48,8 @@ export function createFakeListView(): object {
   const list: Pick<ListView, 'applySnapshot' | 'clearDataSource'> = {
     applySnapshot(items, _animated, bindCell, onApplied) {
       const snapshotGeneration = generation
-      queueMicrotask(() => {
+      // Jest fakes queueMicrotask. Promise jobs still run under fake timers.
+      void Promise.resolve().then(() => {
         // `clearDataSource()` drops snapshots that haven't applied yet.
         if (snapshotGeneration !== generation) return
         if (applyItems(items, bindCell, snapshotGeneration)) onApplied()

@@ -59,8 +59,8 @@ reviewed steps, rather than copying it wholesale.
   `nitro-ui-renderer` resolve the same React (`scripts/use-latest-nitro-ui.sh`
   checks this). The website has its own React (Rspress needs a newer one),
   which is fine because it never loads NitroUI.
-- **test-renderer:** 1.3.2 or newer, the first release with the
-  `createRefValue` root option and `TestInstance.refValue`.
+- **test-renderer:** 1.3.3, the first release with the portal container APIs
+  and `flushSync` that `List` needs.
 
 ## Common tasks
 
@@ -216,11 +216,6 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   container's props), its `refValue` is `null`, and it isn't a NitroUI host
   type. The fake list keeps its own set of cell containers
   (`isCellContainer`) for the portal check.
-- `test-renderer` currently comes from a vendored POC tarball
-  (`vendor/test-renderer-1.3.2-ecstatic-cray-0b22b68.tgz`, built from the
-  `claude/ecstatic-cray-0it37q` branch) for `createPortal`, `flushSync` and
-  `createContainer`.
-  Switch back to npm once they're released.
 
 ## Queries, matchers and `waitFor`
 

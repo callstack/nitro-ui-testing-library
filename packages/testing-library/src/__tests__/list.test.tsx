@@ -2,6 +2,7 @@ import {
   createListDataSource,
   List,
   type ListDataSource,
+  type ListRenderers,
   TapGestureRecognizer,
   Text,
   TextInput,
@@ -42,6 +43,22 @@ test('renders a row for every item', async () => {
   expect(screen.getByText('Hello')).toBeMounted()
   expect(screen.getByText('World')).toBeMounted()
   expect(getTexts()).toEqual(['Hello', 'World'])
+})
+
+test('renders and updates rows under fake timers', async () => {
+  jest.useFakeTimers()
+  try {
+    const source = createSource(['Before'])
+    await render(<Messages source={source} />)
+
+    expect(screen.getByText('Before')).toBeMounted()
+
+    await act(() => source.replaceData([message('After')]))
+    expect(screen.getByText('After')).toBeMounted()
+    expect(screen.queryByText('Before')).toBeNull()
+  } finally {
+    jest.useRealTimers()
+  }
 })
 
 test('each row is in its own ListCell, inside the list', async () => {
@@ -369,21 +386,19 @@ test('replacing the data with equal content keeps the rows until they rebind', a
   expect(getTexts()).toEqual(['z', 'A', 'B'])
 })
 
-test('a list with onScroll renders its rows', async () => {
-  const onScroll = jest.fn()
+test('removing onScroll keeps the existing row mounted and responsive to data changes', async () => {
   const source = createSource(['a'])
-  await render(
-    <List
-      dataSource={source}
-      onScroll={onScroll}
-      renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
-    />,
-  )
+  const renderers: ListRenderers<Types> = {
+    message: ({ item }) => <Text>{item.data.text}</Text>,
+  }
+  await render(<List dataSource={source} renderers={renderers} onScroll={() => {}} />)
+  const row = screen.getByText('a')
 
-  expect(getTexts()).toEqual(['a'])
-  await screen.rerender(<Messages source={source} />)
-  expect(getTexts()).toEqual(['a'])
-  expect(onScroll).not.toHaveBeenCalled()
+  await screen.rerender(<List dataSource={source} renderers={renderers} />)
+  expect(screen.getByText('a')).toBe(row)
+
+  await act(() => source.updateItem(0, { ...message('a'), data: { text: 'updated' } }))
+  expect(screen.getByText('updated')).toBe(row)
 })
 
 test('releasing the data source empties the list', async () => {

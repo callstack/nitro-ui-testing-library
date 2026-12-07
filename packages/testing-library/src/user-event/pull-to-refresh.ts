@@ -7,29 +7,78 @@ import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
 import { scrollTo } from './scroll-to'
 
+export type PullToRefreshOptions = {
+  /**
+   * How far past the top the user pulls, in points. `0` skips the overscroll
+   * and only calls the refresh handler.
+   */
+  distance?: number
+  /** How many scroll events each movement takes, like `scrollTo()`. */
+  steps?: number
+}
+
+type RefreshableList = ListRefreshEvents & ScrollEvents
+
 /**
- * Triggers the refresh control on a vertical `List`. Like a user, it first
- * scrolls a list that's scrolled down back to the top, then pulls.
+ * Roughly how far a user pulls a `UIRefreshControl` before it triggers. Not
+ * UIKit's exact threshold, which isn't documented and varies by iOS version.
  */
-export async function pullToRefresh(element: TestInstance): Promise<void> {
+const DEFAULT_PULL_DISTANCE = 120
+
+/**
+ * Pulls a vertical `List` down past its top and releases it, like a user.
+ * A list that's scrolled down first scrolls back to the top. The pull then
+ * overscrolls to `-distance`, the refresh handler runs, and the list springs
+ * back to the top.
+ */
+export async function pullToRefresh(
+  element: TestInstance,
+  options: PullToRefreshOptions = {},
+): Promise<void> {
+  const view = getRefreshableList(element)
+  const { distance = DEFAULT_PULL_DISTANCE, steps } = options
+  if (!Number.isFinite(distance) || distance < 0) {
+    throw new Error('pullToRefresh() expects distance to be a finite number of 0 or more.')
+  }
+
+  if (steps !== undefined && (!Number.isSafeInteger(steps) || steps < 1)) {
+    throw new Error('pullToRefresh() expects steps to be a positive safe integer.')
+  }
+
+  if (isTouchBlocked(element) || element.props.horizontal === true) return
+
+  if (view.testOnly_getScrollOffset().y > 0) {
+    await scrollTo(element, { y: 0, steps })
+    if (!isStillMounted(element, view)) return
+  }
+
+  if (distance > 0) {
+    await scrollTo(element, { y: -distance, steps })
+    if (!isStillMounted(element, view)) return
+  }
+
+  await act(() => view.emitRefresh())
+  if (distance > 0 && isStillMounted(element, view)) {
+    await scrollTo(element, { y: 0, steps })
+  }
+}
+
+function getRefreshableList(element: TestInstance): RefreshableList {
   if (element?.type !== HOST_LIST_VIEW) {
     throw new Error(
       `pullToRefresh() works only with List elements, got: ${element?.type ?? String(element)}`,
     )
   }
 
-  const view = element.refValue as (ListRefreshEvents & ScrollEvents) | null
+  const view = element.refValue as RefreshableList | null
   if (element.parent == null || view == null || !('emitRefresh' in view)) {
     throw new Error('pullToRefresh() could not find a mounted native ListView.')
   }
 
-  if (isTouchBlocked(element)) return
+  return view
+}
 
-  if (element.props.horizontal !== true && view.testOnly_getScrollOffset().y > 0) {
-    await scrollTo(element, { y: 0 })
-    // A scroll handler can unmount the list or replace its native view.
-    if (element.parent == null || element.refValue !== view) return
-  }
-
-  await act(() => view.emitRefresh())
+/** Whether a scroll or refresh handler left the list mounted on the same native view. */
+function isStillMounted(element: TestInstance, view: RefreshableList): boolean {
+  return element.parent != null && element.refValue === view
 }

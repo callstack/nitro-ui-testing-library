@@ -3,6 +3,7 @@ import { scrollTo } from './scroll-to'
 import { tap } from './tap'
 import { type } from './type'
 
+export type { PullToRefreshOptions } from './pull-to-refresh'
 export type { ScrollToOptions } from './scroll-to'
 
 /**

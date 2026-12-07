@@ -67,21 +67,48 @@ test('takes effect once the current refresh finishes', async () => {
   expect(onRefresh).toHaveBeenCalledTimes(1)
 })
 
-test('scrolls back to the top before refreshing', async () => {
-  const offsets: number[] = []
-  let refreshedAt: number | undefined
-  await render(
-    <Feed
-      onScroll={(event) => offsets.push(event.contentOffset.y)}
-      refreshControl={{ onRefresh: () => (refreshedAt = offsets.at(-1)), refreshing: false }}
-    />,
-  )
+test('pulls past the top, refreshes, then springs back', async () => {
+  const { offsets, refreshedAt } = await renderTrackedFeed()
 
-  await userEvent.scrollTo(screen.root!, { y: 900, steps: 1 })
   await userEvent.pullToRefresh(screen.root!)
 
-  expect(offsets.map(Math.round)).toEqual([900, 600, 300, 0])
-  expect(refreshedAt).toBe(0)
+  expect(offsets.map(Math.round)).toEqual([-40, -80, -120, -80, -40, 0])
+  expect(refreshedAt()).toBe(-120)
+})
+
+test('scrolls back to the top before pulling', async () => {
+  const { offsets, refreshedAt } = await renderTrackedFeed()
+  await userEvent.scrollTo(screen.root!, { y: 900, steps: 1 })
+  offsets.length = 0
+
+  await userEvent.pullToRefresh(screen.root!, { distance: 60, steps: 2 })
+
+  expect(offsets.map(Math.round)).toEqual([450, 0, -30, -60, -30, 0])
+  expect(refreshedAt()).toBe(-60)
+})
+
+test('distance 0 refreshes without overscrolling', async () => {
+  const { offsets, refreshedAt } = await renderTrackedFeed()
+
+  await userEvent.pullToRefresh(screen.root!, { distance: 0 })
+  expect(offsets).toEqual([])
+  expect(refreshedAt()).toBe(0)
+
+  await userEvent.scrollTo(screen.root!, { y: 900, steps: 1 })
+  await userEvent.pullToRefresh(screen.root!, { distance: 0, steps: 1 })
+  expect(offsets).toEqual([900, 0])
+  expect(refreshedAt()).toBe(0)
+})
+
+test('throws for an invalid distance or steps', async () => {
+  await render(<Feed />)
+
+  await expect(userEvent.pullToRefresh(screen.root!, { distance: -10 })).rejects.toThrow(
+    'pullToRefresh() expects distance to be a finite number of 0 or more.',
+  )
+  await expect(userEvent.pullToRefresh(screen.root!, { steps: 0 })).rejects.toThrow(
+    'pullToRefresh() expects steps to be a positive safe integer.',
+  )
 })
 
 test('ignores a pull on a horizontal list', async () => {
@@ -124,3 +151,21 @@ test('throws when the list is unmounted', async () => {
     'pullToRefresh() could not find a mounted native ListView.',
   )
 })
+
+/** Renders a refreshable `Feed` that records its scroll offsets and where it refreshed. */
+async function renderTrackedFeed() {
+  const offsets: number[] = []
+  let offset = 0
+  let refreshedAt: number | undefined
+  await render(
+    <Feed
+      onScroll={(event) => {
+        offset = event.contentOffset.y
+        offsets.push(offset)
+      }}
+      refreshControl={{ onRefresh: () => (refreshedAt = offset), refreshing: false }}
+    />,
+  )
+
+  return { offsets, refreshedAt: () => refreshedAt }
+}

@@ -133,10 +133,20 @@ Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optiona
 ## `pullToRefresh()` {#pulltorefresh}
 
 ```ts
-pullToRefresh(element: TestInstance): Promise<void>
+pullToRefresh(
+  element: TestInstance,
+  options?: { distance?: number; steps?: number },
+): Promise<void>
 ```
 
-Simulates pulling far enough from the top of a vertical `List` and releasing. Pass the `ListView` host element. When the list is scrolled down, it first scrolls back to the top the way `scrollTo(list, { y: 0 })` does, so `onScroll` sees the list return to `0`. Then it calls the current `refreshControl.onRefresh` handler.
+Simulates pulling a vertical `List` down past its top and releasing it. Pass the `ListView` host element. Like a user, it:
+
+1. scrolls back to the top if the list is scrolled down,
+2. pulls past the top to `-distance`,
+3. calls the current `refreshControl.onRefresh` handler,
+4. lets the list spring back to `0`.
+
+Each movement goes through `onScroll` the way [`scrollTo()`](#scrollto) does, with the same `steps` (default `3`). `distance` is in points and defaults to `120`, roughly how far a user pulls a native refresh control before it triggers. It must be `0` or more. Pass `distance: 0` to skip the overscroll and its scroll events. The list springs back right after the handler runs, even while `refreshing` is `true`, where a device would hold it open until the refresh ends.
 
 ```tsx
 test('refreshes the feed', async () => {
@@ -148,7 +158,7 @@ test('refreshes the feed', async () => {
 })
 ```
 
-`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
+`pullToRefresh()` does nothing if the list is horizontal or if `isUserInteractionEnabled={false}` blocks touches. If the list has no refresh control or is already refreshing, it still scrolls but doesn't call the handler. It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 

@@ -67,6 +67,19 @@ test('takes effect once the current refresh finishes', async () => {
   expect(onRefresh).toHaveBeenCalledTimes(1)
 })
 
+test('refreshes only from the top of the list', async () => {
+  const onRefresh = jest.fn()
+  await render(<Feed refreshControl={{ onRefresh, refreshing: false }} />)
+
+  await userEvent.scrollTo(screen.root!, { y: 800 })
+  await userEvent.pullToRefresh(screen.root!)
+  expect(onRefresh).not.toHaveBeenCalled()
+
+  await userEvent.scrollTo(screen.root!, { y: 0 })
+  await userEvent.pullToRefresh(screen.root!)
+  expect(onRefresh).toHaveBeenCalledTimes(1)
+})
+
 test('ignores a pull on a horizontal list', async () => {
   const onRefresh = jest.fn()
   await render(<Feed horizontal refreshControl={{ onRefresh, refreshing: false }} />)

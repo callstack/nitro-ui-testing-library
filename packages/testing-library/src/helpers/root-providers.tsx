@@ -61,6 +61,12 @@ export function RootProviders({
 
 async function loadContext<T>(name: string): Promise<T> {
   const rendererRoot = dirname(require.resolve('nitro-ui-renderer/package.json'))
-  const module: Record<string, T> = await import(join(rendererRoot, `src/contexts/${name}.ts`))
-  return module[name]!
+  const path = join(rendererRoot, `src/contexts/${name}.ts`)
+  const module: Record<string, T | undefined> = await import(path)
+  const context = module[name]
+  if (context === undefined) {
+    throw new Error(`Expected NitroUI to export ${name} from ${path}.`)
+  }
+
+  return context
 }

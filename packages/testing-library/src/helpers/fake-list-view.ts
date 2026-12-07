@@ -51,14 +51,17 @@ export function createFakeListView(instance: TestInstance): object {
   let nextCellId = 0
   let generation = 0
 
+  const scrollEvents = createScrollEvents()
   const list = {
-    ...createScrollEvents(),
+    ...scrollEvents,
     emitRefresh() {
       // Test Renderer skips NitroUI's host prop setters. Read the latest committed
       // props to reflect refresh control changes and removals on the existing view.
       const { horizontal } = instance.props
       const refreshControl: RefreshControl | undefined = instance.props.refreshControl
       if (horizontal === true || refreshControl == null || refreshControl.refreshing) return
+      // A pull only refreshes from the top. Further down, it scrolls the list instead.
+      if (scrollEvents.testOnly_getScrollOffset().y > 0) return
       const { onRefresh } = refreshControl
       onRefresh()
     },

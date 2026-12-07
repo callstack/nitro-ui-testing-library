@@ -8,7 +8,7 @@ Test [NitroUI](https://nitro-ui.com/) apps the way users use them, without a dev
 
 - **Familiar API**: follows [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), so if you've used RNTL or React Testing Library you already know it.
 - **Fast and simple**: tests run in Node or Bun on [Vitest](https://vitest.dev), [`bun test`](https://bun.com/docs/cli/test) or [Jest](https://jestjs.io). No app builds, simulators or devices.
-- **Realistic interactions.** `userEvent.tap()` runs gesture recognizers, `userEvent.type()` edits native text inputs, `userEvent.scrollTo()` drags a `List` or `ScrollView` to an offset, and `userEvent.pullToRefresh()` triggers a list's refresh control.
+- **Realistic interactions**: `userEvent.tap()` runs gesture recognizers, `userEvent.type()` edits native text inputs, `userEvent.scrollTo()` drags a `List` or `ScrollView` to an offset, and `userEvent.pullToRefresh()` triggers a list's refresh control.
 - **Simulated device**: change the keyboard, safe-area insets, color scheme or screen size, and NitroUI's own hooks see it.
 
 ## 📦 Installation

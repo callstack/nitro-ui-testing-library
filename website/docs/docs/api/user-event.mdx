@@ -148,7 +148,7 @@ test('refreshes the feed', async () => {
 })
 ```
 
-`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
+`pullToRefresh()` does nothing if the list has no refresh control, is already refreshing, is horizontal, is scrolled down from the top (scroll back with `scrollTo()` first), or if `isUserInteractionEnabled={false}` blocks touches. It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 

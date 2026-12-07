@@ -1,7 +1,7 @@
 import type { ViewController, ViewRef } from 'nitro-ui-renderer'
 
 import { getDeviceState, subscribeToDevice } from './device-state'
-import { withNativeStubFallback } from './native-view'
+import { withMockNativeFallback } from './native-view'
 
 type DeviceViewController = Pick<
   ViewController,
@@ -14,7 +14,7 @@ type DeviceViewController = Pick<
 
 const noSubscription = { remove() {} }
 
-const rootView: DeviceViewController['view'] = withNativeStubFallback(
+const rootView: DeviceViewController['view'] = withMockNativeFallback(
   {
     get safeAreaInsets() {
       return getDeviceState().safeAreaInsets
@@ -31,7 +31,7 @@ const rootView: DeviceViewController['view'] = withNativeStubFallback(
  * `useSafeAreaInsets()` read it. It reports the simulated device's state
  * (`device`), and members it doesn't model, like `present()`, are no-ops.
  */
-export const testViewController: DeviceViewController = withNativeStubFallback(
+export const testViewController: DeviceViewController = withMockNativeFallback(
   {
     view: rootView,
     get keyboardInset() {

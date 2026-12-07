@@ -10,13 +10,13 @@ import { createScrollEvents } from './scroll-events'
  * Anything else falls back to no-op stubs.
  */
 export function createMockViewRef(type: string): object {
-  return withNativeStubFallback(createViewTarget(), `View(${type})`)
+  return withMockNativeFallback(createViewTarget(), `View(${type})`)
 }
 
 /** A native view that also tracks its scroll offset and callback. */
 export function createMockScrollViewRef(): object {
   const view = Object.assign(createViewTarget(), createScrollEvents())
-  return withNativeStubFallback(view, `View(${HOST_SCROLL_VIEW})`)
+  return withMockNativeFallback(view, `View(${HOST_SCROLL_VIEW})`)
 }
 
 function createViewTarget(): Record<string, unknown> {
@@ -33,7 +33,7 @@ function createViewTarget(): Record<string, unknown> {
  * Wraps `target` so members it doesn't define return no-op native stubs,
  * letting a partial fake stand in for a whole native object.
  */
-export function withNativeStubFallback<T extends object>(target: T, name: string): T {
+export function withMockNativeFallback<T extends object>(target: T, name: string): T {
   return new Proxy(target, {
     get(target, prop, receiver) {
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {

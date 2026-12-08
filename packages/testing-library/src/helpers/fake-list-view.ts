@@ -27,7 +27,10 @@ export function isCellContainer(view: object): view is TestInstance {
   return cellContainers.has(view)
 }
 
-export function createFakeListView(listInstance: TestInstance): object {
+export function createFakeListView(
+  listInstance: TestInstance,
+  attachCell = attachContainer,
+): object {
   const cells = new Map<string, Cell>()
   let itemOrder: string[] = []
   let nextCellId = 0
@@ -77,17 +80,22 @@ export function createFakeListView(listInstance: TestInstance): object {
     bindCell: BindCell,
     snapshotGeneration: number,
   ) {
-    const retainedIds = new Set(items.map((item) => item.id))
-    const previousRetainedOrder = itemOrder.filter((id) => retainedIds.has(id))
+    const nextOrder = items.map((item) => item.id)
+    const pendingIds = new Set(nextOrder)
     for (const [id, cell] of cells) {
-      if (retainedIds.has(id)) continue
+      if (pendingIds.has(id)) continue
       detachContainer(cell.container)
       cells.delete(id)
     }
 
-    let retainedOrderChanged = false
-    let retainedIndex = 0
+    const previousOrder = itemOrder.values()
+    let nextPreviousId = previousOrder.next().value
     for (const [index, item] of items.entries()) {
+      // Cells after the placed prefix still have their previous relative order.
+      while (nextPreviousId !== undefined && !pendingIds.has(nextPreviousId)) {
+        nextPreviousId = previousOrder.next().value
+      }
+
       let cell = cells.get(item.id)
       const isNew = cell === undefined
       if (cell === undefined) {
@@ -97,12 +105,8 @@ export function createFakeListView(listInstance: TestInstance): object {
         cells.set(item.id, cell)
       }
 
-      if (!isNew) {
-        const previousId = previousRetainedOrder[retainedIndex++]
-        retainedOrderChanged ||= previousId !== item.id
-      }
-
-      if (isNew || retainedOrderChanged) attachContainer(cell.container, view, index)
+      if (item.id !== nextPreviousId) attachCell(cell.container, view, index)
+      pendingIds.delete(item.id)
       if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
         cell.index = index
@@ -112,7 +116,7 @@ export function createFakeListView(listInstance: TestInstance): object {
       }
     }
 
-    itemOrder = items.map((item) => item.id)
+    itemOrder = nextOrder
   }
 
   return view

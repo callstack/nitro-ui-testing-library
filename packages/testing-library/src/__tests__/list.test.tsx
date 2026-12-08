@@ -10,8 +10,13 @@ import {
   View,
 } from 'nitro-ui-renderer'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { attachContainer, createRoot } from 'test-renderer'
 
 import { act, render, screen, userEvent, within } from '..'
+import { createFakeListView } from '../helpers/fake-list-view'
+import { HOST_LIST_VIEW, TEXT_COMPONENT_TYPES } from '../helpers/host-components'
+import { createRefValue } from '../helpers/ref-values'
+import { loadPrivateContexts, RootProviders } from '../helpers/root-providers'
 
 type Types = { message: { text: string } }
 
@@ -553,6 +558,42 @@ describe('rows follow the data order', () => {
 
     await act(() => source.moveItem(2, 0))
     expect(getTexts()).toEqual(['c 1', 'a 1', 'b 1'])
+  })
+
+  test('an adjacent swap only moves one cell container', async () => {
+    const source = createSource(['a', 'b', 'c', 'd'])
+    const contexts = await loadPrivateContexts()
+    const attachCell = jest.fn(attachContainer)
+    const root = createRoot({
+      textComponentTypes: TEXT_COMPONENT_TYPES,
+      createRefValue: (host) =>
+        host.type === HOST_LIST_VIEW ? createFakeListView(host, attachCell) : createRefValue(host),
+    })
+    try {
+      await act(() =>
+        root.render(
+          <RootProviders contexts={contexts}>
+            <Counters source={source} />
+          </RootProviders>,
+        ),
+      )
+      const rows = within(root.container)
+      const movedCell = rows.getByText('b 1').parent
+      attachCell.mockClear()
+
+      await act(() => source.moveItem(1, 0))
+
+      expect(rows.getAllByText(/.*/).map((text) => text.children.join(''))).toEqual([
+        'b 1',
+        'a 1',
+        'c 1',
+        'd 1',
+      ])
+      expect(attachCell).toHaveBeenCalledTimes(1)
+      expect(attachCell.mock.calls[0]?.[0]).toBe(movedCell)
+    } finally {
+      await act(() => root.unmount())
+    }
   })
 
   test('when replacing the data in a new order', async () => {

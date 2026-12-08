@@ -4,6 +4,7 @@ import { act } from '../act'
 import { HOST_LIST_VIEW, HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
+import { isMounted } from './is-mounted'
 
 export type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never }) & {
   steps?: number
@@ -68,7 +69,7 @@ export async function moveScrollOffset(
 
   function canMove(): boolean {
     return (
-      element.parent != null &&
+      isMounted(element) &&
       element.refValue === view &&
       (!requiresTouch || !isTouchBlocked(element))
     )
@@ -83,7 +84,7 @@ function getScrollView(element: TestInstance): ScrollEvents {
   }
 
   const view = element.refValue as ScrollEvents | null
-  if (element.parent == null || view == null || !('testOnly_emitScroll' in view)) {
+  if (!isMounted(element) || view == null || !('testOnly_emitScroll' in view)) {
     throw new Error('scrollTo() could not find a mounted native ListView or ScrollView.')
   }
 

@@ -5,6 +5,7 @@ import type { ListRefreshEvents } from '../helpers/fake-list-view'
 import { HOST_LIST_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
+import { isMounted } from './is-mounted'
 import { moveScrollOffset } from './scroll-to'
 
 export type PullToRefreshOptions = {
@@ -50,12 +51,7 @@ export async function pullToRefresh(
 
   const finishedPull =
     distance === 0 || (await moveScrollOffset(element, view, 'y', -distance, { steps }))
-  if (
-    finishedPull &&
-    element.parent != null &&
-    element.refValue === view &&
-    !isTouchBlocked(element)
-  ) {
+  if (finishedPull && isMounted(element) && element.refValue === view && !isTouchBlocked(element)) {
     await act(() => view.testOnly_emitRefresh())
   }
 
@@ -72,7 +68,7 @@ function getRefreshableList(element: TestInstance): RefreshableList {
   }
 
   const view = element.refValue as RefreshableList | null
-  if (element.parent == null || view == null || !('testOnly_emitRefresh' in view)) {
+  if (!isMounted(element) || view == null || !('testOnly_emitRefresh' in view)) {
     throw new Error('pullToRefresh() could not find a mounted native ListView.')
   }
 

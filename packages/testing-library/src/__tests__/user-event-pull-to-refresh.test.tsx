@@ -179,6 +179,53 @@ test('throws when the list is unmounted', async () => {
   )
 })
 
+test('throws when the list is inside a detached subtree', async () => {
+  const onRefresh = jest.fn()
+  await render(
+    <View>
+      <Feed refreshControl={{ onRefresh, refreshing: false }} />
+    </View>,
+  )
+  const list = screen.getByText('Feed row').parent!.parent!
+
+  await screen.rerender(<Text>Removed</Text>)
+
+  await expect(userEvent.pullToRefresh(list)).rejects.toThrow(
+    'pullToRefresh() could not find a mounted native ListView.',
+  )
+  expect(onRefresh).not.toHaveBeenCalled()
+})
+
+test('cancels the pull if the list is removed while scrolling', async () => {
+  const onRefresh = jest.fn()
+  const onScroll = jest.fn()
+
+  function RemovableFeed() {
+    const [visible, setVisible] = useState(true)
+    return visible ? (
+      <View>
+        <Feed
+          onScroll={() => {
+            onScroll()
+            setVisible(false)
+          }}
+          refreshControl={{ onRefresh, refreshing: false }}
+        />
+      </View>
+    ) : (
+      <Text>Removed</Text>
+    )
+  }
+
+  await render(<RemovableFeed />)
+  const list = screen.getByText('Feed row').parent!.parent!
+
+  await userEvent.pullToRefresh(list)
+
+  expect(onScroll).toHaveBeenCalledTimes(1)
+  expect(onRefresh).not.toHaveBeenCalled()
+})
+
 async function renderTrackedFeed() {
   const offsets: number[] = []
   let offset = 0

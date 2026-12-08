@@ -164,3 +164,19 @@ test('throws for a ScrollView that is no longer mounted', async () => {
   )
   expect(onScroll).not.toHaveBeenCalled()
 })
+
+test('throws for a ScrollView inside a detached subtree', async () => {
+  const onScroll = jest.fn()
+  await render(
+    <View>
+      <ScrollView onScroll={onScroll} />
+    </View>,
+  )
+  const view = screen.root!.children[0] as import('test-renderer').TestInstance
+  await screen.rerender(<Text>Removed</Text>)
+
+  await expect(userEvent.scrollTo(view, { y: 10 })).rejects.toThrow(
+    'scrollTo() could not find a mounted native ListView or ScrollView.',
+  )
+  expect(onScroll).not.toHaveBeenCalled()
+})

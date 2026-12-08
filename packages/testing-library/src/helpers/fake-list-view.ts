@@ -11,7 +11,7 @@ type ItemDescriptor = Parameters<ApplySnapshot>[0][number]
 type BindCell = Parameters<ApplySnapshot>[2]
 
 export type ListRefreshEvents = {
-  emitRefresh(): void
+  testOnly_emitRefresh(): void
 }
 
 type Cell = {
@@ -54,7 +54,7 @@ export function createFakeListView(instance: TestInstance): object {
   const scrollEvents = createScrollEvents()
   const list = {
     ...scrollEvents,
-    emitRefresh() {
+    testOnly_emitRefresh() {
       // Test Renderer skips NitroUI's host prop setters. Read the latest committed
       // props to reflect refresh control changes and removals on the existing view.
       const { horizontal } = instance.props

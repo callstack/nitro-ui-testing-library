@@ -57,7 +57,7 @@ export async function pullToRefresh(
     if (!isStillMounted(element, view)) return
   }
 
-  await act(() => view.emitRefresh())
+  await act(() => view.testOnly_emitRefresh())
   if (distance > 0 && isStillMounted(element, view)) {
     await scrollTo(element, { y: 0, steps })
   }
@@ -71,7 +71,7 @@ function getRefreshableList(element: TestInstance): RefreshableList {
   }
 
   const view = element.refValue as RefreshableList | null
-  if (element.parent == null || view == null || !('emitRefresh' in view)) {
+  if (element.parent == null || view == null || !('testOnly_emitRefresh' in view)) {
     throw new Error('pullToRefresh() could not find a mounted native ListView.')
   }
 

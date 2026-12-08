@@ -5,7 +5,7 @@ import type { ListRefreshEvents } from '../helpers/fake-list-view'
 import { HOST_LIST_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
-import { scrollTo } from './scroll-to'
+import { moveScrollOffset } from './scroll-to'
 
 export type PullToRefreshOptions = {
   /**
@@ -44,18 +44,23 @@ export async function pullToRefresh(
   if (isTouchBlocked(element) || element.props.horizontal === true) return
 
   if (view.testOnly_getScrollOffset().y > 0) {
-    await scrollTo(element, { y: 0, steps })
-    if (!isMountedWithView(element, view)) return
+    const reachedTop = await moveScrollOffset(element, view, 'y', 0, { steps })
+    if (!reachedTop) return
+  }
+
+  const finishedPull =
+    distance === 0 || (await moveScrollOffset(element, view, 'y', -distance, { steps }))
+  if (
+    finishedPull &&
+    element.parent != null &&
+    element.refValue === view &&
+    !isTouchBlocked(element)
+  ) {
+    await act(() => view.testOnly_emitRefresh())
   }
 
   if (distance > 0) {
-    await scrollTo(element, { y: -distance, steps })
-    if (!isMountedWithView(element, view)) return
-  }
-
-  await act(() => view.testOnly_emitRefresh())
-  if (distance > 0 && isMountedWithView(element, view)) {
-    await scrollTo(element, { y: 0, steps })
+    await moveScrollOffset(element, view, 'y', 0, { steps, requiresTouch: false })
   }
 }
 
@@ -72,8 +77,4 @@ function getRefreshableList(element: TestInstance): RefreshableList {
   }
 
   return view
-}
-
-function isMountedWithView(element: TestInstance, view: RefreshableList): boolean {
-  return element.parent != null && element.refValue === view
 }

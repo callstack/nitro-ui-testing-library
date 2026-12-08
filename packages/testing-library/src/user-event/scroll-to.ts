@@ -9,6 +9,11 @@ export type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never
   steps?: number
 }
 
+type ScrollMovementOptions = {
+  steps?: number
+  requiresTouch?: boolean
+}
+
 const DEFAULT_SCROLL_STEPS = 3
 
 /** Drags from the current offset to an absolute offset on one axis. */
@@ -34,18 +39,39 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
     if (axis !== listAxis) throw new Error(`scrollTo() expects ${listAxis} for this List.`)
   }
 
-  if (isTouchBlocked(element)) return
+  await moveScrollOffset(element, view, axis, target, { steps })
+}
+
+/** Moves a view toward an offset and reports whether the movement completed. */
+export async function moveScrollOffset(
+  element: TestInstance,
+  view: ScrollEvents,
+  axis: 'x' | 'y',
+  target: number,
+  { steps = DEFAULT_SCROLL_STEPS, requiresTouch = true }: ScrollMovementOptions,
+): Promise<boolean> {
+  if (!canMove()) return false
 
   const start = view.testOnly_getScrollOffset()[axis]
-  if (start === target) return
+  if (start === target) return true
 
   for (let step = 1; step <= steps; step++) {
-    if (element.parent == null || element.refValue !== view) return
     const progress = step / steps
     const next = step === steps ? target : start * (1 - progress) + target * progress
     const offset = view.testOnly_getScrollOffset()
     if (offset[axis] === next) continue
     await act(() => view.testOnly_emitScroll({ contentOffset: { ...offset, [axis]: next } }))
+    if (!canMove()) return false
+  }
+
+  return true
+
+  function canMove(): boolean {
+    return (
+      element.parent != null &&
+      element.refValue === view &&
+      (!requiresTouch || !isTouchBlocked(element))
+    )
   }
 }
 

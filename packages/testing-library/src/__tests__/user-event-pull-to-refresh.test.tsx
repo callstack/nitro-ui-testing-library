@@ -133,6 +133,33 @@ test('ignores a pull when an ancestor blocks touches', async () => {
   expect(onRefresh).not.toHaveBeenCalled()
 })
 
+test('cancels the pull if an ancestor starts blocking touches', async () => {
+  const offsets: number[] = []
+  const onRefresh = jest.fn()
+
+  function BlockingFeed() {
+    const [enabled, setEnabled] = useState(true)
+    return (
+      <View isUserInteractionEnabled={enabled}>
+        <Feed
+          onScroll={({ contentOffset }) => {
+            offsets.push(contentOffset.y)
+            setEnabled(false)
+          }}
+          refreshControl={{ onRefresh, refreshing: false }}
+        />
+      </View>
+    )
+  }
+
+  await render(<BlockingFeed />)
+
+  await userEvent.pullToRefresh(screen.getByText('Feed row').parent!.parent!)
+
+  expect(onRefresh).not.toHaveBeenCalled()
+  expect(offsets.map(Math.round)).toEqual([-40, -27, -13, 0])
+})
+
 test('throws for elements other than List', async () => {
   await render(<Feed />)
 

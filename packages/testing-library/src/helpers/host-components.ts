@@ -7,11 +7,6 @@ export const HOST_TEXT = 'Text'
 export const HOST_TEXT_INPUT = 'TextInput'
 export const HOST_LIST_VIEW = 'ListView'
 export const HOST_SCROLL_VIEW = 'ScrollView'
-
-/**
- * Not a NitroUI host type: the `type` of the portal containers the fake list
- * creates for its cells, which each hold one `List` row, as on a device.
- */
 export const HOST_LIST_CELL = 'ListCell'
 
 /** Host types allowed to contain raw strings. Matches NitroUI's `shouldSetTextContent`. */

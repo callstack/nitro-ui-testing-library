@@ -152,7 +152,6 @@ test('throws when the list is unmounted', async () => {
   )
 })
 
-/** Renders a refreshable `Feed` that records its scroll offsets and where it refreshed. */
 async function renderTrackedFeed() {
   const offsets: number[] = []
   let offset = 0

@@ -399,12 +399,11 @@ test('isContentEqualByType skips updating equal rows', async () => {
       renderers={{ message: ({ item }) => <Row text={item.data.text} /> }}
     />,
   )
-  const before = renders
+  const initialRenderCount = renders
 
-  // Equal content: the row keeps showing the old item.
   await act(() => source.updateItem(0, { ...message('a'), data: { text: 'A' } }))
   expect(getTexts()).toEqual(['a'])
-  expect(renders).toBe(before)
+  expect(renders).toBe(initialRenderCount)
 
   await act(() => source.updateItem(0, { ...message('a'), data: { text: 'b' } }))
   expect(getTexts()).toEqual(['b'])
@@ -420,11 +419,10 @@ test('replacing the data with equal content keeps the rows until they rebind', a
   source.replaceData([item('a', 'a'), item('b', 'b')])
   await render(<Messages source={source} />)
 
-  // Same IDs, versions and order: List doesn't send the snapshot to the native list.
-  await act(() => source.replaceData([item('a', 'A'), item('b', 'B')]))
+  const sameKeysWithUppercaseText = [item('a', 'A'), item('b', 'B')]
+  await act(() => source.replaceData(sameKeysWithUppercaseText))
   expect(getTexts()).toEqual(['a', 'b'])
 
-  // Inserting moves the rows, so their cells rebind with the new data.
   await act(() => source.insertItem(0, message('z')))
   expect(getTexts()).toEqual(['z', 'A', 'B'])
 })

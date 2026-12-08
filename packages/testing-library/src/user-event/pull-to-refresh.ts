@@ -9,8 +9,8 @@ import { scrollTo } from './scroll-to'
 
 export type PullToRefreshOptions = {
   /**
-   * How far past the top the user pulls, in points. `0` skips the overscroll
-   * and only calls the refresh handler.
+   * How far past the top the user pulls, in points. Defaults to 120.
+   * `0` skips the overscroll: the handler runs once the list is at the top.
    */
   distance?: number
   /** How many scroll events each movement takes, like `scrollTo()`. */
@@ -19,10 +19,6 @@ export type PullToRefreshOptions = {
 
 type RefreshableList = ListRefreshEvents & ScrollEvents
 
-/**
- * Roughly how far a user pulls a `UIRefreshControl` before it triggers. Not
- * UIKit's exact threshold, which isn't documented and varies by iOS version.
- */
 const DEFAULT_PULL_DISTANCE = 120
 
 /**
@@ -49,16 +45,16 @@ export async function pullToRefresh(
 
   if (view.testOnly_getScrollOffset().y > 0) {
     await scrollTo(element, { y: 0, steps })
-    if (!isStillMounted(element, view)) return
+    if (!isMountedWithView(element, view)) return
   }
 
   if (distance > 0) {
     await scrollTo(element, { y: -distance, steps })
-    if (!isStillMounted(element, view)) return
+    if (!isMountedWithView(element, view)) return
   }
 
   await act(() => view.testOnly_emitRefresh())
-  if (distance > 0 && isStillMounted(element, view)) {
+  if (distance > 0 && isMountedWithView(element, view)) {
     await scrollTo(element, { y: 0, steps })
   }
 }
@@ -78,7 +74,6 @@ function getRefreshableList(element: TestInstance): RefreshableList {
   return view
 }
 
-/** Whether a scroll or refresh handler left the list mounted on the same native view. */
-function isStillMounted(element: TestInstance, view: RefreshableList): boolean {
+function isMountedWithView(element: TestInstance, view: RefreshableList): boolean {
   return element.parent != null && element.refValue === view
 }

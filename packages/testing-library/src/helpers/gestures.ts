@@ -27,7 +27,7 @@ class GestureRecognizer {
    * On a device, `dispose()` detaches the recognizer from its view for good.
    * Not part of NitroUI's API: lets hit testing treat it as detached.
    */
-  get isDisposed(): boolean {
+  get testOnly_isDisposed(): boolean {
     return this.#disposed
   }
 

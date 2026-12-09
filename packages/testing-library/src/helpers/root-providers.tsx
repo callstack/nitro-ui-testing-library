@@ -3,48 +3,55 @@ import { dirname, join } from 'node:path'
 import type { Context, ReactNode } from 'react'
 
 import { testViewController } from './fake-view-controller'
+import { testRenderer } from './test-renderer-context'
 
 type RootLayoutContextType = Context<(() => void) | undefined>
+type RendererContextType = Context<unknown>
 
-let rootLayoutContext: Promise<RootLayoutContextType> | undefined
-
-/**
- * NitroUI's `TextInput` reads the layout context that `renderRoot()` provides.
- * The context isn't exported, so it's loaded from the renderer's sources by
- * path. A dynamic `import()` goes through the test runner's module system, so
- * it's the same module instance `TextInput` uses.
- *
- * TODO: import it from 'nitro-ui-renderer' once NitroUI exports it.
- */
-export function loadRootLayoutContext(): Promise<RootLayoutContextType> {
-  if (rootLayoutContext == null) {
-    const rendererRoot = dirname(require.resolve('nitro-ui-renderer/package.json'))
-    const path = join(rendererRoot, 'src/contexts/RootLayoutContext.ts')
-    rootLayoutContext = import(path).then(
-      (module: { RootLayoutContext: RootLayoutContextType }) => module.RootLayoutContext,
-    )
-  }
-
-  return rootLayoutContext
+export type PrivateContexts = {
+  RootLayoutContext: RootLayoutContextType
+  RendererContext: RendererContextType
 }
 
-// Layout never runs under test-renderer, so layout requests are ignored.
-const requestLayout = () => {}
+let privateContexts: Promise<PrivateContexts> | undefined
 
-/**
- * The contexts `renderRoot()` provides, minus the native renderer itself. The
- * view controller stands in for the one hosting the root on a device.
- */
+export function loadPrivateContexts(): Promise<PrivateContexts> {
+  if (privateContexts == null) {
+    privateContexts = Promise.all([
+      importRendererContextByName<RootLayoutContextType>('RootLayoutContext'),
+      importRendererContextByName<RendererContextType>('RendererContext'),
+    ]).then(([RootLayoutContext, RendererContext]) => ({ RootLayoutContext, RendererContext }))
+  }
+
+  return privateContexts
+}
+
 export function RootProviders({
-  rootLayoutContext: RootLayoutContext,
+  contexts: { RootLayoutContext, RendererContext },
   children,
 }: {
-  rootLayoutContext: RootLayoutContextType
+  contexts: PrivateContexts
   children: ReactNode
 }) {
   return (
-    <ViewControllerContext.Provider value={testViewController as never}>
-      <RootLayoutContext.Provider value={requestLayout}>{children}</RootLayoutContext.Provider>
-    </ViewControllerContext.Provider>
+    <RendererContext.Provider value={testRenderer}>
+      <ViewControllerContext.Provider value={testViewController as never}>
+        <RootLayoutContext.Provider value={testRenderer.requestLayout}>
+          {children}
+        </RootLayoutContext.Provider>
+      </ViewControllerContext.Provider>
+    </RendererContext.Provider>
   )
+}
+
+async function importRendererContextByName<T>(name: string): Promise<T> {
+  const rendererRoot = dirname(require.resolve('nitro-ui-renderer/package.json'))
+  const path = join(rendererRoot, `src/contexts/${name}.ts`)
+  const module: Record<string, T | undefined> = await import(path)
+  const context = module[name]
+  if (context === undefined) {
+    throw new Error(`Expected NitroUI to export ${name} from ${path}.`)
+  }
+
+  return context
 }

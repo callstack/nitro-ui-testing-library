@@ -1,0 +1,23 @@
+# Testing Lists
+
+`List` renders every item in data order. Each row is inside a `ListCell` element, which stands for the native cell. Find the nearest cell to scope a query even when the matched text is nested inside other views.
+
+```tsx
+import { screen, within } from 'nitro-ui-testing-library'
+
+let cell = screen.getByText('Ada').parent
+while (cell && cell.type !== 'ListCell') {
+  cell = cell.parent
+}
+if (!cell) throw new Error('Expected Ada to be in a ListCell')
+
+expect(within(cell).getByText('Online')).toBeMounted()
+```
+
+Wrap direct changes to the data source in `act` so the rows update before assertions. [The `act` API](/docs/api/misc/other)
+
+```tsx
+await act(() => source.insertItem(0, item))
+```
+
+Use `userEvent.scrollTo(list, { y: 120 })` to drag to an offset and `userEvent.pullToRefresh` to invoke a list's refresh handler. Viewport movement, cell recycling, native refresh UI and native list layout require a device or simulator. [User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)

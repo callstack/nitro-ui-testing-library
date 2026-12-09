@@ -8,7 +8,7 @@ Test [NitroUI](https://nitro-ui.com/) apps the way users use them, without a dev
 
 - **Familiar API**: follows [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), so if you've used RNTL or React Testing Library you already know it.
 - **Fast and simple**: tests run in Node or Bun on [Vitest](https://vitest.dev), [`bun test`](https://bun.com/docs/cli/test) or [Jest](https://jestjs.io). No app builds, simulators or devices.
-- **Realistic interactions**: `userEvent.tap()` runs gesture recognizers, `userEvent.type()` edits native text inputs, and `userEvent.scrollTo()` drags a `ScrollView` to an offset.
+- **Realistic interactions**: `userEvent.tap()` runs gesture recognizers, `userEvent.type()` edits native text inputs, `userEvent.scrollTo()` drags a `List` or `ScrollView` to an offset, and `userEvent.pullToRefresh()` triggers a list's refresh control.
 - **Simulated device**: change the keyboard, safe-area insets, color scheme or screen size, and NitroUI's own hooks see it.
 
 ## 📦 Installation
@@ -39,6 +39,10 @@ test('counts taps', async () => {
 ```
 
 See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
+
+## Testing lists
+
+`List` renders every row in data order, so queries and `userEvent` can reach them. `await userEvent.scrollTo(list, { y: 120, steps: 4 })` moves to the target in four steps, and `userEvent.pullToRefresh()` calls the refresh handler. Viewport movement, cell recycling and the native refresh indicator require a device or simulator. [Testing Lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists)
 
 ## 📚 Learn more
 

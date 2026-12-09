@@ -16,7 +16,7 @@ On a device, NitroUI renders React elements to native views through [Nitro Modul
 [`render`](/docs/api/render) renders with [Test Renderer](https://github.com/mdjastrzebski/test-renderer), and does what NitroUI's `renderRoot()` does on a device:
 
 - It wraps your element in NitroUI's root layout context and a view controller that reports the simulated device's size, safe-area insets and keyboard inset.
-- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`.
+- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`. `List` and `ScrollView` also keep the scroll offset and handler used by [`userEvent.scrollTo`](/docs/api/user-event#scrollto). A `List` uses its current refresh control when [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) runs.
 
 ## The element tree
 
@@ -26,7 +26,9 @@ No layout is computed: an element's `layout` prop holds what you passed, not its
 
 ## What isn't simulated
 
-- `List` and `nitro-ui-navigation`.
-- Long presses with a minimum hold, pans and other gestures beyond a single tap.
+- `nitro-ui-navigation`.
+- `List` recycling, viewport movement and the native refresh indicator. Under test, a `List` renders a row for every item. Each row is in a `ListCell` element inside the list's `ListView` element, in data order. Each `ListCell` stands for a native cell.
+- `List` layout effects from `anchorItem`, `estimatedItemSize` and `contentPadding`. `List` still validates `estimatedItemSize` in JavaScript.
+- Long presses with a minimum hold, pans and other gesture recognizers.
 - Hardware key presses and presenting view controllers.
 - Anything native: drawing, animations, real text measurement.

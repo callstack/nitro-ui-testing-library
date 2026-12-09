@@ -55,7 +55,7 @@ export async function dispatchGesture<R extends Recognizer>(
   for (const host of reachable) {
     for (const recognizer of getGestureRecognizers(host)) {
       if (!accepts(recognizer)) continue
-      if (recognizer.isDisposed) {
+      if (recognizer.testOnly_isDisposed) {
         foundDisposed = true
         continue
       }

@@ -23,8 +23,9 @@ export function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
 /** Recognizers from the `gestureRecognizers` prop, or attached through the ref. */
 export function getGestureRecognizers(host: TestInstance): unknown[] {
   if (host.props.gestureRecognizers !== undefined) return host.props.gestureRecognizers ?? []
-  const view = host.refValue as { gestureRecognizers?: unknown[] } | null
-  return (view != null && 'gestureRecognizers' in view && view.gestureRecognizers) || []
+  const view = host.refValue as { testOnly_attachedGestureRecognizers?: unknown[] } | null
+  if (view == null || !('testOnly_attachedGestureRecognizers' in view)) return []
+  return view.testOnly_attachedGestureRecognizers ?? []
 }
 
 export function isInteractionDisabled(host: TestInstance): boolean {

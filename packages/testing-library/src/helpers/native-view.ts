@@ -22,7 +22,7 @@ export function createMockScrollViewRef(): object {
 function createViewTarget(): Record<string, unknown> {
   const view: Record<string, unknown> = {
     setGestureRecognizers(recognizers?: unknown[]) {
-      view.gestureRecognizers = recognizers
+      view.testOnly_attachedGestureRecognizers = recognizers
     },
   }
 

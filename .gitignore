@@ -7,6 +7,7 @@ coverage/
 
 # Local agent settings
 .claude/settings.local.json
+.claude/launch.json
 
 # Website
 website/build/

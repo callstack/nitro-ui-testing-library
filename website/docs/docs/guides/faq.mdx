@@ -22,7 +22,7 @@ Only the latest NitroUI release, currently `nitro-ui-renderer` 0.5.0. NitroUI an
 
 ## Can I test navigation or lists?
 
-Not yet. `List` needs NitroUI's own renderer for its portals, and `nitro-ui-navigation` isn't supported.
+`List` renders every row, and queries and `userEvent` can reach them. Use a device or simulator for `nitro-ui-navigation` tests. [Testing Lists](/docs/guides/testing-lists)
 
 ## Should I use snapshot tests?
 

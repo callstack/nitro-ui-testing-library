@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
-import { Linking, Platform } from 'nitro-ui-core'
+import { Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { createBottomTabNavigator, NavigationContainer } from 'nitro-ui-navigation'
+import { Linking } from 'nitro-links'
 import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 
 const Tab = createBottomTabNavigator()

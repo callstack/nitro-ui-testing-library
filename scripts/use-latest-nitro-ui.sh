@@ -25,8 +25,8 @@ echo "Using nitro-ui-renderer@$version with react@$react"
 (
   cd examples/basic
   bun add --exact "nitro-ui-renderer@$version" "nitro-ui-core@$version" \
-    "nitro-ui-navigation@$version" "nitro-ui-glass@$version" "nitro-ui-cli@$version" \
-    "react@$react"
+    "nitro-ui-navigation@$version" "nitro-ui-glass@$version" "nitro-links@$version" \
+    "nitro-ui-cli@$version" "react@$react"
 )
 
 # Everything that loads NitroUI must resolve the same React: the packages and

@@ -251,8 +251,9 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 ## `userEvent`
 
 `userEvent` (`src/user-event/`) simulates what a user does on a device. There's
-no `fireEvent`: NitroUI handlers live on gesture recognizers and the native
-`TextInput`, not on host props, so the realistic path is the only one. There's
+no `fireEvent`: NitroUI handlers live on gesture recognizers and native view
+callbacks, not on host props, so each event follows NitroUI's native callback
+path. There's
 no `userEvent.setup()` either, since there's no state or option to keep.
 
 - `tap` runs the recognizers a touch
@@ -269,6 +270,17 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - `type` edits the `MockTextInputRef`, so each character goes through
   `onBeforeTextChange`, `onTextChanged` and `onSelectionChanged` like on a
   device. `{Backspace}` and `{Enter}` are special keys.
+- `scrollTo` drags a `ListView` or `ScrollView` host to an absolute offset in
+  `steps` scroll events (`helpers/scroll-events.ts` keeps the offset and the
+  `onScroll` callback). A `List` accepts only the axis its `horizontal` prop
+  sets. Offsets aren't clamped, since there's no layout, and every list row
+  stays rendered whatever the offset.
+- `pullToRefresh` (`pull-to-refresh.ts`) scrolls a vertical `List` back to the
+  top, overscrolls it to `-distance`, calls `refreshControl.onRefresh` through
+  the fake list (`testOnly_emitRefresh`), then springs back to 0. Unlike
+  `tap`, it does nothing on a horizontal list, and it skips the handler when
+  there's no refresh control or it's already refreshing, since apps remove or
+  disable the control at runtime.
 - Names follow NitroUI, not RNTL: `tap`, not `press`.
 - No `longPress` or `pan` yet: their APIs (holding or dragging step by step,
   release velocity) need more design first. Their recognizers are still faked,

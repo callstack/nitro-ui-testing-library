@@ -96,6 +96,7 @@
     "@types/react": "19.3.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
+    "nitro-ui-navigation": "0.5.0",
     "nitro-ui-renderer": "0.5.0",
     "react": "19.3.0",
     "tsdown": "0.23.8",
@@ -103,7 +104,13 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
+    "nitro-ui-navigation": ">=0.5.0",
     "nitro-ui-renderer": ">=0.5.0",
     "react": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "nitro-ui-navigation": {
+      "optional": true
+    }
   }
 }

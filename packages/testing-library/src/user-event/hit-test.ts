@@ -1,9 +1,24 @@
 // Where a touch on an element lands, roughly following native hit testing.
 import type { TestInstance } from 'test-renderer'
 
+import { isOnFocusedScreen } from '../helpers/focused-screen'
+
 /** Whether `isUserInteractionEnabled={false}` keeps touches from `element`. */
 export function isTouchBlocked(element: TestInstance): boolean {
   return hostAncestorsOrSelf(element).some(isInteractionDisabled)
+}
+
+/**
+ * Throws when `element` is on a navigation screen that isn't focused. No touch
+ * can reach it, and using it is almost always a stale reference kept from
+ * before navigating.
+ */
+export function checkOnFocusedScreen(element: TestInstance, caller: string) {
+  if (isOnFocusedScreen(element)) return
+  throw new Error(
+    `${caller} can't reach the "${element.type}" element: it's on a screen that isn't focused. ` +
+      'Was it queried before navigating? Query it again on the focused screen.',
+  )
 }
 
 /** `element` and its host ancestors, deepest first, without the root container. */

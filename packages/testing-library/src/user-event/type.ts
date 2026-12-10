@@ -3,7 +3,7 @@ import type { TestInstance } from 'test-renderer'
 import { act } from '../act'
 import { HOST_TEXT_INPUT } from '../helpers/host-components'
 import { getMockTextInputRef, type MockTextInputRef } from '../helpers/mock-text-input-ref'
-import { isTouchBlocked } from './hit-test'
+import { checkOnFocusedScreen, isTouchBlocked } from './hit-test'
 
 type Edit = { proposedText: string; caret: number }
 
@@ -23,10 +23,12 @@ const SPECIAL_KEYS = /(\{Backspace\}|\{Enter\})/
  * (single-line inputs ignore it). The input stays focused afterwards.
  *
  * Does nothing when `isUserInteractionEnabled={false}` blocks touches to the
- * input. Throws for elements that aren't a `TextInput`.
+ * input. Throws for elements that aren't a `TextInput`, and for inputs on a
+ * screen that isn't focused.
  */
 export async function type(element: TestInstance, text: string): Promise<void> {
   const input = getTextInput(element)
+  checkOnFocusedScreen(element, 'type()')
   if (isTouchBlocked(element)) return
 
   await act(() => void input.focus())

@@ -2,6 +2,7 @@
 import type { TestInstance } from 'test-renderer'
 
 import { ErrorWithStack } from '../helpers/errors'
+import { isOnFocusedScreen } from '../helpers/focused-screen'
 import { formatJson } from '../helpers/format'
 import { getRenderResult } from '../screen'
 import { waitForWithStack, type WaitForOptions } from '../wait-for'
@@ -32,15 +33,35 @@ export type UnboundQueries<Arg, Options> = {
   findAllBy: Bind<FindAllByQuery<Arg, Options>>
 }
 
+const HIDDEN_MATCH_HINT =
+  "A matching element exists on a screen that isn't focused. " +
+  'Queries only see the focused screens: navigate to it first.'
+
 /**
  * Builds every query variant from one `queryAll` implementation, in the spirit
  * of Testing Library's `buildQueries`.
+ *
+ * Every variant returns only elements on the focused path (see
+ * `isOnFocusedScreen`): navigators keep screens that aren't focused mounted,
+ * but a user can't see them. When nothing visible matches but a hidden
+ * element does, the error says so.
  */
 export function makeQueries<Arg, Options>(
-  queryAllBy: Bind<QueryAllByQuery<Arg, Options>>,
+  queryAllIncludingHidden: Bind<QueryAllByQuery<Arg, Options>>,
   getMissingError: (arg: Arg) => string,
   getMultipleError: (arg: Arg) => string,
 ): UnboundQueries<Arg, Options> {
+  const queryAllBy =
+    (container: TestInstance): QueryAllByQuery<Arg, Options> =>
+    (arg, options) =>
+      queryAllIncludingHidden(container)(arg, options).filter(isOnFocusedScreen)
+
+  const getMissingMessage = (container: TestInstance, arg: Arg, options?: Options) => {
+    const message = getMissingError(arg)
+    const hidden = queryAllIncludingHidden(container)(arg, options)
+    return hidden.length > 0 ? `${message}\n\n${HIDDEN_MATCH_HINT}` : message
+  }
+
   const getAllBy = (
     container: TestInstance,
     { printElementTree = true } = {},
@@ -48,7 +69,7 @@ export function makeQueries<Arg, Options>(
     function getAllFn(arg, options) {
       const results = queryAllBy(container)(arg, options)
       if (results.length === 0) {
-        const message = getMissingError(arg)
+        const message = getMissingMessage(container, arg, options)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getAllFn)
       }
 
@@ -73,7 +94,7 @@ export function makeQueries<Arg, Options>(
       const results = queryAllBy(container)(arg, options)
       if (results.length > 1) throw new ErrorWithStack(getMultipleError(arg), getFn)
       if (results.length === 0) {
-        const message = getMissingError(arg)
+        const message = getMissingMessage(container, arg, options)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getFn)
       }
 

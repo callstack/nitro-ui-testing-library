@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
+import { isOnFocusedScreen } from '../helpers/focused-screen'
 import { HOST_LIST_VIEW, HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { checkOnFocusedScreen, isTouchBlocked } from './hit-test'
@@ -72,7 +73,7 @@ export async function moveScrollOffset(
     return (
       isMounted(element) &&
       element.refValue === view &&
-      (!requiresTouch || !isTouchBlocked(element))
+      (!requiresTouch || (!isTouchBlocked(element) && isOnFocusedScreen(element)))
     )
   }
 }

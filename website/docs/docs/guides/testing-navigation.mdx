@@ -98,7 +98,7 @@ test('switches to Explore', async () => {
 })
 ```
 
-Tabs are lazy by default, so a tab's screen mounts the first time you select it. Selecting a tab you've visited keeps its state. `selectTab()` only sees tab bars on the focused screens, and throws when no visible tab matches, listing the visible ones, or when several match.
+Tabs are lazy by default, so a tab's screen mounts the first time you select it. Selecting a tab you've visited keeps its state. `selectTab()` only sees tab bars on the focused screens, and throws when no visible tab matches, listing the visible ones, or when several match. If nested tab bars both have a matching tab, the innermost tab bar wins.
 
 ## Not supported yet
 

@@ -12,6 +12,6 @@ module.exports = {
   // Strict installs put packages under `node_modules/.bun/<name>@<version>/`
   // (`.pnpm/` with pnpm), so allow that prefix too.
   transformIgnorePatterns: [
-    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
+    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?(nitro-ui-[^/]+|@react-navigation)/)',
   ],
 }

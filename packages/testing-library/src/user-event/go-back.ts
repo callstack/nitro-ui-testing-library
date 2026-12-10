@@ -23,11 +23,16 @@ export async function goBack(): Promise<void> {
 
 function findStackToPop(): TestInstance {
   const container = getRenderResult()?.container
-  const stacks =
-    container?.queryAll((node) => node.type === HOST_NAVIGATION_STACK && isOnFocusedScreen(node)) ??
-    []
-  if (stacks.length === 0) {
+  const allStacks = container?.queryAll((node) => node.type === HOST_NAVIGATION_STACK) ?? []
+  if (allStacks.length === 0) {
     throw new Error('goBack() found no stack navigator in the rendered app.')
+  }
+
+  const stacks = allStacks.filter(isOnFocusedScreen)
+  if (stacks.length === 0) {
+    throw new Error(
+      "goBack() found no stack navigator on the focused screens: every stack is on a screen that isn't focused.",
+    )
   }
 
   const stack = stacks

@@ -56,12 +56,6 @@ export function makeQueries<Arg, Options>(
     (arg, options) =>
       queryAllIncludingHidden(container)(arg, options).filter(isOnFocusedScreen)
 
-  const getMissingMessage = (container: TestInstance, arg: Arg, options?: Options) => {
-    const message = getMissingError(arg)
-    const hidden = queryAllIncludingHidden(container)(arg, options)
-    return hidden.length > 0 ? `${message}\n\n${HIDDEN_MATCH_HINT}` : message
-  }
-
   const getAllBy = (
     container: TestInstance,
     { printElementTree = true } = {},
@@ -122,6 +116,12 @@ export function makeQueries<Arg, Options>(
     }
 
   return { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy }
+
+  function getMissingMessage(container: TestInstance, arg: Arg, options?: Options): string {
+    const message = getMissingError(arg)
+    const hidden = queryAllIncludingHidden(container)(arg, options)
+    return hidden.length > 0 ? `${message}\n\n${HIDDEN_MATCH_HINT}` : message
+  }
 }
 
 /** Appends the rendered screen, so a failed query shows what was there. */

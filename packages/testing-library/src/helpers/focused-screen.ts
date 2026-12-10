@@ -24,12 +24,13 @@ export function isOnFocusedScreen(element: TestInstance): boolean {
 
 /**
  * Whether a `NavigationScreen` host is the one its navigator shows: the last
- * screen of a stack, whatever its presentation, or the selected tab. Screens
- * of other navigators, like the split navigator, count as focused.
+ * screen of a stack, whatever its presentation, or the selected tab. A screen
+ * with no parent was removed, e.g. popped, so it isn't focused. Screens of
+ * other navigators, like the split navigator, count as focused.
  */
 export function isScreenFocused(screen: TestInstance): boolean {
   const navigator = screen.parent
-  if (navigator == null) return true
+  if (navigator == null) return false
 
   if (navigator.type === HOST_NAVIGATION_STACK) {
     return getNavigatorScreens(navigator).at(-1) === screen

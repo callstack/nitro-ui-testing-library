@@ -17,6 +17,10 @@ test('accessing queries', async () => {
 
 To search only part of the tree, use [`within`](/docs/api/misc/other#within).
 
+## Hidden screens
+
+Queries return only elements a user can see on the focused navigation screens. A `nitro-ui-navigation` stack keeps the screens under its top one mounted, and tabs keep visited tabs mounted, but queries skip them. When a `getBy*` or `findBy*` query fails while a match exists on a hidden screen, the error says so. [Testing Navigation](/docs/guides/testing-navigation#hidden-screens)
+
 ## Query parts
 
 Each query is named after its variant and its predicate, e.g. `getByText` is the `getBy` variant of the `ByText` predicate.

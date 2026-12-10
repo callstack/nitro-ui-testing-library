@@ -9,7 +9,7 @@ Open a terminal in your NitroUI app's folder and run:
 
 <PackageManagerTabs command="add -D nitro-ui-testing-library" />
 
-The library has peer dependencies on `nitro-ui-renderer` (0.5.0 or newer) and `react` (19.3, the version NitroUI uses). Your NitroUI app already has both.
+The library has peer dependencies on `nitro-ui-renderer` (0.5.0 or newer) and `react` (19.3, the version NitroUI uses). Your NitroUI app already has both. `nitro-ui-navigation` (0.5.0 or newer) is an optional peer dependency, for apps that use its navigators.
 
 ## Test runner setup
 
@@ -107,9 +107,10 @@ Jest compiles TypeScript and JSX with Babel:
 module.exports = {
   testEnvironment: 'node',
   setupFiles: ['nitro-ui-testing-library/jest-setup'],
-  // NitroUI packages ship TypeScript sources, so compile them too.
+  // NitroUI packages ship TypeScript sources, and React Navigation (used by
+  // nitro-ui-navigation) ships ES modules, so compile them too.
   transformIgnorePatterns: [
-    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
+    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?(nitro-ui-[^/]+|nitro-links|@react-navigation)/)',
   ],
 }
 ```

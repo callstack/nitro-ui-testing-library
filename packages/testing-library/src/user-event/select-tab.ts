@@ -16,11 +16,14 @@ type Tab = { tabs: TestInstance; index: number; title: string | undefined }
  *
  * Selecting the tab that's already selected does what the navigator does
  * (React Navigation's `jumpTo`). Throws when no visible tab matches, listing
- * the visible titles, and when several do.
+ * the visible titles, and when several do. When matching tabs sit in tab bars
+ * nested in one another, the innermost tab bar wins, like `goBack()`'s stack.
  */
 export async function selectTab(title: TextMatch, options?: TextMatchOptions): Promise<void> {
   const visibleTabs = getVisibleTabs()
-  const matching = visibleTabs.filter((tab) => matches(title, tab.title, options))
+  const matching = keepInnermostTabBar(
+    visibleTabs.filter((tab) => matches(title, tab.title, options)),
+  )
   if (matching.length === 0) {
     throw new Error(
       `selectTab() found no tab with title: ${String(title)}\n\n` +
@@ -53,6 +56,24 @@ function getVisibleTabs(): Tab[] {
   )
 }
 
+/**
+ * When the matching tabs span tab bars that are nested in one another, keeps
+ * only those of the innermost one. Tab bars side by side stay ambiguous.
+ */
+function keepInnermostTabBar(matching: Tab[]): Tab[] {
+  const innermost = matching.reduce<Tab | undefined>(
+    (deepest, tab) =>
+      deepest === undefined || getDepth(tab.tabs) > getDepth(deepest.tabs) ? tab : deepest,
+    undefined,
+  )
+  if (innermost === undefined) return matching
+
+  const nested = matching.every(
+    (tab) => tab.tabs === innermost.tabs || isAncestor(tab.tabs, innermost.tabs),
+  )
+  return nested ? matching.filter((tab) => tab.tabs === innermost.tabs) : matching
+}
+
 function getTabSelectionEvents(tabs: TestInstance): TabSelectionEvents {
   const fake: Partial<TabSelectionEvents> | null | undefined = tabs.props.tabs
   if (fake?.testOnly_emitTabSelected === undefined) {
@@ -64,4 +85,18 @@ function getTabSelectionEvents(tabs: TestInstance): TabSelectionEvents {
 
 function formatTitles(tabs: Tab[]): string {
   return tabs.map((tab) => JSON.stringify(tab.title ?? '')).join(', ')
+}
+
+function isAncestor(ancestor: TestInstance, element: TestInstance): boolean {
+  for (let node = element.parent; node != null; node = node.parent) {
+    if (node === ancestor) return true
+  }
+
+  return false
+}
+
+function getDepth(element: TestInstance): number {
+  let depth = 0
+  for (let node = element.parent; node != null; node = node.parent) depth++
+  return depth
 }

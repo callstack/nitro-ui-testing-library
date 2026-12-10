@@ -333,7 +333,10 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - `selectTab(title, options)` (`select-tab.ts`) matches the `title` prop of
   the screens of the visible `NavigationTabs` hosts, like `*ByText`, and calls
   the fake tab bar's listener with the tab's index. It throws when no visible
-  tab matches, listing the visible titles, or when several do.
+  tab matches, listing the visible titles, or when several do. When matching
+  tabs sit in tab bars nested in one another, the innermost tab bar wins (like
+  `goBack()`'s stack), so an outer tab with the same title can't be selected;
+  tab bars side by side still throw.
 - No `longPress` or `pan` yet: their APIs (holding or dragging step by step,
   release velocity) need more design first. Their recognizers are still faked,
   so apps that create them render, but only `tap` runs them, and only a long

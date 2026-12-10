@@ -206,7 +206,7 @@ test('switches to Explore', async () => {
 
 Only tab bars on the focused screens count: a tab navigator under another stack screen, or in a tab that isn't selected, is hidden. Selecting the tab that's already selected does what the navigator does on a device. Tabs are lazy by default, so a tab's screen mounts the first time it's selected.
 
-`selectTab()` throws when no visible tab matches, listing the visible tab titles, and when several tabs match.
+`selectTab()` throws when no visible tab matches, listing the visible tab titles, and when several tabs match. When matching tabs are in tab bars nested in one another, the innermost tab bar wins, so an outer tab with the same title can't be selected. Tab bars side by side with a matching tab throw.
 
 ## Not available yet
 

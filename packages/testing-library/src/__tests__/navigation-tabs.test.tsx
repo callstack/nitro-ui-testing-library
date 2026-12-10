@@ -280,3 +280,31 @@ test('selectTab() sees only the visible tab bar of nested tabs', async () => {
     'selectTab() found no tab with title: Explore\n\nVisible tabs: "Main", "Other"',
   )
 })
+
+test('selectTab() picks the inner tab bar for a title both tab bars have', async () => {
+  const InnerTab = createBottomTabNavigator<{ Settings: undefined; Profile: undefined }>()
+  const NestedTab = createBottomTabNavigator<{ Home: undefined; Settings: undefined }>()
+
+  function Inner() {
+    return (
+      <InnerTab.Navigator>
+        <InnerTab.Screen name="Profile" component={ProfileScreen} />
+        <InnerTab.Screen name="Settings" component={SettingsScreen} />
+      </InnerTab.Navigator>
+    )
+  }
+
+  await render(
+    <NavigationContainer>
+      <NestedTab.Navigator>
+        <NestedTab.Screen name="Home" component={Inner} />
+        <NestedTab.Screen name="Settings" component={OtherScreen} />
+      </NestedTab.Navigator>
+    </NavigationContainer>,
+  )
+
+  await userEvent.selectTab('Settings')
+
+  expect(screen.getByText('Settings content')).toBeMounted()
+  expect(screen.queryByText('Other content')).toBeNull()
+})

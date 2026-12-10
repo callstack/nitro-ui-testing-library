@@ -2,6 +2,7 @@ import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
 import type { ListRefreshEvents } from '../helpers/fake-list-view'
+import { isOnFocusedScreen } from '../helpers/focused-screen'
 import { HOST_LIST_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { checkOnFocusedScreen, isTouchBlocked } from './hit-test'
@@ -52,7 +53,13 @@ export async function pullToRefresh(
 
   const finishedPull =
     distance === 0 || (await moveScrollOffset(element, view, 'y', -distance, { steps }))
-  if (finishedPull && isMounted(element) && element.refValue === view && !isTouchBlocked(element)) {
+  if (
+    finishedPull &&
+    isMounted(element) &&
+    element.refValue === view &&
+    !isTouchBlocked(element) &&
+    isOnFocusedScreen(element)
+  ) {
     await act(() => view.testOnly_emitRefresh())
   }
 

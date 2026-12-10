@@ -322,6 +322,56 @@ test('scrollTo and pullToRefresh throw for lists on a hidden screen', async () =
   )
 })
 
+test('scrollTo and pullToRefresh stop when the list navigates away mid-gesture', async () => {
+  const offsets: number[] = []
+  let refreshes = 0
+  function Feed() {
+    const navigation = useNavigation<StackNavigationProp<Routes>>()
+    const [dataSource] = useState(() => {
+      const source = createListDataSource<{ row: { title: string } }>()
+      source.replaceData([{ key: 'row', type: 'row', data: { title: 'Feed row' } }])
+      return source
+    })
+    return (
+      <List
+        dataSource={dataSource}
+        refreshControl={{ refreshing: false, onRefresh: () => refreshes++ }}
+        onScroll={({ contentOffset }) => {
+          offsets.push(contentOffset.y)
+          if (
+            (contentOffset.y >= 150 || contentOffset.y <= -80) &&
+            navigation.getState().index === 0
+          ) {
+            navigation.navigate('Details')
+          }
+        }}
+        renderers={{ row: ({ item }) => <Text>{item.data.title}</Text> }}
+      />
+    )
+  }
+
+  await render(
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={Feed} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>,
+  )
+  const list = (await screen.findByText('Feed row')).parent!.parent!
+
+  await userEvent.scrollTo(list, { y: 300, steps: 3 })
+  expect(offsets).toEqual([100, 200])
+  expect(screen.getByText('Details content')).toBeMounted()
+
+  await userEvent.goBack()
+  offsets.length = 0
+  await userEvent.pullToRefresh(list, { distance: 120, steps: 3 })
+  expect(refreshes).toBe(0)
+  expect(offsets).not.toContain(-120)
+  expect(offsets).toContain(-80)
+})
+
 test("a screen's size follows the device", async () => {
   await render(<App />)
   const home = getScreenHost(screen.getByText('Home content'))

@@ -93,25 +93,32 @@ function App() {
   )
 }
 
-beforeEach(() => {
-  exploreMounts = 0
-})
-
-test('renders the first tab, without warnings', async () => {
+/** Runs `run`, then checks it logged no errors or warnings. */
+async function expectNoConsoleProblems(run: () => Promise<void>) {
   const error = jest.spyOn(console, 'error')
   const warn = jest.spyOn(console, 'warn')
   try {
-    await render(<App />)
-
-    expect(screen.root!.type).toBe('NavigationTabs')
-    expect(screen.getByText('Home content')).toBeMounted()
-    expect(screen.queryByText('Explore content')).toBeNull()
+    await run()
     expect(error).not.toHaveBeenCalled()
     expect(warn).not.toHaveBeenCalled()
   } finally {
     error.mockRestore()
     warn.mockRestore()
   }
+}
+
+beforeEach(() => {
+  exploreMounts = 0
+})
+
+test('renders the first tab, without warnings', async () => {
+  await expectNoConsoleProblems(async () => {
+    await render(<App />)
+
+    expect(screen.root!.type).toBe('NavigationTabs')
+    expect(screen.getByText('Home content')).toBeMounted()
+    expect(screen.queryByText('Explore content')).toBeNull()
+  })
 })
 
 test('selectTab() shows the tab, mounting it on first selection', async () => {
@@ -187,27 +194,29 @@ test('tabs inside a stack are hidden under a pushed screen', async () => {
     )
   }
 
-  await render(
-    <NavigationContainer>
-      <Stack.Navigator>
-        <Stack.Screen name="Tabs" component={TabsWithProfile} />
-        <Stack.Screen name="Profile" component={ProfileScreen} />
-      </Stack.Navigator>
-    </NavigationContainer>,
-  )
-  await userEvent.selectTab('Explore')
-  expect(screen.getByText('Explore content')).toBeMounted()
+  await expectNoConsoleProblems(async () => {
+    await render(
+      <NavigationContainer>
+        <Stack.Navigator>
+          <Stack.Screen name="Tabs" component={TabsWithProfile} />
+          <Stack.Screen name="Profile" component={ProfileScreen} />
+        </Stack.Navigator>
+      </NavigationContainer>,
+    )
+    await userEvent.selectTab('Explore')
+    expect(screen.getByText('Explore content')).toBeMounted()
 
-  await userEvent.tap(screen.getByText('Open profile'))
+    await userEvent.tap(screen.getByText('Open profile'))
 
-  expect(screen.getByText('Profile content')).toBeMounted()
-  expect(screen.queryByText('Explore content')).toBeNull()
-  await expect(userEvent.selectTab('Home')).rejects.toThrow('No tab bar is visible.')
+    expect(screen.getByText('Profile content')).toBeMounted()
+    expect(screen.queryByText('Explore content')).toBeNull()
+    await expect(userEvent.selectTab('Home')).rejects.toThrow('No tab bar is visible.')
 
-  await userEvent.goBack()
-  expect(screen.getByText('Explore content')).toBeMounted()
-  await userEvent.selectTab('Home')
-  expect(screen.getByText('Home content')).toBeMounted()
+    await userEvent.goBack()
+    expect(screen.getByText('Explore content')).toBeMounted()
+    await userEvent.selectTab('Home')
+    expect(screen.getByText('Home content')).toBeMounted()
+  })
 })
 
 test('a stack inside a tab is visible only while its tab is selected', async () => {
@@ -225,27 +234,31 @@ test('a stack inside a tab is visible only while its tab is selected', async () 
     )
   }
 
-  await render(
-    <NavigationContainer>
-      <FeedTab.Navigator>
-        <FeedTab.Screen name="Posts" component={FeedStack} />
-        <FeedTab.Screen name="Search" component={SearchScreen} />
-      </FeedTab.Navigator>
-    </NavigationContainer>,
-  )
-  await userEvent.tap(screen.getByText('Open post'))
-  expect(screen.getByText('Post content')).toBeMounted()
+  await expectNoConsoleProblems(async () => {
+    await render(
+      <NavigationContainer>
+        <FeedTab.Navigator>
+          <FeedTab.Screen name="Posts" component={FeedStack} />
+          <FeedTab.Screen name="Search" component={SearchScreen} />
+        </FeedTab.Navigator>
+      </NavigationContainer>,
+    )
+    await userEvent.tap(screen.getByText('Open post'))
+    expect(screen.getByText('Post content')).toBeMounted()
 
-  await userEvent.selectTab('Search')
+    await userEvent.selectTab('Search')
 
-  expect(screen.getByText('Search content')).toBeMounted()
-  expect(screen.queryByText('Post content')).toBeNull()
-  await expect(userEvent.goBack()).rejects.toThrow('goBack() found no stack navigator')
+    expect(screen.getByText('Search content')).toBeMounted()
+    expect(screen.queryByText('Post content')).toBeNull()
+    await expect(userEvent.goBack()).rejects.toThrow(
+      'goBack() found no stack navigator on the focused screens',
+    )
 
-  await userEvent.selectTab('Posts')
-  expect(screen.getByText('Post content')).toBeMounted()
-  await userEvent.goBack()
-  expect(screen.getByText('Open post')).toBeMounted()
+    await userEvent.selectTab('Posts')
+    expect(screen.getByText('Post content')).toBeMounted()
+    await userEvent.goBack()
+    expect(screen.getByText('Open post')).toBeMounted()
+  })
 })
 
 test('selectTab() sees only the visible tab bar of nested tabs', async () => {

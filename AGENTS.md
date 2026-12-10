@@ -243,8 +243,9 @@ dependency, and its fakes are picked by hybrid class name in
 - Visibility comes from the host tree (`helpers/focused-screen.ts`), not
   React Navigation's state: a screen is focused when it's the last screen of
   its stack, whatever its presentation, or the child at its tabs host's
-  `selectedIndex`. An element is visible when every `NavigationScreen` it's
-  in is focused.
+  `selectedIndex`. A screen with no parent was removed (e.g. popped), so it
+  isn't focused. An element is visible when every `NavigationScreen` it's in
+  is focused.
 - `toJSON()` and `toBeMounted` still see the whole tree, hidden screens
   included.
 - Not simulated: native chrome (header, tab icons, sheets), `SharedElement`,

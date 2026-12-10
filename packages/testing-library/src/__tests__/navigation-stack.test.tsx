@@ -108,6 +108,11 @@ test('renders the first route, without warnings', async () => {
 
     expect(screen.getByText('Home content')).toBeMounted()
     expect(screen.queryByText('Details content')).toBeNull()
+    // The other routes aren't rendered at all, not just hidden.
+    expect(screen.root!.children).toHaveLength(1)
+    const json = JSON.stringify(screen.toJSON())
+    expect(json).not.toContain('Details content')
+    expect(json).not.toContain('First content')
     expect(error).not.toHaveBeenCalled()
     expect(warn).not.toHaveBeenCalled()
   } finally {
@@ -165,14 +170,39 @@ test('goBack() throws on a stack with one screen', async () => {
 test('goBack() throws when nothing rendered has a stack', async () => {
   await render(<Text>No navigation</Text>)
 
-  await expect(userEvent.goBack()).rejects.toThrow('goBack() found no stack navigator')
+  await expect(userEvent.goBack()).rejects.toThrow(
+    'goBack() found no stack navigator in the rendered app.',
+  )
+})
+
+test('userEvent throws for elements kept from a popped screen', async () => {
+  let detailsTaps = 0
+  function TappableDetails() {
+    return <Button title="Like" onPress={() => detailsTaps++} />
+  }
+
+  await render(<App details={TappableDetails} />)
+  await userEvent.tap(screen.getByText('Open details'))
+  const like = screen.getByText('Like')
+
+  await userEvent.goBack()
+
+  await expect(userEvent.tap(like)).rejects.toThrow(
+    "tap() can't reach the \"Text\" element: it's on a screen that isn't focused.",
+  )
+  expect(detailsTaps).toBe(0)
 })
 
 test('goBack() keeps a screen whose beforeRemove prevents leaving', async () => {
+  let preventedRemovals = 0
   function GuardedDetails() {
     const navigation = useNavigation<StackNavigationProp<Routes>>()
     useEffect(
-      () => navigation.addListener('beforeRemove', (event) => event.preventDefault()),
+      () =>
+        navigation.addListener('beforeRemove', (event) => {
+          preventedRemovals++
+          event.preventDefault()
+        }),
       [navigation],
     )
     return <Text>Unsaved changes</Text>
@@ -183,6 +213,7 @@ test('goBack() keeps a screen whose beforeRemove prevents leaving', async () => 
 
   await userEvent.goBack()
 
+  expect(preventedRemovals).toBe(1)
   expect(screen.getByText('Unsaved changes')).toBeMounted()
   expect(screen.queryByText('Home content')).toBeNull()
 })

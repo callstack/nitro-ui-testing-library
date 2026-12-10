@@ -188,7 +188,7 @@ test('userEvent throws for elements kept from a popped screen', async () => {
   await userEvent.goBack()
 
   await expect(userEvent.tap(like)).rejects.toThrow(
-    "tap() can't reach the \"Text\" element: it's on a screen that isn't focused.",
+    'tap() can\'t reach the "Text" element: it\'s no longer mounted',
   )
   expect(detailsTaps).toBe(0)
 })

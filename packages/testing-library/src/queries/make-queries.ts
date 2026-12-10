@@ -56,14 +56,21 @@ export function makeQueries<Arg, Options>(
     (arg, options) =>
       queryAllIncludingHidden(container)(arg, options).filter(isOnFocusedScreen)
 
+  // One tree walk for both the results and the hidden-match hint.
+  const queryAllWithHint = (container: TestInstance, arg: Arg, options?: Options) => {
+    const all = queryAllIncludingHidden(container)(arg, options)
+    const results = all.filter(isOnFocusedScreen)
+    return { results, hasHidden: results.length < all.length }
+  }
+
   const getAllBy = (
     container: TestInstance,
     { printElementTree = true } = {},
   ): GetAllByQuery<Arg, Options> =>
     function getAllFn(arg, options) {
-      const results = queryAllBy(container)(arg, options)
+      const { results, hasHidden } = queryAllWithHint(container, arg, options)
       if (results.length === 0) {
-        const message = getMissingMessage(container, arg, options)
+        const message = getMissingMessage(arg, hasHidden)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getAllFn)
       }
 
@@ -85,10 +92,10 @@ export function makeQueries<Arg, Options>(
     { printElementTree = true } = {},
   ): GetByQuery<Arg, Options> =>
     function getFn(arg, options) {
-      const results = queryAllBy(container)(arg, options)
+      const { results, hasHidden } = queryAllWithHint(container, arg, options)
       if (results.length > 1) throw new ErrorWithStack(getMultipleError(arg), getFn)
       if (results.length === 0) {
-        const message = getMissingMessage(container, arg, options)
+        const message = getMissingMessage(arg, hasHidden)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getFn)
       }
 
@@ -117,10 +124,9 @@ export function makeQueries<Arg, Options>(
 
   return { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy }
 
-  function getMissingMessage(container: TestInstance, arg: Arg, options?: Options): string {
+  function getMissingMessage(arg: Arg, hasHidden: boolean): string {
     const message = getMissingError(arg)
-    const hidden = queryAllIncludingHidden(container)(arg, options)
-    return hidden.length > 0 ? `${message}\n\n${HIDDEN_MATCH_HINT}` : message
+    return hasHidden ? `${message}\n\n${HIDDEN_MATCH_HINT}` : message
   }
 }
 

@@ -327,7 +327,9 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - `goBack` (`go-back.ts`) pops the innermost stack on the focused path with
   more than one screen, going outward past single-screen stacks, through the
   fake stack's pop listener with `1`, so `beforeRemove` still applies. It
-  throws when no such stack exists.
+  throws when no such stack exists, or when several stacks that can go back
+  sit side by side instead of inside one another (it can't tell which one the
+  user means).
 - `selectTab(title, options)` (`select-tab.ts`) matches the `title` prop of
   the screens of the visible `NavigationTabs` hosts, like `*ByText`, and calls
   the fake tab bar's listener with the tab's index. It throws when no visible

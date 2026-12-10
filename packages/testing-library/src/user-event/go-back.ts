@@ -14,7 +14,8 @@ import { getRenderResult } from '../screen'
  *
  * The pop goes through the navigator's native back listener, so React
  * Navigation's `beforeRemove` still applies: when the app prevents it, the
- * screen stays. Throws when no stack on the focused path can go back.
+ * screen stays. Throws when no stack on the focused path can go back, or when
+ * stacks that can go back sit side by side instead of inside one another.
  */
 export async function goBack(): Promise<void> {
   const stack = findStackToPop()
@@ -35,13 +36,23 @@ function findStackToPop(): TestInstance {
     )
   }
 
-  const stack = stacks
+  const candidates = stacks
+    .filter((stack) => getNavigatorScreens(stack).length > 1)
     .sort((a, b) => getDepth(b) - getDepth(a))
-    .find((stack) => getNavigatorScreens(stack).length > 1)
+  const stack = candidates[0]
   if (stack === undefined) {
     throw new Error(
       'goBack() found no stack with a screen to go back to: ' +
         'every stack on the focused screen has a single screen.',
+    )
+  }
+
+  // Stacks that can go back must sit on one path, each inside the next.
+  // Side by side, there's no telling which one the user means.
+  if (!candidates.every((other) => other === stack || isAncestor(other, stack))) {
+    throw new Error(
+      'goBack() found several stacks with a screen to go back to that are not nested in one another, ' +
+        'so it cannot tell which one to pop.',
     )
   }
 
@@ -55,6 +66,14 @@ function getStackBackEvents(stack: TestInstance): StackBackEvents {
   }
 
   return fake as StackBackEvents
+}
+
+function isAncestor(ancestor: TestInstance, element: TestInstance): boolean {
+  for (let node = element.parent; node != null; node = node.parent) {
+    if (node === ancestor) return true
+  }
+
+  return false
 }
 
 function getDepth(element: TestInstance): number {

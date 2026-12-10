@@ -184,7 +184,7 @@ test('goes back to the list', async () => {
 
 It calls the stack's native back listener, as the device does after a back gesture, so React Navigation's `beforeRemove` listeners run: if the app calls `preventDefault()`, the screen stays and `goBack()` doesn't throw. The platform isn't simulated, so Android's `onAndroidBackPress` option never runs.
 
-`goBack()` throws when nothing rendered has a stack navigator on the focused screens, or when none of them has a screen to go back to.
+`goBack()` throws when nothing rendered has a stack navigator on the focused screens, or when none of them has a screen to go back to. It also throws when several stacks with a screen to go back to sit side by side instead of inside one another, since it can't tell which one you mean.
 
 ## `selectTab()` {#selecttab}
 

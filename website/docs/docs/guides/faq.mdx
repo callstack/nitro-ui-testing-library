@@ -28,7 +28,7 @@ Yes. Under test, `List` renders a row for every item, so queries and `userEvent`
 
 ## Can I test navigation?
 
-Not yet. `nitro-ui-navigation` isn't supported, so test it on a device or simulator.
+Yes. `nitro-ui-navigation`'s stack and bottom-tab navigators render, queries see only the focused screens, and `userEvent.goBack()` and `userEvent.selectTab()` navigate like a user. The split navigator and native chrome, such as the header and tab icons, aren't supported yet. See [Testing Navigation](/docs/guides/testing-navigation).
 
 ## Should I use snapshot tests?
 

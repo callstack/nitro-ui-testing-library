@@ -6,7 +6,8 @@ how an app sets up each runner, and CI runs it against the pinned and the
 latest NitroUI.
 
 `src/components/MessageList.tsx` and its test show how to render a `List`
-and update its rows through a data source.
+and update its rows through a data source. `src/__tests__/App.test.tsx` tests
+the template's `App`, switching between its tabs with `userEvent.selectTab()`.
 
 It uses the built library, so run `bun run build` at the repo root first
 (`bun run test:examples` there does both).
@@ -33,12 +34,12 @@ generated app:
   tab icons (`android: undefined`). The iOS SF Symbol icons stay.
 - `src/App.tsx` uses NitroUI's default text rendering and line limits.
 - `AGENTS.md`: a note at the top that this is a test fixture.
-- Added: `src/components/` with their tests, the runner configs
-  (`jest.config.cjs`, `babel.config.cjs`, `vitest.config.ts`, `bunfig.toml`)
-  and `test/`.
+- Added: `src/components/` with their tests, `src/__tests__/App.test.tsx`,
+  the runner configs (`jest.config.cjs`, `babel.config.cjs`,
+  `vitest.config.ts`, `bunfig.toml`) and `test/`. Jest also compiles
+  `nitro-links` and React Navigation, which `App` loads.
 
-`src/index.tsx` comes from the template. `App` isn't tested: its tabs come from `nitro-ui-navigation`,
-which the testing library doesn't support yet.
+`src/index.tsx` comes from the template.
 
 ## Re-creating it
 
@@ -47,9 +48,9 @@ raising the NitroUI version:
 
 1. Generate a new app outside the repo:
    `bunx create-nitro-ui@<version> Basic --no-install`.
-2. Replace everything here except `src/components/`, `test/`, the runner
-   configs and this README with the new app, then delete `ios/`, `android/`,
-   `.agents/` and `src/assets/`.
+2. Replace everything here except `src/components/`, `src/__tests__/`,
+   `test/`, the runner configs and this README with the new app, then delete
+   `ios/`, `android/`, `.agents/` and `src/assets/`.
 3. Re-apply the changes listed above, and update the versions in this README.
 4. From the repo root, run `bun install`, `bun run format` and
    `bun run test:examples`.

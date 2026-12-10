@@ -16,7 +16,8 @@ react=$(npm view "nitro-ui-renderer@$version" dependencies.react)
 echo "Using nitro-ui-renderer@$version with react@$react"
 (
   cd packages/testing-library
-  bun add --dev --exact "nitro-ui-renderer@$version" "react@$react"
+  bun add --dev --exact "nitro-ui-renderer@$version" "nitro-ui-navigation@$version" \
+    "react@$react"
 )
 
 # The example app depends on the rest of the NitroUI SDK, which is released in
@@ -41,6 +42,7 @@ paths=(
 for package in \
   packages/testing-library/node_modules/test-renderer \
   packages/testing-library/node_modules/nitro-ui-renderer \
+  packages/testing-library/node_modules/nitro-ui-navigation \
   examples/basic/node_modules/nitro-ui-renderer \
   examples/basic/node_modules/nitro-ui-navigation \
   examples/basic/node_modules/nitro-ui-glass; do

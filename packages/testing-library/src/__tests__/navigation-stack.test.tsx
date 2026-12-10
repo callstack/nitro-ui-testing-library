@@ -233,6 +233,29 @@ test('goBack() pops a nested stack first, then the stack around it', async () =>
   expect(screen.queryByText('First content')).toBeNull()
 })
 
+test('goBack() throws when stacks that can go back sit side by side', async () => {
+  await render(
+    <View>
+      <App />
+      <NavigationContainer>
+        <NestedStack />
+      </NavigationContainer>
+    </View>,
+  )
+  const [openDetails, openSecond] = [
+    screen.getByText('Open details'),
+    screen.getByText('Open second'),
+  ]
+  await userEvent.tap(openDetails)
+  await userEvent.tap(openSecond)
+  expect(screen.getByText('Details content')).toBeMounted()
+  expect(screen.getByText('Second content')).toBeMounted()
+
+  await expect(userEvent.goBack()).rejects.toThrow('not nested in one another')
+  expect(screen.getByText('Details content')).toBeMounted()
+  expect(screen.getByText('Second content')).toBeMounted()
+})
+
 test('findBy and waitFor see the screen after navigating', async () => {
   await render(<App />)
 

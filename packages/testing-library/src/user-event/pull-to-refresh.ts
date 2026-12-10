@@ -2,9 +2,10 @@ import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
 import type { ListRefreshEvents } from '../helpers/fake-list-view'
+import { isOnFocusedScreen } from '../helpers/focused-screen'
 import { HOST_LIST_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
-import { isTouchBlocked } from './hit-test'
+import { checkOnFocusedScreen, isTouchBlocked } from './hit-test'
 import { isMounted } from './is-mounted'
 import { moveScrollOffset } from './scroll-to'
 
@@ -33,6 +34,7 @@ export async function pullToRefresh(
   options: PullToRefreshOptions = {},
 ): Promise<void> {
   const view = getRefreshableList(element)
+  checkOnFocusedScreen(element, 'pullToRefresh()')
   const { distance = DEFAULT_PULL_DISTANCE, steps } = options
   if (!Number.isFinite(distance) || distance < 0) {
     throw new Error('pullToRefresh() expects distance to be a finite number of 0 or more.')
@@ -51,7 +53,13 @@ export async function pullToRefresh(
 
   const finishedPull =
     distance === 0 || (await moveScrollOffset(element, view, 'y', -distance, { steps }))
-  if (finishedPull && isMounted(element) && element.refValue === view && !isTouchBlocked(element)) {
+  if (
+    finishedPull &&
+    isMounted(element) &&
+    element.refValue === view &&
+    !isTouchBlocked(element) &&
+    isOnFocusedScreen(element)
+  ) {
     await act(() => view.testOnly_emitRefresh())
   }
 

@@ -1,9 +1,10 @@
 import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
+import { isOnFocusedScreen } from '../helpers/focused-screen'
 import { HOST_LIST_VIEW, HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
-import { isTouchBlocked } from './hit-test'
+import { checkOnFocusedScreen, isTouchBlocked } from './hit-test'
 import { isMounted } from './is-mounted'
 
 export type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never }) & {
@@ -20,6 +21,7 @@ const DEFAULT_SCROLL_STEPS = 3
 /** Drags from the current offset to an absolute offset on one axis. */
 export async function scrollTo(element: TestInstance, options: ScrollToOptions): Promise<void> {
   const view = getScrollView(element)
+  checkOnFocusedScreen(element, 'scrollTo()')
   const axis = options.x === undefined ? 'y' : 'x'
   const target = options[axis]
   if (
@@ -71,7 +73,7 @@ export async function moveScrollOffset(
     return (
       isMounted(element) &&
       element.refValue === view &&
-      (!requiresTouch || !isTouchBlocked(element))
+      (!requiresTouch || (!isTouchBlocked(element) && isOnFocusedScreen(element)))
     )
   }
 }

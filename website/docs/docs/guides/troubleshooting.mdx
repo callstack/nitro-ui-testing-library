@@ -7,6 +7,8 @@ NitroUI packages ship TypeScript sources, so your runner has to compile them. Ch
 - Vitest: `server: { deps: { inline: [/nitro-ui-/] } }`.
 - Jest: the `transformIgnorePatterns` entry, and `@babel/plugin-syntax-decorators` in your Babel config, since NitroUI's native module specs use decorators.
 
+On Jest, "Must use import to load ES Module" for `@react-navigation/core` means React Navigation, which `nitro-ui-navigation` uses, isn't compiled either: add `@react-navigation` to `transformIgnorePatterns`, as the Quick Start shows.
+
 ## Errors about native modules or `NitroModulesProxy`
 
 The setup entry for your runner wasn't loaded, so NitroUI tried to reach native code. Check `setupFiles` (Jest, Vitest) or `preload` (Bun). Load the entry for your runner: `nitro-ui-testing-library/jest-setup`, `/vitest-setup` or `/bun-setup`.

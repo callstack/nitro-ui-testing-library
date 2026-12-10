@@ -1,6 +1,6 @@
 # User Event
 
-`userEvent` simulates what a user does on a device. Taps run gesture recognizers, typing goes through the native `TextInput`, scrolling calls the handler registered by a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
+`userEvent` simulates what a user does on a device. Taps run gesture recognizers, typing goes through the native `TextInput`, scrolling calls the handler registered by a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler. Going back and selecting tabs go through `nitro-ui-navigation`'s native navigator callbacks.
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
@@ -13,6 +13,8 @@ test('counts taps', async () => {
 ```
 
 All `userEvent` methods are async and run their updates inside `act()`. Always `await` them.
+
+`tap()`, `type()`, `scrollTo()` and `pullToRefresh()` throw when their element is on a navigation screen that isn't focused, such as a screen under the top one of a stack. No touch can reach it on a device, and it's almost always an element queried before navigating. [Testing Navigation](/docs/guides/testing-navigation#hidden-screens)
 
 :::note Differences from RNTL
 
@@ -159,6 +161,52 @@ test('refreshes the feed', async () => {
 ```
 
 `pullToRefresh()` does nothing if the list is horizontal or if `isUserInteractionEnabled={false}` blocks touches before the pull starts. If touches become blocked during the pull, it skips the refresh and releases any overscroll so the list springs back to `0`. If the list has no refresh control or is already refreshing, it still scrolls but doesn't call the handler. It throws for elements other than a mounted `ListView`.
+
+## `goBack()` {#goback}
+
+```ts
+goBack(): Promise<void>
+```
+
+Goes back like a user with the native back button or swipe. It pops the top screen of the innermost stack navigator on the focused screens that has more than one screen. A nested stack with a single screen can't go back, so the stack around it does.
+
+```tsx
+test('goes back to the list', async () => {
+  await render(<App />)
+  await userEvent.tap(screen.getByText('Ada'))
+  expect(screen.getByText('Profile: Ada')).toBeMounted()
+
+  await userEvent.goBack()
+
+  expect(screen.getByText('Contacts')).toBeMounted()
+})
+```
+
+It calls the stack's native back listener, as the device does after a back gesture, so React Navigation's `beforeRemove` listeners run: if the app calls `preventDefault()`, the screen stays and `goBack()` doesn't throw. The platform isn't simulated, so Android's `onAndroidBackPress` option never runs.
+
+`goBack()` throws when nothing rendered has a stack navigator on the focused screens, or when none of them has a screen to go back to. It also throws when several stacks with a screen to go back to sit side by side instead of inside one another, since it can't tell which one you mean.
+
+## `selectTab()` {#selecttab}
+
+```ts
+selectTab(title: string | RegExp, options?: { exact?: boolean; normalizer?: (text: string) => string }): Promise<void>
+```
+
+Taps the tab titled `title` in a native tab bar, like a user. The title is the screen's `title` option, or its route name when it has none. It's matched like [`*ByText` queries](/docs/api/queries#text-match-options), with the same options.
+
+```tsx
+test('switches to Explore', async () => {
+  await render(<App />)
+
+  await userEvent.selectTab('Explore')
+
+  expect(screen.getByText('Add screens in src/App.tsx.')).toBeMounted()
+})
+```
+
+Only tab bars on the focused screens count: a tab navigator under another stack screen, or in a tab that isn't selected, is hidden. Selecting the tab that's already selected does what the navigator does on a device. Tabs are lazy by default, so a tab's screen mounts the first time it's selected.
+
+`selectTab()` throws when no visible tab matches, listing the visible tab titles, and when several tabs match. When matching tabs are in tab bars nested in one another, the innermost tab bar wins, so an outer tab with the same title can't be selected. Tab bars side by side with a matching tab throw.
 
 ## Not available yet
 

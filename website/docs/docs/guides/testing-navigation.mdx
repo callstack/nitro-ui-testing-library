@@ -1,0 +1,109 @@
+# Testing Navigation
+
+Apps built with `nitro-ui-navigation`'s stack and bottom-tab navigators render under test like any other component. Test them the way a user moves through them: only the focused screen is visible, going back pops a screen, and tapping a tab switches to it.
+
+## Rendering a navigator
+
+Render your navigator inside a `NavigationContainer`, like your app does. There's no special render helper:
+
+```tsx
+import { createStackNavigator, NavigationContainer } from 'nitro-ui-navigation'
+import { render, screen } from 'nitro-ui-testing-library'
+
+const Stack = createStackNavigator()
+
+function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator>
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Details" component={DetailsScreen} />
+      </Stack.Navigator>
+    </NavigationContainer>
+  )
+}
+
+test('starts on Home', async () => {
+  await render(<App />)
+  expect(screen.getByText('Welcome')).toBeMounted()
+})
+```
+
+On Jest, also compile React Navigation, which `nitro-ui-navigation` uses and which ships ES modules. Add `@react-navigation` to `transformIgnorePatterns` (see [Quick Start](/docs/start/quick-start#test-runner-setup)):
+
+```js title="jest.config.cjs"
+transformIgnorePatterns: [
+  '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?(nitro-ui-[^/]+|nitro-links|@react-navigation)/)',
+],
+```
+
+The tree has a `NavigationStack` or `NavigationTabs` element with a `NavigationScreen` element for each route, in route order, each wrapping its screen's content. A screen's size is the device's window size, and follows [`device.setSize()`](/docs/api/device).
+
+## Hidden screens
+
+A stack keeps every screen under the top one mounted, and tabs keep the tabs you've visited mounted. A user only sees the focused ones, so [queries](/docs/api/queries) only return elements on the focused screens:
+
+- the last screen of a stack, whether it's a `card` or a `modal`,
+- the selected tab,
+- and, for nested navigators, only when every screen around them is focused too.
+
+```tsx
+test('opens the details', async () => {
+  await render(<App />)
+
+  await userEvent.tap(screen.getByText('Show details'))
+
+  expect(screen.getByText('Details')).toBeMounted()
+  expect(screen.queryByText('Welcome')).toBeNull() // Home is still mounted, under Details.
+})
+```
+
+There's no option to include hidden screens. To check a hidden screen, navigate back to it. When a `getBy*` or `findBy*` query fails but a match exists on a hidden screen, the error says so.
+
+[`userEvent`](/docs/api/user-event) throws when you pass it an element on a hidden screen. That's almost always an element you queried before navigating: query it again on the focused screen.
+
+[`toJSON()`](/docs/api/screen#tojson) and [`toBeMounted()`](/docs/api/matchers#tobemounted) still see the whole tree, hidden screens included.
+
+## Going back
+
+[`userEvent.goBack()`](/docs/api/user-event#goback) is the native back button or swipe. It pops the top screen of the innermost stack that can go back:
+
+```tsx
+test('goes back to Home, which keeps its state', async () => {
+  await render(<App />)
+  await userEvent.type(screen.getByPlaceholderText('Search'), 'Ada')
+  await userEvent.tap(screen.getByText('Show details'))
+
+  await userEvent.goBack()
+
+  expect(screen.getByDisplayValue('Ada')).toBeMounted()
+})
+```
+
+It goes through the navigator's native back path, so React Navigation's `beforeRemove` listeners still run: a screen that calls `preventDefault()` stays. It throws when no stack on the focused screen has a screen to go back to.
+
+Navigation your app does itself, with `navigation.navigate()`, `goBack()` and the rest, works too. Trigger it through the app's UI, such as a [tap](/docs/api/user-event#tap).
+
+## Switching tabs
+
+[`userEvent.selectTab(title)`](/docs/api/user-event#selecttab) taps a tab in the native tab bar. The title is the screen's `title` option, or its route name:
+
+```tsx
+test('switches to Explore', async () => {
+  await render(<App />)
+
+  await userEvent.selectTab('Explore')
+
+  expect(screen.getByText('Add screens in src/App.tsx.')).toBeMounted()
+})
+```
+
+Tabs are lazy by default, so a tab's screen mounts the first time you select it. Selecting a tab you've visited keeps its state. `selectTab()` only sees tab bars on the focused screens, and throws when no visible tab matches, listing the visible ones, or when several match. If nested tab bars both have a matching tab, the innermost tab bar wins.
+
+## Not supported yet
+
+- `createSplitNavigator`. Rendering it may fail.
+- Native chrome: the header and its title, `headerShown`, `headerTintColor`, tab icons and badges, modal presentation and sheet detents. Assert on your screens' content instead. The options still reach the `NavigationScreen` element's props, so [`toHaveProp`](/docs/api/matchers#tohaveprop) can check them.
+- `SharedElement` transitions, `onAndroidBackPress` and Android's predictive back. The platform isn't simulated, so `goBack()` always does the plain pop.
+
+[User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)

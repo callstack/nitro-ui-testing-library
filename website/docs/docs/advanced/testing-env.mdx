@@ -9,6 +9,7 @@ On a device, NitroUI renders React elements to native views through [Nitro Modul
 - **Native modules.** A fake `NitroModulesProxy` and layout engine. Most native classes are stubs that accept every call and do nothing.
 - **Gesture recognizers.** Plain classes that keep their handlers and settings, so [`userEvent.tap`](/docs/api/user-event#tap) can run them.
 - **`Appearance` and `Keyboard`.** Backed by the simulated [device](/docs/api/device), so `Appearance.setColorScheme()` and `Keyboard.dismiss()` behave like on a device.
+- **Navigation hosts.** `nitro-ui-navigation`'s screens, stacks and tab bars. A screen's view controller reports the simulated device, and stacks and tab bars keep the listeners that [`userEvent.goBack`](/docs/api/user-event#goback) and [`userEvent.selectTab`](/docs/api/user-event#selecttab) call.
 - **`nitro-ui-runtime`.** Mocked, since it would replace `console` and timers with Hermes bindings.
 
 ## Rendering
@@ -24,9 +25,11 @@ Queries return `TestInstance`s: the host elements NitroUI renders, such as `View
 
 No layout is computed: an element's `layout` prop holds what you passed, not its measured frame.
 
+Navigators render a `NavigationStack` or `NavigationTabs` element with a `NavigationScreen` element for each route. Queries and `userEvent` only see the focused screens: the top screen of each stack and the selected tab. [Testing Navigation](/docs/guides/testing-navigation#hidden-screens)
+
 ## What isn't simulated
 
-- `nitro-ui-navigation`.
+- `nitro-ui-navigation`'s split navigator, native chrome (headers, tab icons and badges, modal sheets), transitions and Android's back handling. [Testing Navigation](/docs/guides/testing-navigation#not-supported-yet)
 - `List` recycling, viewport movement and the native refresh indicator. Under test, a `List` renders a row for every item. Each row is in a `ListCell` element inside the list's `ListView` element, in data order. Each `ListCell` stands for a native cell.
 - `List` layout effects from `anchorItem`, `estimatedItemSize` and `contentPadding`. `List` still validates `estimatedItemSize` in JavaScript.
 - Long presses with a minimum hold, pans and other gesture recognizers.

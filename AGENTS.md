@@ -49,8 +49,9 @@ reviewed steps, rather than copying it wholesale.
 
 - **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.5.0).
   NitroUI and this library are both 0.x and change quickly, so raise the
-  minimum supported version (the package's `peerDependencies` range and
-  exact devDependency) whenever we move to a newer NitroUI, and re-create
+  minimum supported version (the package's `peerDependencies` ranges and
+  exact devDependencies of `nitro-ui-renderer` and `nitro-ui-navigation`)
+  whenever we move to a newer NitroUI, and re-create
   `examples/basic` from the new template. Don't keep compatibility
   code for older NitroUI versions.
 - **React:** pin the devDependency to the exact version `nitro-ui-renderer`
@@ -136,8 +137,7 @@ NitroUI.
 - Its NitroUI packages and React must match the library's exact versions: the
   library and the app share one `nitro-ui-renderer` and one React only when
   the versions are the same. `scripts/use-latest-nitro-ui.sh` updates both.
-- The template's `App` isn't tested, because `nitro-ui-navigation` isn't
-  supported yet.
+- `src/__tests__/App.test.tsx` tests the template's `App`, a tab navigator.
 
 ## Tests
 
@@ -148,7 +148,9 @@ NitroUI.
   `test/vitest-jest-compat.ts` maps `jest` to `vi`.
 - Jest compiles TypeScript and JSX with Babel (`babel.config.cjs`). Vitest and
   Bun compile them natively. NitroUI packages ship TypeScript sources too, so
-  each runner config compiles `nitro-ui-*` packages from `node_modules`.
+  each runner config compiles `nitro-ui-*` packages from `node_modules`. Jest
+  also compiles `@react-navigation`, which `nitro-ui-navigation` uses and
+  which ships ES modules.
 - Each runner loads the setup entry from `src/setup/`, so the tests and the
   setup share one copy of the library. Loading it through the package exports
   would load `dist/` alongside `src/`. The example app covers the exports.
@@ -179,9 +181,11 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Hybrid classes are no-op native stubs (`helpers/native-stub.ts`), except:
   the gesture recognizers, which are plain classes that keep their handlers
   (`helpers/gestures.ts`), and `Appearance` and `Keyboard`, backed by the
-  simulated device (`helpers/fake-device-hybrids.ts`). Keep the fakes in sync
-  with their specs in `nitro-ui-renderer/src/specs/` when raising the NitroUI
-  version. These modules load before NitroUI, so they must not import it.
+  simulated device (`helpers/fake-device-hybrids.ts`), and
+  `nitro-ui-navigation`'s hosts (`helpers/fake-navigation-hybrids.ts`, see
+  "Navigation" below). Keep the fakes in sync with their specs in
+  `nitro-ui-renderer/src/specs/` and `nitro-ui-navigation/src/specs/` when
+  raising the NitroUI version. These modules load before NitroUI, so they must not import it.
 - Each runner's entry mocks `nitro-ui-runtime`, which would replace console and
   timers with Hermes bindings.
 - `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
@@ -217,14 +221,48 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   type. The fake list keeps its own set of cell containers
   (`isCellContainer`) for the portal check.
 
+## Navigation
+
+`nitro-ui-navigation`'s stack and bottom-tab navigators render under test.
+Library code never imports `nitro-ui-navigation`: it's an optional peer
+dependency, and its fakes are picked by hybrid class name in
+`getHybridClass` (`navigation.NavigationScreen`, `.NavigationStack`,
+`.NavigationTabs`). The split navigator (`NavigationSplit`) isn't faked yet.
+
+- The navigators render a `NavigationStack` or `NavigationTabs` host whose
+  children are `NavigationScreen` hosts in route order. The fake hybrids live
+  in the hosts' `stack`, `tabs` and `screen` props; the hosts' `refValue`s
+  are the usual native view stand-ins.
+- A fake screen's `viewController` is a device view controller
+  (`helpers/fake-view-controller.ts`): its `getFrame()` is the window size,
+  the same object while the size doesn't change, so `useViewControllerSize`
+  doesn't loop, and its listeners follow `device`.
+- Fake stacks and tab bars keep their pop and tab-selected listeners and
+  expose them as `testOnly_emitPop` and `testOnly_emitTabSelected`.
+  `attachTo` and `removeFromParent` do nothing.
+- Visibility comes from the host tree (`helpers/focused-screen.ts`), not
+  React Navigation's state: a screen is focused when it's the last screen of
+  its stack, whatever its presentation, or the child at its tabs host's
+  `selectedIndex`. A screen with no parent was removed (e.g. popped), so it
+  isn't focused. An element is visible when every `NavigationScreen` it's in
+  is focused.
+- `toJSON()` and `toBeMounted` still see the whole tree, hidden screens
+  included.
+- Not simulated: native chrome (header, tab icons, sheets), `SharedElement`,
+  `onAndroidBackPress` and Android back transitions. `Platform.OS` is a stub,
+  so `goBack()` always does the platform-neutral pop.
+
 ## Queries, matchers and `waitFor`
 
 - Queries follow React Native Testing Library v14 (`src/queries/`): `*ByText`,
   `*ByPlaceholderText` and `*ByDisplayValue`, each in `getBy`, `getAllBy`,
   `queryBy`, `queryAllBy`, `findBy` and `findAllBy` variants, built by
   `makeQueries`. `*ByRole`, `*ByLabelText`, `*ByHintText` and `*ByTestId` need
-  accessibility props or a test ID, which NitroUI doesn't have yet. NitroUI
-  also has no way to hide views, so there's no `includeHiddenElements` option.
+  accessibility props or a test ID, which NitroUI doesn't have yet.
+- Queries return only elements on focused navigation screens (see
+  "Navigation"), with no opt-out, so there's no `includeHiddenElements`
+  option. `makeQueries` filters every variant, and a failing `getBy*` or
+  `findBy*` says when a match exists on a hidden screen.
 - `waitFor` (`src/wait-for.ts`) is modeled on DOM Testing Library's: it polls
   with real timers, or advances fake timers inside `act()` when they're on.
   Fake timers are detected the same way on every runner (`setTimeout.clock`).
@@ -282,6 +320,23 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   there's no refresh control or it's already refreshing, since apps remove or
   disable the control at runtime.
 - Names follow NitroUI, not RNTL: `tap`, not `press`.
+- `tap`, `type`, `scrollTo` and `pullToRefresh` throw when their element is
+  on a navigation screen that isn't focused (`checkOnFocusedScreen` in
+  `hit-test.ts`): it's almost always a stale reference kept from before
+  navigating.
+- `goBack` (`go-back.ts`) pops the innermost stack on the focused path with
+  more than one screen, going outward past single-screen stacks, through the
+  fake stack's pop listener with `1`, so `beforeRemove` still applies. It
+  throws when no such stack exists, or when several stacks that can go back
+  sit side by side instead of inside one another (it can't tell which one the
+  user means).
+- `selectTab(title, options)` (`select-tab.ts`) matches the `title` prop of
+  the screens of the visible `NavigationTabs` hosts, like `*ByText`, and calls
+  the fake tab bar's listener with the tab's index. It throws when no visible
+  tab matches, listing the visible titles, or when several do. When matching
+  tabs sit in tab bars nested in one another, the innermost tab bar wins (like
+  `goBack()`'s stack), so an outer tab with the same title can't be selected;
+  tab bars side by side still throw.
 - No `longPress` or `pan` yet: their APIs (holding or dragging step by step,
   release velocity) need more design first. Their recognizers are still faked,
   so apps that create them render, but only `tap` runs them, and only a long

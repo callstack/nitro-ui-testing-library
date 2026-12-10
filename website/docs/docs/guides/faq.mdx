@@ -22,7 +22,9 @@ Only the latest NitroUI release, currently `nitro-ui-renderer` 0.5.0. NitroUI an
 
 ## Can I test navigation or lists?
 
-`List` renders every row, and queries and `userEvent` can reach them. Use a device or simulator for `nitro-ui-navigation` tests. [Testing Lists](/docs/guides/testing-lists)
+Yes. `nitro-ui-navigation`'s stack and bottom-tab navigators render, queries see only the focused screens, and `userEvent.goBack()` and `userEvent.selectTab()` navigate like a user. The split navigator and native chrome, such as the header and tab icons, aren't supported yet. [Testing Navigation](/docs/guides/testing-navigation)
+
+`List` renders every row, and queries and `userEvent` can reach them. [Testing Lists](/docs/guides/testing-lists)
 
 ## Should I use snapshot tests?
 

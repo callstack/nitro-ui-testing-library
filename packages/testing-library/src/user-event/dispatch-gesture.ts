@@ -3,6 +3,7 @@ import type { TestInstance } from 'test-renderer'
 import { act } from '../act'
 import { FakeGestureRecognizer, GestureState } from '../helpers/gestures'
 import {
+  checkOnFocusedScreen,
   findLastIndex,
   getGestureRecognizers,
   hostAncestorsOrSelf,
@@ -38,13 +39,15 @@ type Recognizer = InstanceType<typeof FakeGestureRecognizer> & {
  *   runs.
  *
  * Throws when no view in the chain has a recognizer `accepts` takes, enabled
- * or not, since that's almost always a mistake in the test.
+ * or not, or when `element` is on a screen that isn't focused, since that's
+ * almost always a mistake in the test.
  */
 export async function dispatchGesture<R extends Recognizer>(
   element: TestInstance,
   { caller, recognizerName, accepts, run }: GestureDispatch<R>,
 ): Promise<void> {
   checkHostElement(element, caller)
+  checkOnFocusedScreen(element, caller)
 
   const chain = hostAncestorsOrSelf(element)
   const blockedAt = findLastIndex(chain, isInteractionDisabled)

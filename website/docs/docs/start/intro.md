@@ -45,3 +45,8 @@ End-to-end (E2E) frameworks, such as [e2e](https://e2e.com), [Maestro](https://m
 | When a test fails | Reliable results, and errors that point to your code                                                            | Can be flaky, and needs screenshots, videos and logs to debug                                   |
 
 JS-based integration tests and E2E tests both play an important role in testing an app. Combine their strengths to get good coverage from a test suite that runs efficiently: cover behavior and edge cases with integration tests, and check the key user journeys on a device with E2E tests.
+
+## Next
+
+- [Quick Start](/docs/start/quick-start): install the library and write your first test.
+- [API reference](/docs/api): look up `render`, queries, matchers, `userEvent` and `device`.

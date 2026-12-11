@@ -72,3 +72,8 @@ test('uses the safe area of the device it starts on', async () => {
 Focusing an input doesn't show the keyboard, so tests set the inset with `device.setKeyboardInset()`. When the app calls `Keyboard.dismiss()`, the inset goes back to 0, like on a device.
 
 The device resets after each test, so one test's keyboard doesn't leak into the next.
+
+## Next
+
+- [Device API](/docs/api/device): every setter and the defaults.
+- [Dark Mode recipe](/cookbook/device/dark-mode): test components that follow the color scheme.

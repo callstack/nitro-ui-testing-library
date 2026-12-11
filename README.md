@@ -8,7 +8,7 @@ Test [NitroUI](https://nitro-ui.com/) apps the way users use them, without a dev
 
 - **Familiar API**: follows [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), so if you've used RNTL or React Testing Library you already know it.
 - **Fast and simple**: tests run in Node or Bun on [Vitest](https://vitest.dev), [`bun test`](https://bun.com/docs/cli/test) or [Jest](https://jestjs.io). No app builds, simulators or devices.
-- **Realistic interactions**: `userEvent.tap()` runs gesture recognizers, `userEvent.type()` edits native text inputs, `userEvent.scrollTo()` drags a `List` or `ScrollView` to an offset, and `userEvent.pullToRefresh()` triggers a list's refresh control.
+- **Realistic interactions**: `userEvent` taps, types, scrolls and pulls to refresh through the same callbacks NitroUI uses on a device: gesture recognizers, the native text input and scroll handlers.
 - **Simulated device**: change the keyboard, safe-area insets, color scheme or screen size, and NitroUI's own hooks see it.
 
 ## 📦 Installation
@@ -40,15 +40,11 @@ test('counts taps', async () => {
 
 See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
 
-## Testing lists
-
-`List` renders every row in data order, so queries and `userEvent` can reach them. `await userEvent.scrollTo(list, { y: 120, steps: 4 })` moves to the target in four steps, and `userEvent.pullToRefresh()` calls the refresh handler. Viewport movement, cell recycling and the native refresh indicator require a device or simulator. [Testing Lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists)
-
 ## 📚 Learn more
 
 - [Introduction](https://oss.callstack.com/nitro-ui-testing-library/docs/start/intro): how it compares to end-to-end tests
 - [API reference](https://oss.callstack.com/nitro-ui-testing-library/docs/api): [`render`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/render), [queries](https://oss.callstack.com/nitro-ui-testing-library/docs/api/queries), [matchers](https://oss.callstack.com/nitro-ui-testing-library/docs/api/matchers), [`userEvent`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/user-event) and [`device`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/device)
-- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
+- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Testing lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
 - [Cookbook](https://oss.callstack.com/nitro-ui-testing-library/cookbook/): recipes for async events, custom render, keyboard, safe area and dark mode
 
 ## 🤝 Contributing

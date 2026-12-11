@@ -147,6 +147,28 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Jest's. Import
 
 ## Your first test
 
+Take a counter with a button. The `Button` component runs `onPress` from a `TapGestureRecognizer`, like a NitroUI button on a device:
+
+```tsx title="src/components/Counter.tsx"
+import { Text, View } from 'nitro-ui-renderer'
+import { useState } from 'react'
+
+import { Button } from './Button'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <View layout={{ gap: 12 }}>
+      <Text fontSize={28}>{`Count: ${count}`}</Text>
+      <Button title="Increment" onPress={() => setCount((value) => value + 1)} />
+    </View>
+  )
+}
+```
+
+The test renders it, taps the button twice and checks the count:
+
 ```tsx title="src/components/__tests__/Counter.test.tsx"
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
 
@@ -162,6 +184,43 @@ test('counts taps', async () => {
 })
 ```
 
+`screen.getByText('Increment')` finds the button's label. `userEvent.tap()` walks up from it to the recognizer on the button and runs it.
+
+## Run the test
+
+<RunnerTabs>
+<RunnerTab runner="vitest">
+
+```sh
+bunx vitest run
+```
+
+</RunnerTab>
+<RunnerTab runner="bun">
+
+```sh
+bun test
+```
+
+</RunnerTab>
+<RunnerTab runner="jest">
+
+```sh
+bunx jest
+```
+
+</RunnerTab>
+</RunnerTabs>
+
+The runner reports one passing test. To see a failure, change `'Count: 2'` to `'Count: 3'`: the error message includes the rendered tree, so you can see what was there.
+
 The examples in these docs use Jest's `jest.fn()`. On Vitest, use `vi.fn()`, and on Bun, `jest.fn()` or `mock()` from `bun:test`.
 
-See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
+See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for the `Button` component and a complete NitroUI app tested on all three runners.
+
+## Next
+
+- [How to Query](/docs/guides/how-to-query): pick the right query for an element.
+- [User Event](/docs/api/user-event): tap, type, scroll and pull to refresh.
+- [Device](/docs/api/device): simulate the keyboard, safe areas and dark mode.
+- [Cookbook](/cookbook/): recipes for common scenarios.

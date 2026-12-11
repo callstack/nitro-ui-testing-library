@@ -22,7 +22,9 @@ Only the latest NitroUI release, currently `nitro-ui-renderer` 0.6.0. NitroUI an
 
 ## Can I test navigation or lists?
 
-`List` renders every row, and queries and `userEvent` can reach them. Use a device or simulator for `nitro-ui-navigation` tests. [Testing Lists](/docs/guides/testing-lists)
+Lists, yes. Under test, `List` renders a row for every item, so queries and `userEvent` can reach every row. See [Testing Lists](/docs/guides/testing-lists).
+
+Navigation, not yet: `nitro-ui-navigation` isn't supported, so test it on a device or simulator.
 
 ## Should I use snapshot tests?
 

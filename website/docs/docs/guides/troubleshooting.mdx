@@ -44,3 +44,7 @@ On Vitest and Bun, add the setup entry to `types` in your `tsconfig.json`, as sh
 ## Tests hang with fake timers on Bun
 
 On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer `waitFor` or `findBy*` call stalls while an app timer is pending. Await the promise and `.catch()` the error instead. See [Async utilities](/docs/api/misc/async#fake-timers).
+
+## Still stuck?
+
+Search the [issues on GitHub](https://github.com/callstack/nitro-ui-testing-library/issues), or open a new one with the error message and a small test that reproduces it.

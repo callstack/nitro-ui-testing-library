@@ -52,3 +52,8 @@ test('shows the items in the cart', async () => {
 ```tsx
 await renderWithProviders(<Cart />, { device: { colorScheme: 'dark' } })
 ```
+
+## Next
+
+- [`render` options](/docs/api/render#options): `wrapper` and `device`.
+- [Dark Mode recipe](/cookbook/device/dark-mode): start a test in dark mode.

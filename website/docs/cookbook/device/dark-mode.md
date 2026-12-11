@@ -59,3 +59,8 @@ await act(() => Appearance.setColorScheme('light'))
 await device.setColorScheme('dark')
 // Still light: the app's choice wins.
 ```
+
+## Next
+
+- [Device API](/docs/api/device): every setter and the defaults.
+- [Keyboard and Safe Area recipe](/cookbook/device/keyboard-and-safe-area): test layouts that move with the keyboard.

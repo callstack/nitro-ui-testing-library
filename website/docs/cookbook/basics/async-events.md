@@ -70,3 +70,8 @@ test('hides the toast after 3 seconds', async () => {
 ```
 
 On Vitest, use `vi.useFakeTimers()`. See [Async utilities](/docs/api/misc/async) for the details.
+
+## Next
+
+- [Async utilities](/docs/api/misc/async): `waitFor` options and fake timers.
+- [Understanding Act](/docs/advanced/understanding-act): why the library's APIs are async.

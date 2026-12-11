@@ -126,9 +126,17 @@ test('loads more feed items on scroll', async () => {
 })
 ```
 
-Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optional `steps` sets how many equal increments divide the movement, including the final step at the target. It defaults to `3` and must be a positive safe integer. For example, `scrollTo(view, { y: 100, steps: 4 })` from zero emits offsets at `25`, `50`, `75`, and `100`. Use `steps: 1` for a single event at the target. Each step keeps the other axis at its current position. An unchanged offset emits no event.
+Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped.
 
-`scrollTo()` stops at the current offset when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. Every list row stays rendered regardless of the offset. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
+`steps` sets how many scroll events the drag emits, evenly spaced and ending at the target. It defaults to `3` and must be a positive integer. For example, from zero, `scrollTo(view, { y: 100, steps: 4 })` emits offsets of `25`, `50`, `75` and `100`. Use `steps: 1` for a single event at the target. The other axis stays where it is. If the offset doesn't change, no event is emitted.
+
+`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches.
+
+:::note Offsets aren't clamped
+
+Layout never runs under test, so there's no content size to stop at. `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short `ScrollView`, and negative offsets overscroll. A device would stop at the end of the content, so pick offsets your layout can reach. Every list row stays rendered whatever the offset.
+
+:::
 
 ## `pullToRefresh()` {#pulltorefresh}
 
@@ -146,7 +154,11 @@ Simulates pulling a vertical `List` down past its top and releasing it. Pass the
 3. calls the current `refreshControl.onRefresh` handler,
 4. lets the list spring back to `0`.
 
-Each movement goes through `onScroll` the way [`scrollTo()`](#scrollto) does, with the same `steps` (default `3`). `distance` is in points and defaults to `120`, roughly how far a user pulls a native refresh control before it triggers. It must be `0` or more. Pass `distance: 0` to skip the overscroll and its scroll events. The list springs back right after the handler runs, even while `refreshing` is `true`, where a device would hold it open until the refresh ends.
+Each movement calls `onScroll` like [`scrollTo()`](#scrollto) does, with the same `steps` option (default `3`).
+
+`distance` is how far to pull, in points. It defaults to `120`, roughly how far a user pulls a native refresh control before it triggers, and must be `0` or more. Pass `distance: 0` to skip the overscroll and its scroll events.
+
+The list springs back right after the handler runs, even while `refreshing` is `true`. A device would hold it open until the refresh ends.
 
 ```tsx
 test('refreshes the feed', async () => {
@@ -158,7 +170,13 @@ test('refreshes the feed', async () => {
 })
 ```
 
-`pullToRefresh()` does nothing if the list is horizontal or if `isUserInteractionEnabled={false}` blocks touches before the pull starts. If touches become blocked during the pull, it skips the refresh and releases any overscroll so the list springs back to `0`. If the list has no refresh control or is already refreshing, it still scrolls but doesn't call the handler. It throws for elements other than a mounted `ListView`.
+`pullToRefresh()` handles these cases like a device:
+
+- On a horizontal list, or when `isUserInteractionEnabled={false}` blocks touches, it does nothing.
+- When touches become blocked during the pull, it skips the refresh, and the list springs back to `0`.
+- When the list has no refresh control or is already refreshing, it scrolls but doesn't call the handler.
+
+It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 

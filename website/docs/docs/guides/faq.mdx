@@ -4,7 +4,7 @@
 
 No. The library simulates the NitroUI runtime in JavaScript, so tests run without a device. It renders your components and runs their JavaScript, but no native code runs: native views and modules are stubs.
 
-The simulation covers what NitroUI apps rely on most: layout and style props, gesture recognizers, the native `TextInput`, the keyboard inset, safe areas, the color scheme and the window size. For native behavior, use end-to-end tests on a device or simulator.
+The simulation covers what NitroUI apps rely on most: gesture recognizers, the native `TextInput`, the keyboard inset, safe areas, the color scheme and the window size. Layout isn't computed: the `layout` and `style` props keep the values you passed, so you can check them with matchers. For native behavior, use end-to-end tests on a device or simulator.
 
 ## How is it different from React Native Testing Library?
 

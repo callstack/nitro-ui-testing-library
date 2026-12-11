@@ -17,7 +17,7 @@ test('basic test', async () => {
 })
 ```
 
-`render` also stands in for what NitroUI's `renderRoot()` does on a device: it provides the root layout context and a view controller that reports the simulated [device](/docs/api/device), so hooks like `useSafeAreaInsets()` and `useKeyboardInset()` work.
+`render` also stands in for what NitroUI's `renderRoot()` does on a device: it provides the renderer context that `List` uses for its rows, and a view controller that reports the simulated [device](/docs/api/device), so hooks like `useSafeAreaInsets()` and `useKeyboardInset()` work.
 
 ### Options
 

@@ -19,13 +19,22 @@ React hooks break when the app and NitroUI load different copies of React. Insta
 npm view nitro-ui-renderer@<installed version> dependencies.react
 ```
 
+## `ReferenceError: RendererContextValue is not defined` on Jest
+
+Jest compiled NitroUI with its bundled Babel 7 instead of your Babel 8 presets. Point `transform` at your project's `babel-jest`, as shown in the [Quick Start](/docs/start/quick-start#test-runner-setup):
+
+```js title="jest.config.cjs"
+transform: { '\\.[jt]sx?$': require.resolve('babel-jest') },
+```
+
 ## `tap() found no TapGestureRecognizer it could trigger`
 
 `userEvent.tap()` throws when neither the element nor its ancestors have a recognizer a tap can run. Check that:
 
 - you queried the right element, such as the button's title and not a sibling,
 - the recognizer is a single-tap `TapGestureRecognizer`, or a `LongPressGestureRecognizer` with `minimumPressDuration = 0`,
-- it's attached: through the `gestureRecognizers` prop, or `setGestureRecognizers()` on a ref.
+- it's attached: through the `gestureRecognizers` prop, or `setGestureRecognizers()` on a ref,
+- it isn't disposed: `dispose()` detaches a recognizer, as on a device.
 
 When a recognizer exists but can't run (disabled, refused to begin, or blocked by `isUserInteractionEnabled={false}`), `tap()` does nothing instead of throwing, like on a device.
 

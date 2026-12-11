@@ -62,10 +62,9 @@ test('calls onPress when tapped', async () => {
 Like on a device, a tap does nothing when the recognizer can't run:
 
 - disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`,
-- disposed recognizers count as detached,
 - `isUserInteractionEnabled={false}` on the element or an ancestor blocks the touch, which goes to the view below instead.
 
-`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all, because that's almost always a mistake in the test, like querying the wrong element. Double taps and long presses that need a hold aren't triggered by `tap()`.
+`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all, because that's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so they don't count either. Double taps and long presses that need a hold aren't triggered by `tap()`.
 
 ## `type()` {#type}
 

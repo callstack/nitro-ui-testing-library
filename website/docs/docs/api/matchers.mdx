@@ -87,7 +87,7 @@ expect(element).toHaveProp(name: string, value?: unknown)
 Checks that the element has the prop, equal to `value` when given.
 
 ```tsx
-expect(screen.getByText('Notes')).toHaveProp('color', 'white')
+expect(screen.getByText('Notes')).toHaveProp('color', 'black')
 ```
 
 ### `toHaveStyle()`
@@ -99,7 +99,7 @@ expect(element).toHaveStyle(style: Record<string, unknown>)
 Checks that the element's NitroUI `style` prop has the given entries. Entries you don't list are ignored.
 
 ```tsx
-expect(screen.getByText('Notes').parent).toHaveStyle({ background: 0x1c1c1eff })
+expect(screen.getByText('Notes').parent).toHaveStyle({ background: 0xffffffff })
 ```
 
 ### `toHaveLayout()`

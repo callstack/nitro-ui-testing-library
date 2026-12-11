@@ -107,6 +107,8 @@ Jest compiles TypeScript and JSX with Babel:
 module.exports = {
   testEnvironment: 'node',
   setupFiles: ['nitro-ui-testing-library/jest-setup'],
+  // Use your project's babel-jest (Babel 8), not the one bundled with Jest.
+  transform: { '\\.[jt]sx?$': require.resolve('babel-jest') },
   // NitroUI packages ship TypeScript sources, so compile them too.
   transformIgnorePatterns: [
     '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
@@ -147,7 +149,26 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Jest's. Import
 
 ## Your first test
 
-Take a counter with a button. The `Button` component runs `onPress` from a `TapGestureRecognizer`, like a NitroUI button on a device:
+Take a counter with a button. NitroUI handles taps with gesture recognizers, so the button attaches a `TapGestureRecognizer` that calls `onPress`:
+
+```tsx title="src/components/Button.tsx"
+import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+import { useMemo } from 'react'
+
+export function Button({ title, onPress }: { title: string; onPress: () => void }) {
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = onPress
+    return recognizer
+  }, [onPress])
+
+  return (
+    <View gestureRecognizers={[tap]}>
+      <Text>{title}</Text>
+    </View>
+  )
+}
+```
 
 ```tsx title="src/components/Counter.tsx"
 import { Text, View } from 'nitro-ui-renderer'
@@ -216,7 +237,7 @@ The runner reports one passing test. To see a failure, change `'Count: 2'` to `'
 
 The examples in these docs use Jest's `jest.fn()`. On Vitest, use `vi.fn()`, and on Bun, `jest.fn()` or `mock()` from `bun:test`.
 
-See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for the `Button` component and a complete NitroUI app tested on all three runners.
+See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
 
 ## Next
 

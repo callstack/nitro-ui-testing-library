@@ -54,7 +54,7 @@ The library lives in [`packages/testing-library`](https://github.com/callstack/n
 ```sh
 bun install
 bun run test       # Jest, Vitest and bun test, in every package
-bun run validate   # format, typecheck, tests, the example app and the docs
+bun run validate   # format, lint, typecheck, tests, the example app and the docs
 bun run docs:dev   # the documentation site, from website/
 ```
 

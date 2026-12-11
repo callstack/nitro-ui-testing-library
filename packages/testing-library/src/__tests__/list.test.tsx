@@ -1,7 +1,6 @@
 import {
-  createListDataSource,
+  ListDataSource,
   List,
-  type ListDataSource,
   type ListRenderers,
   type ScrollEvent,
   TapGestureRecognizer,
@@ -16,12 +15,12 @@ import { act, render, screen, userEvent, within } from '..'
 import { createFakeListView } from '../helpers/fake-list-view'
 import { HOST_LIST_VIEW, TEXT_COMPONENT_TYPES } from '../helpers/host-components'
 import { createRefValue } from '../helpers/ref-values'
-import { loadPrivateContexts, RootProviders } from '../helpers/root-providers'
+import { RootProviders } from '../helpers/root-providers'
 
 type Types = { message: { text: string } }
 
 function createSource(texts: string[]) {
-  const source = createListDataSource<Types>()
+  const source = new ListDataSource<Types>()
   source.replaceData(texts.map(message))
   return source
 }
@@ -339,7 +338,7 @@ test('toJSON() shows each row inside its cell', async () => {
 
 test('each item type renders with its own renderer', async () => {
   type FeedTypes = { header: { title: string }; message: { text: string } }
-  const source = createListDataSource<FeedTypes>()
+  const source = new ListDataSource<FeedTypes>()
   source.replaceData([
     { key: 'today', type: 'header', data: { title: 'Today' } },
     { key: 'm1', type: 'message', data: { text: 'Hi' } },
@@ -383,7 +382,7 @@ test('an empty list renders no rows, next to an empty state', async () => {
 test('rows loaded asynchronously appear for findBy and waitFor', async () => {
   const consoleError = jest.spyOn(console, 'error')
   function Feed() {
-    const [source] = useState(() => createListDataSource<Types>())
+    const [source] = useState(() => new ListDataSource<Types>())
     useEffect(() => {
       const timer = setTimeout(() => source.replaceData([message('Loaded')]), 50)
       return () => clearTimeout(timer)
@@ -424,7 +423,7 @@ test('isContentEqualByType skips updating equal rows', async () => {
     return <Text>{text}</Text>
   }
 
-  const source = createListDataSource<Types>({
+  const source = new ListDataSource<Types>({
     isContentEqualByType: {
       message: (a, b) => a.data.text.toLowerCase() === b.data.text.toLowerCase(),
     },
@@ -447,7 +446,7 @@ test('isContentEqualByType skips updating equal rows', async () => {
 })
 
 test('replacing the data with equal content keeps the rows until they rebind', async () => {
-  const source = createListDataSource<Types>({
+  const source = new ListDataSource<Types>({
     isContentEqualByType: {
       message: (a, b) => a.data.text.toLowerCase() === b.data.text.toLowerCase(),
     },
@@ -544,7 +543,7 @@ test('a list inside a row of another list', async () => {
     return <Messages source={source} />
   }
 
-  const feed = createListDataSource<FeedTypes>()
+  const feed = new ListDataSource<FeedTypes>()
   feed.replaceData([{ key: 'c', type: 'carousel', data: { items: ['x', 'y'] } }])
 
   await render(
@@ -594,7 +593,6 @@ describe('rows follow the data order', () => {
 
   test('an adjacent swap only moves one cell container', async () => {
     const source = createSource(['a', 'b', 'c', 'd'])
-    const contexts = await loadPrivateContexts()
     const attachCell = jest.fn(attachContainer)
     const root = createRoot({
       textComponentTypes: TEXT_COMPONENT_TYPES,
@@ -604,7 +602,7 @@ describe('rows follow the data order', () => {
     try {
       await act(() =>
         root.render(
-          <RootProviders contexts={contexts}>
+          <RootProviders>
             <Counters source={source} />
           </RootProviders>,
         ),

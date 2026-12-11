@@ -47,7 +47,7 @@ reviewed steps, rather than copying it wholesale.
 
 ## Supported versions
 
-- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.5.0).
+- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.6.0).
   NitroUI and this library are both 0.x and change quickly, so raise the
   minimum supported version (the package's `peerDependencies` range and
   exact devDependency) whenever we move to a newer NitroUI, and re-create
@@ -195,15 +195,16 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   holds text and selection (one input is focused at a time); other host refs
   get a native view (`helpers/native-view.ts`) that keeps assigned values and
   gesture recognizers.
-- It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`): the root
-  layout context, loaded from NitroUI's sources by path because it isn't
-  exported, and a view controller stand-in (`helpers/fake-view-controller.ts`)
-  that reports the simulated device. It's type-checked against NitroUI's
-  `ViewController`, so spec changes fail the typecheck. Check `nitro-ui-renderer/src/renderRoot.ts` for new contexts when
-  raising the NitroUI version.
-- It also provides `RendererContext`, loaded by path like the layout
-  context, with a stand-in renderer (`helpers/test-renderer-context.ts`).
-  `List` uses it to portal rows into native cells and to `flushSync` them.
+- It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`), which
+  renders NitroUI's own `RootProviders` from `nitro-ui-renderer/testing`, the
+  entry point NitroUI keeps for test renderers. It passes a view controller
+  stand-in (`helpers/fake-view-controller.ts`) that reports the simulated
+  device. It's type-checked against NitroUI's `ViewController`, so spec
+  changes fail the typecheck. That entry point can change between NitroUI
+  minor versions, so check `nitro-ui-renderer/src/testing.ts` and
+  `RootProviders.tsx` when raising the NitroUI version.
+- It also passes a stand-in renderer (`helpers/test-renderer-context.ts`),
+  typed as NitroUI's `RendererContextValue`. `List` uses it to portal rows into native cells and to `flushSync` them.
   `ListView` refs get a fake list (`helpers/fake-list-view.ts`) that binds a
   cell to every item in a microtask, like iOS. Each cell is a test-renderer
   portal container (`createContainer('ListCell')`) that the fake list

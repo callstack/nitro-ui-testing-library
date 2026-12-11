@@ -1,7 +1,8 @@
-// Reports which tracked dependencies have updates worth taking, for the
-// `update-deps` agent skill (`.agents/skills/update-deps/SKILL.md`). Reads the
-// repo's manifests, asks the npm registry for each package's `latest` release
-// and compares it with the threshold of the package's group.
+// Reports which tracked dependencies have updates worth taking, for the agent
+// skills in `.agents/skills/`: `update-nitro-ui` (the `nitro-ui` group) and
+// `update-deps` (the others). Reads the repo's manifests, asks the npm registry
+// for each package's `latest` release and compares it with the threshold of
+// the package's group.
 //
 // Usage: bun scripts/check-deps.ts [group]
 //   group: nitro-ui, bun, runners, runtime, build or listed. Limits the output.
@@ -75,7 +76,7 @@ const GROUPS: Record<GroupId, string> = {
 }
 
 // The tracked packages, in the order groups are processed. Keep in sync with
-// the table in the `update-deps` skill.
+// the `update-nitro-ui` skill's package list and the `update-deps` skill's table.
 const TRACKED: Row[] = [
   {
     group: 'nitro-ui',

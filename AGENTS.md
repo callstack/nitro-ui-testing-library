@@ -68,8 +68,8 @@ reviewed steps, rather than copying it wholesale.
   the old version passes the library's tests with the floor version installed
   and no compatibility code, so users aren't forced to upgrade needlessly.
   Raise it when the code needs the new version (a new API or a relied-on fix)
-  or when supporting both would need a version branch. The `update-deps` skill
-  does this check.
+  or when supporting both would need a version branch. The `update-nitro-ui`
+  and `update-deps` skills do this check.
 
 ## Common tasks
 
@@ -104,10 +104,14 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   `website/docs/` and the root `README.md` in the same change.
 - Run every check (format, lint, typecheck, tests, example app, docs build):
   `bun run validate`.
-- Update dependencies with the `update-deps` agent skill
+- Update NitroUI with the `update-nitro-ui` agent skill
+  (`.agents/skills/update-nitro-ui/`, also `/update-nitro-ui` in Claude
+  Code). It moves NitroUI, the example app's SDK and React in one validated
+  commit, re-creates the example app and decides the peer floor.
+- Update the other dependencies with the `update-deps` agent skill
   (`.agents/skills/update-deps/`, also `/update-deps` in Claude Code). It
-  applies updates group by group on a branch, one validated commit per group,
-  and stops before pushing. To only see what's outdated, run
+  applies updates group by group on a branch, one validated commit per group.
+  Both skills stop before pushing. To only see what's outdated, run
   `bun scripts/check-deps.ts [group]`: it holds the tracked packages and their
   thresholds, reports updates, packages that are listed only, and whether React
   matches the one `nitro-ui-renderer` depends on.

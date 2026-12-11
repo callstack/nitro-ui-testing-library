@@ -47,7 +47,7 @@ test('shows every message', async () => {
 
 The samples below are shorter. They assume `render`, `screen`, `userEvent`, `within` and `act` are imported from `nitro-ui-testing-library`.
 
-Each row sits in a `ListCell` element, which stands for the native cell. The tree is `ListView > ListCell > row`. When rows repeat the same text, such as a "Follow" button that a row renderer adds to every row, find the row's cell and query inside it with [`within`](/docs/api/misc/other#within):
+Each row sits in a `ListCell` element, which stands for the native cell, so the tree is `ListView > ListCell > row`. Rows often repeat the same text, such as a "Follow" button in every row. Find the row's cell and query inside it with [`within`](/docs/api/misc/other#within):
 
 ```tsx
 const cell = screen.getByText('Grace').parent!

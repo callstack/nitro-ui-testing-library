@@ -42,7 +42,7 @@ await screen.rerender(<Counter step={5} />)
 function unmount(): Promise<void>
 ```
 
-Unmounts the rendered tree. Useful to test cleanup in effects, such as removed listeners or cleared timers.
+Unmounts the rendered tree. Use it to test cleanup in effects, such as removed listeners or cleared timers.
 
 ```tsx
 await render(<Clock />)
@@ -83,7 +83,7 @@ expect(screen.toJSON()).toMatchSnapshot()
 const root: TestInstance | null
 ```
 
-The first rendered host element, such as the outermost `View`.
+The first rendered [host element](/docs/advanced/testing-env#the-element-tree), such as the outermost `View`.
 
 ### `container`
 

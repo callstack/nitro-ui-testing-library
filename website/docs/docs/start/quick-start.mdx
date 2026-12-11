@@ -88,11 +88,11 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Bun's test glo
 
 :::note Known limits
 
-`bun test` is supported, but has a few shortcomings as of Bun 1.4.5, which should improve over time:
+As of Bun 1.4.5, `bun test` has these limits:
 
 - [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
-- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [There's a simple workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
-- Fake timers freeze time for your whole app, including code that read the clock before they were turned on, so you can't time anything in real time in those tests.
+- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [See the workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
+- Fake timers freeze time for your whole app, including code that read the clock before they were turned on. You can't time anything in real time in those tests.
 
 :::
 

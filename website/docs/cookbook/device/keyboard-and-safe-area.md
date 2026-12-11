@@ -4,7 +4,7 @@ Screens with inputs often move content above the keyboard and keep it clear of t
 
 ## The component
 
-A message bar pinned to the bottom of the screen. It sits above the home indicator, or above the keyboard while it's shown:
+`Composer` is a message bar pinned to the bottom of the screen. It sits above the home indicator, or above the keyboard while it's shown:
 
 ```tsx title="Composer.tsx"
 import { TextInput, useKeyboardInset, useSafeAreaInsets, View } from 'nitro-ui-renderer'

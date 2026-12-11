@@ -25,7 +25,7 @@ function act<T>(callback: () => T | Promise<T>): Promise<T>
 
 Runs `callback` inside React's `act()` and flushes all resulting updates. It's always async: `await act(() => ...)`.
 
-`render`, `userEvent`, `device` and the async utilities already use `act`, so you rarely need it. Use it when your test changes something outside the library's APIs that makes a component update, like calling a store's method or an app API such as `Appearance.setColorScheme()`:
+`render`, `userEvent`, `device` and the async utilities already use `act`, so you rarely need it. Use it when your test changes something outside the library's APIs that makes a component update. Examples are a store's method, or an app API such as `Appearance.setColorScheme()`:
 
 ```tsx
 await act(() => Appearance.setColorScheme('dark'))

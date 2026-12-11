@@ -1,6 +1,6 @@
 # User Event
 
-`userEvent` simulates what a user does on a device. Taps run gesture recognizers, typing goes through the native `TextInput`, scrolling calls the handler registered by a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
+`userEvent` simulates what a user does on a device. Taps run gesture recognizers. Typing goes through the native `TextInput`. Scrolling calls the `onScroll` handler of a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
@@ -68,7 +68,9 @@ Like on a device, a tap does nothing when the recognizer can't run:
 - disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`,
 - `isUserInteractionEnabled={false}` on the element or an ancestor blocks the touch, which goes to the view below instead.
 
-`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all, because that's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so they don't count either. Double taps and long presses that need a hold aren't triggered by `tap()`.
+`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all. That's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so `tap()` ignores them.
+
+`tap()` doesn't trigger double taps, or long presses that need a hold.
 
 ## `type()` {#type}
 
@@ -117,7 +119,7 @@ scrollTo(
 ): Promise<void>
 ```
 
-Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the scrollable host element (`ListView` for `List`, `ScrollView` for `ScrollView`). Use `y` for a vertical drag and `x` for a horizontal drag. A `List` accepts the axis set by its `horizontal` prop.
+Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the scrollable [host element](/docs/advanced/testing-env#the-element-tree): `ListView` for a `List`, `ScrollView` for a `ScrollView`. Use `y` for a vertical drag and `x` for a horizontal drag. A `List` accepts the axis set by its `horizontal` prop.
 
 ```tsx
 test('loads more feed items on scroll', async () => {
@@ -131,7 +133,14 @@ test('loads more feed items on scroll', async () => {
 
 Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped.
 
-`steps` sets how many scroll events the drag emits, evenly spaced and ending at the target. It defaults to `3` and must be a positive integer. For example, from zero, `scrollTo(view, { y: 100, steps: 4 })` emits offsets of `25`, `50`, `75` and `100`. Use `steps: 1` for a single event at the target. The other axis stays where it is. If the offset doesn't change, no event is emitted.
+`steps` sets how many scroll events the drag emits, evenly spaced and ending at the target. It defaults to `3` and must be a positive integer:
+
+```tsx
+await userEvent.scrollTo(view, { y: 100, steps: 4 }) // from 0: emits 25, 50, 75, 100
+await userEvent.scrollTo(view, { y: 0, steps: 1 }) // one event at 0
+```
+
+The other axis stays where it is. If the offset doesn't change, no event is emitted.
 
 `scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches.
 

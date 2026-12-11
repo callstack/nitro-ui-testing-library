@@ -2,7 +2,7 @@
 
 ## `findBy*` queries
 
-The [`findBy*` queries](/docs/api/queries#find-by) are the simplest way to wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
+The [`findBy*` queries](/docs/api/queries#find-by) wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
 
 ```tsx
 expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()

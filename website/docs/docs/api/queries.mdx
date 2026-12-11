@@ -17,11 +17,11 @@ test('accessing queries', async () => {
 
 To search only part of the tree, use [`within`](/docs/api/misc/other#within).
 
-## Query parts
-
-Each query is named after its variant and its predicate, e.g. `getByText` is the `getBy` variant of the `ByText` predicate.
-
 ## Query variants
+
+Queries return `TestInstance`s, the [host elements](/docs/advanced/testing-env#the-element-tree) NitroUI renders, such as `View` and `Text`.
+
+Each query is named after its variant and its predicate: `getByText` is the `getBy` variant of the `ByText` predicate. The variant decides what happens when nothing or several elements match:
 
 | Variant      | No match | One match | Many matches | Async |
 | ------------ | -------- | --------- | ------------ | ----- |
@@ -91,7 +91,7 @@ They work with real and fake timers.
 findAllByX(...): Promise<TestInstance[]>
 ```
 
-Like `findBy*`, but resolve with all matching elements once there's at least one.
+They work like `findBy*`, but resolve with all matching elements once there's at least one.
 
 ## Query predicates
 
@@ -110,6 +110,7 @@ getByText(text: string | RegExp, options?: { exact?: boolean; normalizer?: (text
 Finds `Text` elements whose displayed text matches. That's their string children, or the `text` prop.
 
 ```tsx
+import { Text } from 'nitro-ui-renderer'
 import { render, screen } from 'nitro-ui-testing-library'
 
 await render(<Text>Count: 2</Text>)
@@ -125,6 +126,9 @@ getByPlaceholderText(placeholder: string | RegExp, options?: TextMatchOptions): 
 Finds `TextInput` elements whose `placeholder` prop matches.
 
 ```tsx
+import { TextInput } from 'nitro-ui-renderer'
+import { render, screen } from 'nitro-ui-testing-library'
+
 await render(<TextInput placeholder="Email" />)
 const element = screen.getByPlaceholderText('Email')
 ```
@@ -138,6 +142,9 @@ getByDisplayValue(value: string | RegExp, options?: TextMatchOptions): TestInsta
 Finds `TextInput` elements whose current text matches: their `defaultValue`, plus anything typed with [`userEvent.type`](/docs/api/user-event#type) or set through the input's ref.
 
 ```tsx
+import { TextInput } from 'nitro-ui-renderer'
+import { render, screen } from 'nitro-ui-testing-library'
+
 await render(<TextInput defaultValue="Ada" />)
 const element = screen.getByDisplayValue('Ada')
 ```
@@ -182,3 +189,8 @@ screen.getByText('  Indented', {
 ```
 
 `getDefaultNormalizer` takes `trim` and `collapseWhitespace`, both `true` by default.
+
+## Next
+
+- [How to Query](/docs/guides/how-to-query): pick the right query for an element.
+- [Matchers](/docs/api/matchers): check the elements you found.

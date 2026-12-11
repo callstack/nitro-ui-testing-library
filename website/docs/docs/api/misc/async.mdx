@@ -1,8 +1,10 @@
 # Async utilities
 
+These helpers wait for something asynchronous, such as a network request or a timer, to update the UI.
+
 ## `findBy*` queries
 
-The [`findBy*` queries](/docs/api/queries#find-by) are the simplest way to wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
+The [`findBy*` queries](/docs/api/queries#find-by) wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
 
 ```tsx
 expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
@@ -55,6 +57,8 @@ test('shows the content after loading', async () => {
 })
 ```
 
+On Vitest, use `vi.useFakeTimers()` and `vi.useRealTimers()`. On Bun, `jest.useFakeTimers()` works as shown.
+
 Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Don't switch between real and fake timers while a `waitFor` is running: it rejects with an error.
 
 :::warning `waitFor` with fake timers on Bun
@@ -71,3 +75,8 @@ expect(error).toBeInstanceOf(Error)
 ### When the test ends
 
 If a test ends while `waitFor` is still retrying, cleanup aborts it, and it rejects with `waitFor was aborted by cleanup`.
+
+## Next
+
+- [Understanding Act](/docs/advanced/understanding-act): why the library's APIs are async.
+- [Async Events recipe](/cookbook/basics/async-events): wait for promises and timers.

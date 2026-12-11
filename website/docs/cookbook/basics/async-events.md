@@ -4,7 +4,7 @@ Many components update after something asynchronous: a network request, a timer,
 
 ## Waiting for a promise
 
-This form calls `onSubmit` and shows a welcome message once it resolves:
+This form calls `onSubmit` and shows a welcome message once it resolves. While it waits, its button reads "Signing in…" and ignores taps. The full component is [`SignInForm.tsx`](https://github.com/callstack/nitro-ui-testing-library/blob/main/examples/basic/src/components/SignInForm.tsx) in the example app.
 
 ```tsx title="SignInForm.test.tsx"
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
@@ -51,7 +51,22 @@ test('disables the button while signing in', async () => {
 
 ## Waiting for timers
 
-For components that wait on timers, use your runner's fake timers. `findBy*` queries and `waitFor` advance them for you:
+For components that wait on timers, use your runner's fake timers. `findBy*` queries and `waitFor` advance them for you. This toast hides itself after 3 seconds:
+
+```tsx title="Toast.tsx"
+import { Text } from 'nitro-ui-renderer'
+import { useEffect, useState } from 'react'
+
+export function Toast({ message }: { message: string }) {
+  const [visible, setVisible] = useState(true)
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(false), 3000)
+    return () => clearTimeout(timer)
+  }, [])
+
+  return visible ? <Text>{message}</Text> : null
+}
+```
 
 ```tsx title="Toast.test.tsx"
 import { render, screen, waitFor } from 'nitro-ui-testing-library'
@@ -70,3 +85,8 @@ test('hides the toast after 3 seconds', async () => {
 ```
 
 On Vitest, use `vi.useFakeTimers()`. See [Async utilities](/docs/api/misc/async) for the details.
+
+## Next
+
+- [Async utilities](/docs/api/misc/async): `waitFor` options and fake timers.
+- [Understanding Act](/docs/advanced/understanding-act): why the library's APIs are async.

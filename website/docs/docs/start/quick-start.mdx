@@ -3,6 +3,8 @@ import { RunnerTab, RunnerTabs } from '../../../theme/RunnerTabs'
 
 # Quick Start
 
+NitroUI Testing Library renders your NitroUI components in Node or Bun and lets you interact with them like a user. This page takes you from installing it to a first passing test.
+
 ## Installation
 
 Open a terminal in your NitroUI app's folder and run:
@@ -55,12 +57,6 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Vitest's globa
 </RunnerTab>
 <RunnerTab runner="bun">
 
-`bun test` is supported, but has a few shortcomings as of Bun 1.4.5, which should improve over time:
-
-- [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
-- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [There's a simple workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
-- Fake timers freeze time for your whole app, including code that read the clock before they were turned on, so you can't time anything in real time in those tests.
-
 **1. Install Bun**
 
 Skip this if Bun is already your package manager, the NitroUI default. Otherwise, [install Bun](https://bun.com/docs/installation).
@@ -90,6 +86,16 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Bun's test glo
 }
 ```
 
+:::note Known limits
+
+As of Bun 1.4.5, `bun test` has these limits:
+
+- [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
+- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [See the workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
+- Fake timers freeze time for your whole app, including code that read the clock before they were turned on. You can't time anything in real time in those tests.
+
+:::
+
 </RunnerTab>
 <RunnerTab runner="jest">
 
@@ -107,6 +113,8 @@ Jest compiles TypeScript and JSX with Babel:
 module.exports = {
   testEnvironment: 'node',
   setupFiles: ['nitro-ui-testing-library/jest-setup'],
+  // Use your project's babel-jest (Babel 8), not the one bundled with Jest.
+  transform: { '\\.[jt]sx?$': require.resolve('babel-jest') },
   // NitroUI packages ship TypeScript sources, so compile them too.
   transformIgnorePatterns: [
     '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
@@ -147,6 +155,47 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Jest's. Import
 
 ## Your first test
 
+Take a counter with a button. NitroUI handles taps with gesture recognizers, so the button attaches a `TapGestureRecognizer` that calls `onPress`:
+
+```tsx title="src/components/Button.tsx"
+import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+import { useMemo } from 'react'
+
+export function Button({ title, onPress }: { title: string; onPress: () => void }) {
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = onPress
+    return recognizer
+  }, [onPress])
+
+  return (
+    <View gestureRecognizers={[tap]}>
+      <Text>{title}</Text>
+    </View>
+  )
+}
+```
+
+```tsx title="src/components/Counter.tsx"
+import { Text, View } from 'nitro-ui-renderer'
+import { useState } from 'react'
+
+import { Button } from './Button'
+
+export function Counter() {
+  const [count, setCount] = useState(0)
+
+  return (
+    <View layout={{ gap: 12 }}>
+      <Text fontSize={28}>{`Count: ${count}`}</Text>
+      <Button title="Increment" onPress={() => setCount((value) => value + 1)} />
+    </View>
+  )
+}
+```
+
+The test renders it, taps the button twice and checks the count:
+
 ```tsx title="src/components/__tests__/Counter.test.tsx"
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
 
@@ -162,6 +211,70 @@ test('counts taps', async () => {
 })
 ```
 
+`screen.getByText('Increment')` finds the button's label. `userEvent.tap()` walks up from it to the recognizer on the button and runs it.
+
+## Run the test
+
+Add a `test` script to your `package.json`:
+
+<RunnerTabs>
+<RunnerTab runner="vitest">
+
+```json title="package.json"
+"scripts": { "test": "vitest run" }
+```
+
+</RunnerTab>
+<RunnerTab runner="bun">
+
+```json title="package.json"
+"scripts": { "test": "bun test" }
+```
+
+</RunnerTab>
+<RunnerTab runner="jest">
+
+```json title="package.json"
+"scripts": { "test": "jest" }
+```
+
+</RunnerTab>
+</RunnerTabs>
+
+Then run it:
+
+<PackageManagerTabs command="run test" />
+
+The runner reports one passing test. If setup fails instead, see [Troubleshooting](/docs/guides/troubleshooting).
+
+To see a failure, change `'Count: 2'` to `'Count: 3'`. The error shows the rendered tree, so you can see what was there instead:
+
+```text
+Error: Unable to find an element with text: Count: 3
+
+<View
+  layout={
+    Object {
+      "gap": 12,
+    }
+  }
+>
+  <Text
+    fontSize={28}
+  >
+    Count: 2
+  </Text>
+  …
+```
+
 The examples in these docs use Jest's `jest.fn()`. On Vitest, use `vi.fn()`, and on Bun, `jest.fn()` or `mock()` from `bun:test`.
 
 See the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic) for a complete NitroUI app tested on all three runners.
+
+## Next
+
+- [How to Query](/docs/guides/how-to-query): pick the right query for an element.
+- [User Event](/docs/api/user-event): tap, type, scroll and pull to refresh.
+- [Device](/docs/api/device): simulate the keyboard, safe areas and dark mode.
+- [Cookbook](/cookbook/): recipes for common scenarios.
+- [Troubleshooting](/docs/guides/troubleshooting): fixes for common setup errors.

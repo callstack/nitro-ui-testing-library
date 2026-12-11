@@ -1,23 +1,119 @@
 # Testing Lists
 
-`List` renders every item in data order. Each row is inside a `ListCell` element, which stands for the native cell. Find the nearest cell to scope a query even when the matched text is nested inside other views.
+NitroUI's `List` renders rows from a `ListDataSource`. On a device, it creates rows only for the cells on screen and recycles them as you scroll. Under test, it renders a row for every item, in data order, so queries and [`userEvent`](/docs/api/user-event) can reach any row without scrolling.
 
-```tsx
-import { screen, within } from 'nitro-ui-testing-library'
+The first examples on this page test this component:
 
-let cell = screen.getByText('Ada').parent
-while (cell && cell.type !== 'ListCell') {
-  cell = cell.parent
+```tsx title="MessageList.tsx"
+import { List, Text, type ListDataSource } from 'nitro-ui-renderer'
+
+export type MessageTypes = { message: { text: string } }
+
+export function MessageList({ source }: { source: ListDataSource<MessageTypes> }) {
+  return (
+    <List
+      dataSource={source}
+      renderers={{ message: ({ item }) => <Text>{item.data.text}</Text> }}
+    />
+  )
 }
-if (!cell) throw new Error('Expected Ada to be in a ListCell')
-
-expect(within(cell).getByText('Online')).toBeMounted()
 ```
 
-Wrap direct changes to the data source in `act` so the rows update before assertions. [The `act` API](/docs/api/misc/other)
+## Find a row
+
+Query rows like any other element:
+
+```tsx title="MessageList.test.tsx"
+import { ListDataSource } from 'nitro-ui-renderer'
+import { render, screen } from 'nitro-ui-testing-library'
+
+import { MessageList, type MessageTypes } from '../MessageList'
+
+test('shows every message', async () => {
+  const source = new ListDataSource<MessageTypes>()
+  source.replaceData([
+    { key: 'hello', type: 'message', data: { text: 'Hello' } },
+    { key: 'world', type: 'message', data: { text: 'World' } },
+  ])
+
+  await render(<MessageList source={source} />)
+
+  expect(screen.getByText('Hello')).toBeMounted()
+  expect(screen.getByText('World')).toBeMounted()
+})
+```
+
+## Scope a query to one row
+
+The samples below are shorter. They assume `render`, `screen`, `userEvent`, `within` and `act` are imported from `nitro-ui-testing-library`.
+
+Each row sits in a `ListCell` element, which stands for the native cell, so the tree is `ListView > ListCell > row`. Rows often repeat the same text, such as a "Follow" button in every row. Find the row's cell and query inside it with [`within`](/docs/api/misc/other#within):
 
 ```tsx
-await act(() => source.insertItem(0, item))
+const cell = screen.getByText('Grace').parent!
+await userEvent.tap(within(cell).getByText('Follow'))
 ```
 
-Use `userEvent.scrollTo(list, { y: 120 })` to drag to an offset and `userEvent.pullToRefresh` to invoke a list's refresh handler. Viewport movement, cell recycling, native refresh UI and native list layout require a device or simulator. [User event API](/docs/api/user-event) · [Testing environment](/docs/advanced/testing-env#what-isnt-simulated)
+Here the row's `Text` is a direct child of the cell. When it's nested deeper, walk up to the cell in a helper:
+
+```tsx
+function getCell(text: string) {
+  let element = screen.getByText(text).parent
+  while (element && element.type !== 'ListCell') {
+    element = element.parent
+  }
+  if (!element) throw new Error(`Expected "${text}" to be in a list row`)
+  return element
+}
+```
+
+## Change the data
+
+A change to the data source updates the list outside the library's APIs, so wrap it in [`act`](/docs/api/misc/other#act). Otherwise the rows aren't updated yet when you check them:
+
+```tsx
+await act(() => source.insertItem(0, { key: 'new', type: 'message', data: { text: 'New' } }))
+
+expect(screen.getByText('New')).toBeMounted()
+```
+
+This isn't needed when the change comes from your app in response to a `userEvent` call, since `userEvent` already runs inside `act`.
+
+## Scroll the list
+
+[`userEvent.scrollTo()`](/docs/api/user-event#scrollto) drags the list to an offset and calls its `onScroll` handler at each step. Pass the `ListView` element, which is `screen.root` when the list is the root of the rendered tree. Here, `Feed` is a list that loads more items from its `onScroll` handler:
+
+```tsx
+await render(<Feed />)
+await userEvent.scrollTo(screen.root!, { y: 1200 })
+
+expect(await screen.findByText('More results')).toBeMounted()
+```
+
+Every row stays rendered whatever the offset, so scrolling doesn't reveal or hide rows. Use it to test code that reacts to `onScroll`, such as loading more items.
+
+## Pull to refresh
+
+[`userEvent.pullToRefresh()`](/docs/api/user-event#pulltorefresh) pulls a vertical list down past its top and calls `refreshControl.onRefresh`. Here, `Feed` passes a `refreshControl` that reloads the items:
+
+```tsx
+await render(<Feed />)
+await userEvent.pullToRefresh(screen.root!)
+
+expect(await screen.findByText('Latest results')).toBeMounted()
+```
+
+## What a device does differently
+
+Use a device or simulator to test these, since they aren't simulated:
+
+- cell recycling and which rows are on screen,
+- the native refresh indicator,
+- layout from `anchorItem`, `estimatedItemSize` and `contentPadding`.
+
+See [Testing Environment](/docs/advanced/testing-env#what-isnt-simulated) for everything the library doesn't simulate.
+
+## Next
+
+- [User Event API](/docs/api/user-event): the options of `scrollTo()` and `pullToRefresh()`.
+- [How to Query](/docs/guides/how-to-query): pick the right query.

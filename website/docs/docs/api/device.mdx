@@ -14,7 +14,7 @@ test('follows the system dark mode', async () => {
 })
 ```
 
-Each setter is async and runs the listeners inside `act()`, and only for values that changed. Always `await` them. To start a test on a different device, pass the [`device` option](/docs/api/render#device) to `render`.
+Each setter is async and runs the listeners inside [`act()`](/docs/advanced/understanding-act), and only for values that changed. Always `await` them. To start a test on a different device, pass the [`device` option](/docs/api/render#device) to `render`.
 
 ## Defaults
 
@@ -83,3 +83,8 @@ All values are in points and must be non-negative numbers.
 Hardware key presses (`addOnKeyPressedListener`) and presenting view controllers.
 
 :::
+
+## Next
+
+- [Keyboard and Safe Area recipe](/cookbook/device/keyboard-and-safe-area): test layouts that move with the keyboard.
+- [Dark Mode recipe](/cookbook/device/dark-mode): test components that follow the color scheme.

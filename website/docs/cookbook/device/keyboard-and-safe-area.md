@@ -4,7 +4,7 @@ Screens with inputs often move content above the keyboard and keep it clear of t
 
 ## The component
 
-A message bar pinned to the bottom of the screen. It sits above the home indicator, or above the keyboard while it's shown:
+`Composer` is a message bar pinned to the bottom of the screen. It sits above the home indicator, or above the keyboard while it's shown:
 
 ```tsx title="Composer.tsx"
 import { TextInput, useKeyboardInset, useSafeAreaInsets, View } from 'nitro-ui-renderer'
@@ -25,6 +25,8 @@ export function Composer({ onSend }: { onSend: () => void }) {
   )
 }
 ```
+
+`Button` is the tappable button from the [Quick Start](/docs/start/quick-start#your-first-test).
 
 ## The tests
 
@@ -72,3 +74,8 @@ test('uses the safe area of the device it starts on', async () => {
 Focusing an input doesn't show the keyboard, so tests set the inset with `device.setKeyboardInset()`. When the app calls `Keyboard.dismiss()`, the inset goes back to 0, like on a device.
 
 The device resets after each test, so one test's keyboard doesn't leak into the next.
+
+## Next
+
+- [Device API](/docs/api/device): every setter and the defaults.
+- [Dark Mode recipe](/cookbook/device/dark-mode): test components that follow the color scheme.

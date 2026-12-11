@@ -1,5 +1,7 @@
 # Troubleshooting
 
+Fixes for the errors you're most likely to see while setting up the library or writing tests.
+
 ## `SyntaxError` or `Unexpected token` in a `nitro-ui-*` package
 
 NitroUI packages ship TypeScript sources, so your runner has to compile them. Check that your runner config compiles `nitro-ui-*` packages from `node_modules`, as shown in the [Quick Start](/docs/start/quick-start#test-runner-setup):
@@ -15,8 +17,16 @@ The setup entry for your runner wasn't loaded, so NitroUI tried to reach native 
 
 React hooks break when the app and NitroUI load different copies of React. Install the exact React version your installed `nitro-ui-renderer` depends on. Find it in `node_modules/nitro-ui-renderer/package.json`, or run:
 
-```bash
+```sh
 npm view nitro-ui-renderer@<installed version> dependencies.react
+```
+
+## `ReferenceError: RendererContextValue is not defined` on Jest
+
+Jest compiled NitroUI with its bundled Babel 7 instead of your Babel 8 presets. Point `transform` at your project's `babel-jest`, as shown in the [Quick Start](/docs/start/quick-start#test-runner-setup):
+
+```js title="jest.config.cjs"
+transform: { '\\.[jt]sx?$': require.resolve('babel-jest') },
 ```
 
 ## `tap() found no TapGestureRecognizer it could trigger`
@@ -25,13 +35,34 @@ npm view nitro-ui-renderer@<installed version> dependencies.react
 
 - you queried the right element, such as the button's title and not a sibling,
 - the recognizer is a single-tap `TapGestureRecognizer`, or a `LongPressGestureRecognizer` with `minimumPressDuration = 0`,
-- it's attached: through the `gestureRecognizers` prop, or `setGestureRecognizers()` on a ref.
+- it's attached: through the `gestureRecognizers` prop, or `setGestureRecognizers()` on a ref,
+- it isn't disposed: `dispose()` detaches a recognizer, as on a device.
 
 When a recognizer exists but can't run (disabled, refused to begin, or blocked by `isUserInteractionEnabled={false}`), `tap()` does nothing instead of throwing, like on a device.
 
 ## `Unable to find an element with text`
 
-The error message includes the rendered tree. Common causes:
+The error message includes the rendered tree, so you can compare it with what you expected:
+
+```text
+Error: Unable to find an element with text: Count: 3
+
+<View
+  layout={
+    Object {
+      "gap": 12,
+    }
+  }
+>
+  <Text
+    fontSize={28}
+  >
+    Count: 2
+  </Text>
+  …
+```
+
+Common causes:
 
 - The text appears later. Use a [`findBy*` query](/docs/api/queries#find-by).
 - The text doesn't match exactly. A string matches the whole text, so use a regex or `exact: false` for part of it.
@@ -44,3 +75,7 @@ On Vitest and Bun, add the setup entry to `types` in your `tsconfig.json`, as sh
 ## Tests hang with fake timers on Bun
 
 On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer `waitFor` or `findBy*` call stalls while an app timer is pending. Await the promise and `.catch()` the error instead. See [Async utilities](/docs/api/misc/async#fake-timers).
+
+## Still stuck?
+
+Search the [issues on GitHub](https://github.com/callstack/nitro-ui-testing-library/issues), or open a new one with the error message and a small test that reproduces it.

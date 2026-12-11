@@ -1,6 +1,6 @@
 # User Event
 
-`userEvent` simulates what a user does on a device. Taps run gesture recognizers, typing goes through the native `TextInput`, scrolling calls the handler registered by a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
+`userEvent` simulates what a user does on a device. Taps run gesture recognizers. Typing goes through the native `TextInput`. Scrolling calls the `onScroll` handler of a `List` or `ScrollView`, and pulling to refresh calls a `List`'s refresh handler.
 
 ```tsx
 import { render, screen, userEvent } from 'nitro-ui-testing-library'
@@ -12,7 +12,7 @@ test('counts taps', async () => {
 })
 ```
 
-All `userEvent` methods are async and run their updates inside `act()`. Always `await` them.
+All `userEvent` methods are async and run their updates inside [`act()`](/docs/advanced/understanding-act). Always `await` them.
 
 :::note Differences from RNTL
 
@@ -36,6 +36,10 @@ Taps `element` once with one finger. It runs the recognizer a real tap would: th
 Recognizers can come from the `gestureRecognizers` prop or from `setGestureRecognizers()` on a view's ref.
 
 ```tsx
+import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+import { render, screen, userEvent } from 'nitro-ui-testing-library'
+import { useMemo } from 'react'
+
 function Button({ title, onPress }: { title: string; onPress: () => void }) {
   const tap = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
@@ -62,10 +66,11 @@ test('calls onPress when tapped', async () => {
 Like on a device, a tap does nothing when the recognizer can't run:
 
 - disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`,
-- disposed recognizers count as detached,
 - `isUserInteractionEnabled={false}` on the element or an ancestor blocks the touch, which goes to the view below instead.
 
-`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all, because that's almost always a mistake in the test, like querying the wrong element. Double taps and long presses that need a hold aren't triggered by `tap()`.
+`tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all. That's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so `tap()` ignores them.
+
+`tap()` doesn't trigger double taps, or long presses that need a hold.
 
 ## `type()` {#type}
 
@@ -114,11 +119,11 @@ scrollTo(
 ): Promise<void>
 ```
 
-Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the scrollable host element (`ListView` for `List`, `ScrollView` for `ScrollView`). Use `y` for a vertical drag and `x` for a horizontal drag. A `List` accepts the axis set by its `horizontal` prop.
+Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the scrollable [host element](/docs/advanced/testing-env#the-element-tree): `ListView` for a `List`, `ScrollView` for a `ScrollView`. Use `y` for a vertical drag and `x` for a horizontal drag. A `List` accepts the axis set by its `horizontal` prop.
 
 ```tsx
 test('loads more feed items on scroll', async () => {
-  await render(<Feed />) // Feed renders a List at its root.
+  await render(<Feed />) // A List at the root, whose onScroll loads more items.
 
   await userEvent.scrollTo(screen.root!, { y: 1200 })
 
@@ -126,9 +131,24 @@ test('loads more feed items on scroll', async () => {
 })
 ```
 
-Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped. The optional `steps` sets how many equal increments divide the movement, including the final step at the target. It defaults to `3` and must be a positive safe integer. For example, `scrollTo(view, { y: 100, steps: 4 })` from zero emits offsets at `25`, `50`, `75`, and `100`. Use `steps: 1` for a single event at the target. Each step keeps the other axis at its current position. An unchanged offset emits no event.
+Each view starts at `{ x: 0, y: 0 }` and remembers where it stopped.
 
-`scrollTo()` stops at the current offset when `isUserInteractionEnabled={false}` blocks touches. Offsets can be negative for overscroll. They aren't clamped to the content size either: layout never runs under test, so there's no content size or viewport to clamp to, and `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short ScrollView. Every list row stays rendered regardless of the offset. A device would stop at the end of the content, so pick offsets that are reachable in your layout.
+`steps` sets how many scroll events the drag emits, evenly spaced and ending at the target. It defaults to `3` and must be a positive integer:
+
+```tsx
+await userEvent.scrollTo(view, { y: 100, steps: 4 }) // from 0: emits 25, 50, 75, 100
+await userEvent.scrollTo(view, { y: 0, steps: 1 }) // one event at 0
+```
+
+The other axis stays where it is. If the offset doesn't change, no event is emitted.
+
+`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches.
+
+:::note Offsets aren't clamped
+
+Layout never runs under test, so there's no content size to stop at. `scrollTo(view, { y: 5000 })` emits `contentOffset.y = 5000` even for a short `ScrollView`, and negative offsets overscroll. A device would stop at the end of the content, so pick offsets your layout can reach. Every list row stays rendered whatever the offset.
+
+:::
 
 ## `pullToRefresh()` {#pulltorefresh}
 
@@ -146,11 +166,15 @@ Simulates pulling a vertical `List` down past its top and releasing it. Pass the
 3. calls the current `refreshControl.onRefresh` handler,
 4. lets the list spring back to `0`.
 
-Each movement goes through `onScroll` the way [`scrollTo()`](#scrollto) does, with the same `steps` (default `3`). `distance` is in points and defaults to `120`, roughly how far a user pulls a native refresh control before it triggers. It must be `0` or more. Pass `distance: 0` to skip the overscroll and its scroll events. The list springs back right after the handler runs, even while `refreshing` is `true`, where a device would hold it open until the refresh ends.
+Each movement calls `onScroll` like [`scrollTo()`](#scrollto) does, with the same `steps` option (default `3`).
+
+`distance` is how far to pull, in points. It defaults to `120`, roughly how far a user pulls a native refresh control before it triggers, and must be `0` or more. Pass `distance: 0` to skip the overscroll and its scroll events.
+
+The list springs back right after the handler runs, even while `refreshing` is `true`. A device would hold it open until the refresh ends.
 
 ```tsx
 test('refreshes the feed', async () => {
-  await render(<Feed />) // Feed renders a List with a refreshControl at its root.
+  await render(<Feed />) // A List at the root, whose refreshControl reloads the items.
 
   await userEvent.pullToRefresh(screen.root!)
 
@@ -158,8 +182,19 @@ test('refreshes the feed', async () => {
 })
 ```
 
-`pullToRefresh()` does nothing if the list is horizontal or if `isUserInteractionEnabled={false}` blocks touches before the pull starts. If touches become blocked during the pull, it skips the refresh and releases any overscroll so the list springs back to `0`. If the list has no refresh control or is already refreshing, it still scrolls but doesn't call the handler. It throws for elements other than a mounted `ListView`.
+`pullToRefresh()` handles these cases like a device:
+
+- On a horizontal list, or when `isUserInteractionEnabled={false}` blocks touches, it does nothing.
+- When touches become blocked during the pull, it skips the refresh, and the list springs back to `0`.
+- When the list has no refresh control or is already refreshing, it scrolls but doesn't call the handler.
+
+It throws for elements other than a mounted `ListView`.
 
 ## Not available yet
 
 There's no `longPress` or `pan` yet: holding and dragging step by step need more design first. Apps that create `LongPressGestureRecognizer` or `PanGestureRecognizer` still render, but only `tap()` runs them, and only a long press with no minimum hold.
+
+## Next
+
+- [Testing Lists](/docs/guides/testing-lists): scroll and refresh a `List`.
+- [Async utilities](/docs/api/misc/async): wait for what a tap or a scroll starts.

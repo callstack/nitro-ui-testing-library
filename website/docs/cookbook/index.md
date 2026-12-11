@@ -1,6 +1,6 @@
 # Cookbook
 
-Welcome to the NitroUI Testing Library Cookbook. It's a collection of recipes for common testing scenarios, with example code you can adapt to your app.
+The cookbook has recipes for common testing scenarios, with example code you can adapt to your app.
 
 ## Recipes
 

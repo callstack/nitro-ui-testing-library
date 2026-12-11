@@ -47,12 +47,13 @@ reviewed steps, rather than copying it wholesale.
 
 ## Supported versions
 
-- **NitroUI:** only the latest `nitro-ui-renderer` release (currently 0.6.0).
-  NitroUI and this library are both 0.x and change quickly, so raise the
-  minimum supported version (the package's `peerDependencies` range and
-  exact devDependency) whenever we move to a newer NitroUI, and re-create
-  `examples/basic` from the new template. Don't keep compatibility
-  code for older NitroUI versions.
+- **NitroUI:** only the latest `nitro-ui-renderer` release is tested and
+  supported (currently 0.6.0). NitroUI and this library are both 0.x and
+  change quickly, so update the exact devDependency whenever we move to a
+  newer NitroUI, and re-create `examples/basic` from the new template. The
+  `peerDependencies` floor follows the floor policy below: most NitroUI
+  releases need it raised, but when the old version still passes, it stays.
+  Don't keep compatibility code for older NitroUI versions.
 - **React:** pin the devDependency to the exact version `nitro-ui-renderer`
   depends on (currently 19.3.0). A second React copy breaks hooks. After
   changing dependencies, check that the library, the example app and
@@ -61,6 +62,14 @@ reviewed steps, rather than copying it wholesale.
   which is fine because it never loads NitroUI.
 - **test-renderer:** 1.3.3 or newer, for the portal container APIs and
   `flushSync` that `List` needs.
+- **Floor policy:** devDependencies always move to the version we test, and
+  `bun.lock` with them. A `dependencies` or `peerDependencies` floor
+  (NitroUI, React, `test-renderer`, `pretty-format`) stays where it is while
+  the old version passes the library's tests with the floor version installed
+  and no compatibility code, so users aren't forced to upgrade needlessly.
+  Raise it when the code needs the new version (a new API or a relied-on fix)
+  or when supporting both would need a version branch. The `update-deps` skill
+  does this check.
 
 ## Common tasks
 
@@ -95,6 +104,13 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   `website/docs/` and the root `README.md` in the same change.
 - Run every check (format, lint, typecheck, tests, example app, docs build):
   `bun run validate`.
+- Update dependencies with the `update-deps` agent skill
+  (`.agents/skills/update-deps/`, also `/update-deps` in Claude Code). It
+  applies updates group by group on a branch, one validated commit per group,
+  and stops before pushing. To only see what's outdated, run
+  `bun scripts/check-deps.ts [group]`: it holds the tracked packages and their
+  thresholds, reports updates, packages that are listed only, and whether React
+  matches the one `nitro-ui-renderer` depends on.
 - Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
   `.release-it.json`): it runs `validate`, bumps the version, builds, writes
   the changelog from Conventional Commits, publishes to npm, tags and creates

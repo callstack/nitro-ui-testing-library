@@ -1,10 +1,10 @@
-import { createListDataSource } from 'nitro-ui-renderer'
+import { ListDataSource } from 'nitro-ui-renderer'
 import { act, render, screen } from 'nitro-ui-testing-library'
 
 import { MessageList, type MessageTypes } from '../MessageList'
 
 test('renders messages and updates them from the data source', async () => {
-  const source = createListDataSource<MessageTypes>()
+  const source = new ListDataSource<MessageTypes>()
   source.replaceData([{ key: 'hello', type: 'message', data: { text: 'Hello' } }])
 
   await render(<MessageList source={source} />)

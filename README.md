@@ -19,7 +19,7 @@ bun add --dev nitro-ui-testing-library
 
 Then add the setup entry for your test runner: see [Test runner setup](https://oss.callstack.com/nitro-ui-testing-library/docs/start/quick-start#test-runner-setup) for Vitest (recommended), Bun and Jest.
 
-Only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.5.0 with React 19.3.
+Only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.6.0 with React 19.3.
 
 ## 🧪 Example
 

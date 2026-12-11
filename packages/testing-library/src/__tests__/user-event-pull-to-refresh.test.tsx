@@ -1,4 +1,4 @@
-import { createListDataSource, List, type ListProps, Text, View } from 'nitro-ui-renderer'
+import { ListDataSource, List, type ListProps, Text, View } from 'nitro-ui-renderer'
 import { useState } from 'react'
 
 import { render, screen, userEvent } from '..'
@@ -8,7 +8,7 @@ type FeedProps = Pick<ListProps<Items>, 'horizontal' | 'onScroll' | 'refreshCont
 
 function Feed(props: FeedProps) {
   const [dataSource] = useState(() => {
-    const source = createListDataSource<Items>()
+    const source = new ListDataSource<Items>()
     source.replaceData([{ key: 'row', type: 'row', data: { title: 'Feed row' } }])
     return source
   })

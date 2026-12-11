@@ -6,7 +6,7 @@ import { addToCleanupQueue } from './cleanup'
 import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
-import { loadPrivateContexts, RootProviders } from './helpers/root-providers'
+import { RootProviders } from './helpers/root-providers'
 import { setRenderResult } from './screen'
 import { within } from './within'
 
@@ -28,16 +28,13 @@ export async function render(
   { wrapper: Wrapper, device }: RenderOptions = {},
 ) {
   if (device) await applyDeviceOptions(device)
-  const contexts = await loadPrivateContexts()
   const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,
     createRefValue,
   })
 
   const wrap = (element: ReactElement) => (
-    <RootProviders contexts={contexts}>
-      {Wrapper ? <Wrapper>{element}</Wrapper> : element}
-    </RootProviders>
+    <RootProviders>{Wrapper ? <Wrapper>{element}</Wrapper> : element}</RootProviders>
   )
 
   await act(() => renderer.render(wrap(element)))

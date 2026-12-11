@@ -86,7 +86,11 @@ Run these in each manifest that has the package (`packages/testing-library`,
 ## Floor check
 
 Applies to `test-renderer` and `pretty-format`: keep the old floor if the old
-version still works. Adapt the code to the new version first, then:
+version still works. Adapt the code to the new version first.
+
+Skip the test run when the adapted code uses an API the floor version doesn't
+have: it can only fail. Raise the floor, and name the API in the commit body
+as the evidence. Otherwise:
 
 1. Stage everything (`git add -A`) so the intended state can be restored.
 2. Install the floor version temporarily: `bun add --exact <package>@<floor>`

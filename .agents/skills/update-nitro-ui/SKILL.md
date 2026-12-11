@@ -37,7 +37,7 @@ Every NitroUI release counts.
 5. `bun install`, then fix what breaks directly because of the update: fakes
    out of sync with NitroUI specs, renamed or removed APIs, new root
    contexts, changed types. Update tests and docs with it.
-6. **Re-create `examples/basic`** from the new template, see "Example app".
+6. **Bring `examples/basic` up to the new template**, see "Example app".
 7. **Floor check**, see "Floor check".
 8. Update hard-coded version mentions, see "Docs".
 9. `bun run format`, then `bun run validate` (it takes a while). It must
@@ -52,9 +52,10 @@ Check that every lockstep SDK package has the renderer's version:
 `nitro-ui-glass`, `nitro-links`, `nitro-ui-cli` and `create-nitro-ui`. If one
 is missing, stop (see "Stop rules") before editing anything.
 
-Then run `bun run refs:update`. `refs/nitro-ui` is a shallow clone of `main`,
-so fetch the two release tags (named `vX.Y.Z`, like `v0.5.0`) if they're
-missing:
+Then run `bun run refs:update`. It skips a checkout with local changes and
+exits 1. That's fine here: the diff below needs only the release tags, not an
+up-to-date `main`. `refs/nitro-ui` is a shallow clone of `main`, so fetch the
+two release tags (named `vX.Y.Z`, like `v0.5.0`) if they're missing:
 
 ```bash
 git -C refs/nitro-ui fetch --depth 1 origin tag v0.5.0 tag v0.6.0
@@ -79,9 +80,21 @@ floor check.
 
 ## Example app
 
-Re-create `examples/basic` from the new template. Follow its README,
-"Re-creating it" (`bunx create-nitro-ui@<version> Basic --no-install` in a
-temporary directory), re-apply every deliberate change it lists, keep
+First see what the template changed: generate the old and the new version
+in a temporary directory and diff them, leaving out what the example deletes:
+
+```bash
+bunx create-nitro-ui@<old> Basic --no-install   # in old/
+bunx create-nitro-ui@<new> Basic --no-install   # in new/
+diff -r -x ios -x android -x .agents -x assets old/Basic new/Basic
+```
+
+If only the NitroUI version pins differ, `use-latest-nitro-ui.sh` already
+applied them: update the `create-nitro-ui@x.y.z` line in
+`examples/basic/README.md` and skip the re-creation.
+
+Otherwise re-create `examples/basic` from the new template. Follow its
+README, "Re-creating it", re-apply every deliberate change it lists, keep
 `src/components/`, its tests, the runner configs and `test/`, and update its
 `create-nitro-ui@x.y.z` line and the list of changes.
 
@@ -95,7 +108,12 @@ and fails when there are several copies. Then `bun install`.
 
 Applies to the `nitro-ui-renderer` and `react` peer ranges: keep the old
 floor if the old version still works. Adapt the code to the new version
-first, then:
+first.
+
+Skip the test run when the adapted code imports something the floor version
+doesn't have (an export or entry point new in this release, such as
+`nitro-ui-renderer/testing` in 0.6.0): it can only fail. Raise the floor, and
+name the missing import in the commit body as the evidence. Otherwise:
 
 1. Stage everything (`git add -A`) so the intended state can be restored.
 2. Install the floor version temporarily:

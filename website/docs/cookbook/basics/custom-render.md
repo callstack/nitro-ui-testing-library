@@ -1,6 +1,6 @@
 # Custom Render
 
-Most apps wrap their screens in providers: a theme, a store, a query client. Instead of repeating them in every test, write a `renderWithProviders` function that wraps the element for you.
+Most apps wrap their screens in providers: a theme, a store, a query client. Instead of repeating them in every test, write a `renderWithProviders` function that wraps the element for you. Replace `ThemeProvider` and `StoreProvider` with your app's own providers.
 
 ```tsx title="test-utils.tsx"
 import type { ReactElement } from 'react'

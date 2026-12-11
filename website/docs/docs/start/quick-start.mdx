@@ -215,31 +215,55 @@ test('counts taps', async () => {
 
 ## Run the test
 
+Add a `test` script to your `package.json`:
+
 <RunnerTabs>
 <RunnerTab runner="vitest">
 
-```sh
-bunx vitest run
+```json title="package.json"
+"scripts": { "test": "vitest run" }
 ```
 
 </RunnerTab>
 <RunnerTab runner="bun">
 
-```sh
-bun test
+```json title="package.json"
+"scripts": { "test": "bun test" }
 ```
 
 </RunnerTab>
 <RunnerTab runner="jest">
 
-```sh
-bunx jest
+```json title="package.json"
+"scripts": { "test": "jest" }
 ```
 
 </RunnerTab>
 </RunnerTabs>
 
-The runner reports one passing test. To see a failure, change `'Count: 2'` to `'Count: 3'`: the error message includes the rendered tree, so you can see what was there.
+Then run it:
+
+<PackageManagerTabs command="run test" />
+
+The runner reports one passing test. To see a failure, change `'Count: 2'` to `'Count: 3'`. The error shows the rendered tree, so you can see what was there instead:
+
+```text
+Error: Unable to find an element with text: Count: 3
+
+<View
+  layout={
+    Object {
+      "gap": 12,
+    }
+  }
+>
+  <Text
+    fontSize={28}
+  >
+    Count: 2
+  </Text>
+  …
+```
 
 The examples in these docs use Jest's `jest.fn()`. On Vitest, use `vi.fn()`, and on Bun, `jest.fn()` or `mock()` from `bun:test`.
 

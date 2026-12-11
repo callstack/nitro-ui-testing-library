@@ -108,6 +108,7 @@ getByText(text: string | RegExp, options?: { exact?: boolean; normalizer?: (text
 Finds `Text` elements whose displayed text matches. That's their string children, or the `text` prop.
 
 ```tsx
+import { Text } from 'nitro-ui-renderer'
 import { render, screen } from 'nitro-ui-testing-library'
 
 await render(<Text>Count: 2</Text>)
@@ -123,6 +124,9 @@ getByPlaceholderText(placeholder: string | RegExp, options?: TextMatchOptions): 
 Finds `TextInput` elements whose `placeholder` prop matches.
 
 ```tsx
+import { TextInput } from 'nitro-ui-renderer'
+import { render, screen } from 'nitro-ui-testing-library'
+
 await render(<TextInput placeholder="Email" />)
 const element = screen.getByPlaceholderText('Email')
 ```
@@ -136,6 +140,9 @@ getByDisplayValue(value: string | RegExp, options?: TextMatchOptions): TestInsta
 Finds `TextInput` elements whose current text matches: their `defaultValue`, plus anything typed with [`userEvent.type`](/docs/api/user-event#type) or set through the input's ref.
 
 ```tsx
+import { TextInput } from 'nitro-ui-renderer'
+import { render, screen } from 'nitro-ui-testing-library'
+
 await render(<TextInput defaultValue="Ada" />)
 const element = screen.getByDisplayValue('Ada')
 ```

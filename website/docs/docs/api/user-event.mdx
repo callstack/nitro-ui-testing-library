@@ -36,6 +36,10 @@ Taps `element` once with one finger. It runs the recognizer a real tap would: th
 Recognizers can come from the `gestureRecognizers` prop or from `setGestureRecognizers()` on a view's ref.
 
 ```tsx
+import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
+import { render, screen, userEvent } from 'nitro-ui-testing-library'
+import { useMemo } from 'react'
+
 function Button({ title, onPress }: { title: string; onPress: () => void }) {
   const tap = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
@@ -117,7 +121,7 @@ Drags a `List` or `ScrollView` to an absolute offset in logical points. Pass the
 
 ```tsx
 test('loads more feed items on scroll', async () => {
-  await render(<Feed />) // Feed renders a List at its root.
+  await render(<Feed />) // A List at the root, whose onScroll loads more items.
 
   await userEvent.scrollTo(screen.root!, { y: 1200 })
 
@@ -161,7 +165,7 @@ The list springs back right after the handler runs, even while `refreshing` is `
 
 ```tsx
 test('refreshes the feed', async () => {
-  await render(<Feed />) // Feed renders a List with a refreshControl at its root.
+  await render(<Feed />) // A List at the root, whose refreshControl reloads the items.
 
   await userEvent.pullToRefresh(screen.root!)
 

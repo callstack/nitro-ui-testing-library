@@ -26,6 +26,8 @@ export function Composer({ onSend }: { onSend: () => void }) {
 }
 ```
 
+`Button` is the tappable button from the [Quick Start](/docs/start/quick-start#your-first-test).
+
 ## The tests
 
 The device starts as a portrait iPhone 17, with a 34 point bottom inset and no keyboard:

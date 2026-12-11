@@ -2,7 +2,7 @@
 
 NitroUI's `List` renders rows from a `ListDataSource`. On a device, it creates rows only for the cells on screen and recycles them as you scroll. Under test, it renders a row for every item, in data order, so queries and [`userEvent`](/docs/api/user-event) can reach any row without scrolling.
 
-The examples on this page test this component:
+The first examples on this page test this component:
 
 ```tsx title="MessageList.tsx"
 import { List, Text, type ListDataSource } from 'nitro-ui-renderer'
@@ -45,7 +45,9 @@ test('shows every message', async () => {
 
 ## Scope a query to one row
 
-Each row sits in a `ListCell` element, which stands for the native cell. The tree is `ListView > ListCell > row`. When rows repeat the same text, such as a "Follow" button in every row, find the row's cell and query inside it with [`within`](/docs/api/misc/other#within):
+The samples below are shorter. They assume `render`, `screen`, `userEvent`, `within` and `act` are imported from `nitro-ui-testing-library`.
+
+Each row sits in a `ListCell` element, which stands for the native cell. The tree is `ListView > ListCell > row`. When rows repeat the same text, such as a "Follow" button that a row renderer adds to every row, find the row's cell and query inside it with [`within`](/docs/api/misc/other#within):
 
 ```tsx
 const cell = screen.getByText('Grace').parent!
@@ -79,9 +81,10 @@ This isn't needed when the change comes from your app in response to a `userEven
 
 ## Scroll the list
 
-[`userEvent.scrollTo()`](/docs/api/user-event#scrollto) drags the list to an offset and calls its `onScroll` handler at each step. Pass the `ListView` element, which is `screen.root` when the list is the root of the rendered tree:
+[`userEvent.scrollTo()`](/docs/api/user-event#scrollto) drags the list to an offset and calls its `onScroll` handler at each step. Pass the `ListView` element, which is `screen.root` when the list is the root of the rendered tree. Here, `Feed` is a list that loads more items from its `onScroll` handler:
 
 ```tsx
+await render(<Feed />)
 await userEvent.scrollTo(screen.root!, { y: 1200 })
 
 expect(await screen.findByText('More results')).toBeMounted()
@@ -91,9 +94,10 @@ Every row stays rendered whatever the offset, so scrolling doesn't reveal or hid
 
 ## Pull to refresh
 
-[`userEvent.pullToRefresh()`](/docs/api/user-event#pulltorefresh) pulls a vertical list down past its top and calls `refreshControl.onRefresh`:
+[`userEvent.pullToRefresh()`](/docs/api/user-event#pulltorefresh) pulls a vertical list down past its top and calls `refreshControl.onRefresh`. Here, `Feed` passes a `refreshControl` that reloads the items:
 
 ```tsx
+await render(<Feed />)
 await userEvent.pullToRefresh(screen.root!)
 
 expect(await screen.findByText('Latest results')).toBeMounted()

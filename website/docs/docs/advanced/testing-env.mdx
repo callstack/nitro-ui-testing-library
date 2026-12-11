@@ -35,11 +35,20 @@ function Greeting({ name }: { name: string }) {
 }
 ```
 
-renders this tree, with no `Greeting` element in it:
+rendered as `<Greeting name="Ada" />`, gives this tree, the way error messages print it. There's no `Greeting` element in it:
 
 ```text
-View  layout={{ padding: 16 }}
-└── Text  "Hello, Ada"
+<View
+  layout={
+    Object {
+      "padding": 16,
+    }
+  }
+>
+  <Text>
+    Hello, Ada
+  </Text>
+</View>
 ```
 
 Queries return `TestInstance`s: the host elements NitroUI renders, such as `View`, `Text` and `TextInput`, with the props your components passed them. Composite components (your own components) aren't in the tree. Layout props are in `layout` and visual style in `style`, as in NitroUI, so check them with [`toHaveLayout`](/docs/api/matchers#tohavelayout) and [`toHaveStyle`](/docs/api/matchers#tohavestyle).

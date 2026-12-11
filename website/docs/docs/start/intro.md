@@ -30,7 +30,7 @@ test('signs in with the entered credentials', async () => {
 })
 ```
 
-You can find the `SignInForm` component and its tests in the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic).
+The examples in these docs use Jest's `jest.fn()`; on Vitest, use `vi.fn()`. You can find the `SignInForm` component and its tests in the [basic example app](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/basic).
 
 ## Compared to end-to-end tests
 

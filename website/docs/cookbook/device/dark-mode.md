@@ -53,11 +53,19 @@ If your app lets users pick a theme with `Appearance.setColorScheme('light' | 'd
 
 ```tsx
 import { Appearance } from 'nitro-ui-renderer'
-import { act, device } from 'nitro-ui-testing-library'
+import { act, device, render, screen } from 'nitro-ui-testing-library'
 
-await act(() => Appearance.setColorScheme('light'))
-await device.setColorScheme('dark')
-// Still light: the app's choice wins.
+import { ThemedCard } from '../ThemedCard'
+
+test("keeps the app's light theme in system dark mode", async () => {
+  await render(<ThemedCard title="Notes" />)
+
+  await act(() => Appearance.setColorScheme('light'))
+  await device.setColorScheme('dark')
+
+  // Still light: the app's choice wins.
+  expect(screen.getByText('Notes')).toHaveProp('color', 'black')
+})
 ```
 
 ## Next

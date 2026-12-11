@@ -17,7 +17,7 @@ The setup entry for your runner wasn't loaded, so NitroUI tried to reach native 
 
 React hooks break when the app and NitroUI load different copies of React. Install the exact React version your installed `nitro-ui-renderer` depends on. Find it in `node_modules/nitro-ui-renderer/package.json`, or run:
 
-```bash
+```sh
 npm view nitro-ui-renderer@<installed version> dependencies.react
 ```
 
@@ -42,7 +42,27 @@ When a recognizer exists but can't run (disabled, refused to begin, or blocked b
 
 ## `Unable to find an element with text`
 
-The error message includes the rendered tree. Common causes:
+The error message includes the rendered tree, so you can compare it with what you expected:
+
+```text
+Error: Unable to find an element with text: Count: 3
+
+<View
+  layout={
+    Object {
+      "gap": 12,
+    }
+  }
+>
+  <Text
+    fontSize={28}
+  >
+    Count: 2
+  </Text>
+  …
+```
+
+Common causes:
 
 - The text appears later. Use a [`findBy*` query](/docs/api/queries#find-by).
 - The text doesn't match exactly. A string matches the whole text, so use a regex or `exact: false` for part of it.

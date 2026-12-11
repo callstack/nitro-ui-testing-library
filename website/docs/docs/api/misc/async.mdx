@@ -55,6 +55,8 @@ test('shows the content after loading', async () => {
 })
 ```
 
+On Vitest, use `vi.useFakeTimers()` and `vi.useRealTimers()`. On Bun, `jest.useFakeTimers()` works as shown.
+
 Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Don't switch between real and fake timers while a `waitFor` is running: it rejects with an error.
 
 :::warning `waitFor` with fake timers on Bun

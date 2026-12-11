@@ -1,12 +1,14 @@
 # `render` API
 
+`render` renders your component for a test. This page covers its options and what it returns.
+
 ## `render` function {#render}
 
 ```ts
 async function render(element: React.ReactElement, options?: RenderOptions): Promise<RenderResult>
 ```
 
-The `render` function is the entry point for writing NitroUI Testing Library tests. It deeply renders the given React element with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) instead of native views, and returns helpers to query the output. It's async and uses async `act` internally, so all pending React updates run before it resolves. Always `await` it.
+The `render` function is the entry point for writing NitroUI Testing Library tests. It deeply renders the given React element with [Test Renderer](https://github.com/mdjastrzebski/test-renderer) instead of native views, and returns helpers to query the output. It's async and uses async [`act`](/docs/advanced/understanding-act) internally, so all pending React updates run before it resolves. Always `await` it.
 
 ```tsx
 import { render, screen } from 'nitro-ui-testing-library'
@@ -78,9 +80,9 @@ Query results and element references use the `TestInstance` type from [Test Rend
 
 :::
 
-:::warning Not supported yet
+:::note Not available yet
 
-`nitro-ui-navigation` isn't supported yet.
+`nitro-ui-navigation` isn't supported yet. See [Testing Environment](/docs/advanced/testing-env#what-isnt-simulated).
 
 :::
 

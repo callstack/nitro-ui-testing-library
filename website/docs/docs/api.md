@@ -10,6 +10,6 @@ NitroUI Testing Library consists of the following APIs:
 - [Matchers](/docs/api/matchers): check your assumptions about the UI.
 - [User Event](/docs/api/user-event): simulate what a user does, like [`tap`](/docs/api/user-event#tap) or [`type`](/docs/api/user-event#type), through the same code paths as on a device.
 - [Device](/docs/api/device): simulate changes around the app: the keyboard, safe areas, the color scheme and the window size.
-- Misc APIs:
+- Miscellaneous:
   - [Async utilities](/docs/api/misc/async): `findBy*` queries and `waitFor`.
-  - [Other](/docs/api/misc/other): `within`, `act`, `cleanup`.
+  - [Other helpers](/docs/api/misc/other): `within`, `act`, `cleanup`.

@@ -245,7 +245,9 @@ Then run it:
 
 <PackageManagerTabs command="run test" />
 
-The runner reports one passing test. To see a failure, change `'Count: 2'` to `'Count: 3'`. The error shows the rendered tree, so you can see what was there instead:
+The runner reports one passing test. If setup fails instead, see [Troubleshooting](/docs/guides/troubleshooting).
+
+To see a failure, change `'Count: 2'` to `'Count: 3'`. The error shows the rendered tree, so you can see what was there instead:
 
 ```text
 Error: Unable to find an element with text: Count: 3
@@ -275,3 +277,4 @@ See the [basic example app](https://github.com/callstack/nitro-ui-testing-librar
 - [User Event](/docs/api/user-event): tap, type, scroll and pull to refresh.
 - [Device](/docs/api/device): simulate the keyboard, safe areas and dark mode.
 - [Cookbook](/cookbook/): recipes for common scenarios.
+- [Troubleshooting](/docs/guides/troubleshooting): fixes for common setup errors.

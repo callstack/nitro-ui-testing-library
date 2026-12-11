@@ -19,6 +19,8 @@ To search only part of the tree, use [`within`](/docs/api/misc/other#within).
 
 ## Query variants
 
+Queries return `TestInstance`s, the [host elements](/docs/advanced/testing-env#the-element-tree) NitroUI renders, such as `View` and `Text`.
+
 Each query is named after its variant and its predicate: `getByText` is the `getBy` variant of the `ByText` predicate. The variant decides what happens when nothing or several elements match:
 
 | Variant      | No match | One match | Many matches | Async |

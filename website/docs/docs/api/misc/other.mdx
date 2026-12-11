@@ -42,3 +42,8 @@ function cleanup(): Promise<void>
 Unmounts everything rendered with `render`, aborts pending `waitFor` calls, blurs the focused `TextInput` and resets the simulated [device](/docs/api/device).
 
 It runs after each test, so you don't need to call it yourself. On Vitest and Bun, the setup entry registers it. On Jest, importing `nitro-ui-testing-library` in your test file registers it, since Jest adds `afterEach` only after the setup files run.
+
+## Next
+
+- [Understanding Act](/docs/advanced/understanding-act): when to use `act` yourself.
+- [Testing Lists](/docs/guides/testing-lists): scope queries to one row with `within`.

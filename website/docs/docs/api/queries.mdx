@@ -17,11 +17,9 @@ test('accessing queries', async () => {
 
 To search only part of the tree, use [`within`](/docs/api/misc/other#within).
 
-## Query parts
-
-Each query is named after its variant and its predicate, e.g. `getByText` is the `getBy` variant of the `ByText` predicate.
-
 ## Query variants
+
+Each query is named after its variant and its predicate: `getByText` is the `getBy` variant of the `ByText` predicate. The variant decides what happens when nothing or several elements match:
 
 | Variant      | No match | One match | Many matches | Async |
 | ------------ | -------- | --------- | ------------ | ----- |
@@ -182,3 +180,8 @@ screen.getByText('  Indented', {
 ```
 
 `getDefaultNormalizer` takes `trim` and `collapseWhitespace`, both `true` by default.
+
+## Next
+
+- [How to Query](/docs/guides/how-to-query): pick the right query for an element.
+- [Matchers](/docs/api/matchers): check the elements you found.

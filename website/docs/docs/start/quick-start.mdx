@@ -3,6 +3,8 @@ import { RunnerTab, RunnerTabs } from '../../../theme/RunnerTabs'
 
 # Quick Start
 
+NitroUI Testing Library renders your NitroUI components in Node or Bun and lets you interact with them like a user. This page takes you from installing it to a first passing test.
+
 ## Installation
 
 Open a terminal in your NitroUI app's folder and run:
@@ -55,12 +57,6 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Vitest's globa
 </RunnerTab>
 <RunnerTab runner="bun">
 
-`bun test` is supported, but has a few shortcomings as of Bun 1.4.5, which should improve over time:
-
-- [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
-- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [There's a simple workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
-- Fake timers freeze time for your whole app, including code that read the clock before they were turned on, so you can't time anything in real time in those tests.
-
 **1. Install Bun**
 
 Skip this if Bun is already your package manager, the NitroUI default. Otherwise, [install Bun](https://bun.com/docs/installation).
@@ -89,6 +85,16 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Bun's test glo
   "include": ["src"],
 }
 ```
+
+:::note Known limits
+
+`bun test` is supported, but has a few shortcomings as of Bun 1.4.5, which should improve over time:
+
+- [Snapshots](/docs/api/screen#tojson) are harder to read and review: they show your components as raw JSON instead of JSX-like markup.
+- With fake timers, a test that expects `waitFor` or `findBy*` to fail can hang until it times out. [There's a simple workaround](/docs/guides/troubleshooting#tests-hang-with-fake-timers-on-bun).
+- Fake timers freeze time for your whole app, including code that read the clock before they were turned on, so you can't time anything in real time in those tests.
+
+:::
 
 </RunnerTab>
 <RunnerTab runner="jest">

@@ -2,7 +2,7 @@
 
 This guide helps you pick the right query for your test. A query has two parts: a [variant](/docs/api/queries#query-variants) (`getBy`, `queryBy`, `findBy` and their `All` forms) and a [predicate](/docs/api/queries#query-predicates) (`ByText`, `ByPlaceholderText`, `ByDisplayValue`).
 
-## Picking a variant
+## Which variant should I use?
 
 | You expect the element to be…        | Use        |
 | ------------------------------------ | ---------- |
@@ -23,7 +23,7 @@ expect(screen.queryByText('Password must be at least 8 characters')).not.toBeMou
 expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
 ```
 
-## Picking a predicate
+## Which predicate should I use?
 
 Query by what the user sees:
 
@@ -33,7 +33,7 @@ Query by what the user sees:
 
 There's no `*ByRole`, `*ByLabelText` or `*ByTestId` yet, since NitroUI has no accessibility props or test IDs.
 
-## Reaching elements without text
+## Reach an element without text
 
 Some elements show no text: a card's background, an input's container. Find the closest element with text, then move to it through the tree:
 
@@ -44,7 +44,7 @@ expect(bar).toHaveLayout({ paddingBottom: 34 })
 
 Keep these steps short and in a helper, so a change to the component's structure needs one fix.
 
-## Scoping queries
+## Scope a query to part of the screen
 
 When the same text appears more than once, scope the query to part of the tree with [`within`](/docs/api/misc/other#within):
 
@@ -53,7 +53,7 @@ const ada = screen.getByText('Ada Lovelace').parent!
 await userEvent.tap(within(ada).getByText('Call'))
 ```
 
-## Matching text
+## Match part of a text
 
 A string matches the whole text, after trimming and collapsing whitespace. For partial matches, use a regex or `exact: false`:
 

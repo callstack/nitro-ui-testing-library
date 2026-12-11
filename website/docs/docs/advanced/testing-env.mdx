@@ -16,9 +16,31 @@ On a device, NitroUI renders React elements to native views through [Nitro Modul
 [`render`](/docs/api/render) renders with [Test Renderer](https://github.com/mdjastrzebski/test-renderer), and does what NitroUI's `renderRoot()` does on a device:
 
 - It wraps your element in NitroUI's root providers: the renderer context that `List` uses for its rows, and a view controller that reports the simulated device's size, safe-area insets and keyboard inset.
-- Host refs get stand-ins for native views. A `TextInput` ref holds the input's text and selection, and one input is focused at a time. Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`. `List` and `ScrollView` also keep the scroll offset and handler used by [`userEvent.scrollTo`](/docs/api/user-event#scrollto). A `List` uses its current refresh control when [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) runs.
+- Host refs get stand-ins for native views:
+  - A `TextInput` ref holds the input's text and selection. One input is focused at a time.
+  - Other refs keep the values assigned to them and the recognizers set with `setGestureRecognizers()`.
+  - `List` and `ScrollView` also keep the scroll offset and the handler that [`userEvent.scrollTo`](/docs/api/user-event#scrollto) calls. A `List` uses its current refresh control when [`userEvent.pullToRefresh`](/docs/api/user-event#pulltorefresh) runs.
 
 ## The element tree
+
+For example, this component:
+
+```tsx
+function Greeting({ name }: { name: string }) {
+  return (
+    <View layout={{ padding: 16 }}>
+      <Text>{`Hello, ${name}`}</Text>
+    </View>
+  )
+}
+```
+
+renders this tree, with no `Greeting` element in it:
+
+```text
+View  layout={{ padding: 16 }}
+└── Text  "Hello, Ada"
+```
 
 Queries return `TestInstance`s: the host elements NitroUI renders, such as `View`, `Text` and `TextInput`, with the props your components passed them. Composite components (your own components) aren't in the tree. Layout props are in `layout` and visual style in `style`, as in NitroUI, so check them with [`toHaveLayout`](/docs/api/matchers#tohavelayout) and [`toHaveStyle`](/docs/api/matchers#tohavestyle).
 

@@ -168,7 +168,11 @@ async function main() {
   const rest = findings.filter((item) => !update.includes(item) && !listedOnly.includes(item))
   const react = !filter || filter === 'nitro-ui' ? await checkReact(findings) : null
 
-  printSection(`Update (${update.length})`, update.map(describeUpdate))
+  const babelNote = describeBabelNote(update, findings)
+  printSection(`Update (${update.length})`, [
+    ...update.map(describeUpdate),
+    ...(babelNote ? [babelNote] : []),
+  ])
   printSection(`Listed only (${listedOnly.length})`, listedOnly.map(describeListed))
   printSection(`Up to date / below threshold (${rest.length})`, rest.map(describeRest))
   if (react) {
@@ -378,16 +382,16 @@ function readSpecial(kind: NonNullable<Row['special']>): Occurrence[] {
       return match?.[1] ? [{ where: `${file} template line`, version: parseVersion(match[1]) }] : []
     }
     case 'node': {
-      const majors = new Set<string>()
+      const occurrences: Occurrence[] = []
       const workflows = join(ROOT, '.github/workflows')
       for (const file of existsSync(workflows) ? readdirSync(workflows) : []) {
         const text = readText(join('.github/workflows', file))
         for (const match of text.matchAll(/node-version:\s*['"]?(\d+)/g)) {
-          majors.add(match[1] ?? '')
+          occurrences.push({ where: file, version: parseVersion(match[1] ?? '') })
         }
       }
 
-      return [...majors].map((major) => ({ where: 'CI workflows', version: parseVersion(major) }))
+      return occurrences
     }
   }
 }
@@ -403,14 +407,17 @@ function specialLabel(kind: NonNullable<Row['special']>) {
   }
 }
 
-// The latest LTS release of Node, compared by major version only.
-async function nodeLatestLts() {
+// The latest LTS release of Node, as its major version: CI pins only the major.
+async function nodeLatestLts(): Promise<Version | null> {
   try {
     const response = await fetch('https://nodejs.org/dist/index.json')
     const releases = (await response.json()) as { version: string; lts: string | false }[]
-    const latest = releases.find((release) => release.lts)
+    const versions = releases
+      .filter((release) => release.lts)
+      .map((release) => parseVersion(release.version))
+    const latest = versions.sort(compare).at(-1)
 
-    return latest ? parseVersion(latest.version) : null
+    return latest ? [latest[0], 0, 0] : null
   } catch (error) {
     errors.push(`Registry failure: could not read the Node release list (${String(error)})`)
 
@@ -547,10 +554,26 @@ function describeRest(item: Finding) {
   if (!item.release) {
     const ahead = compare(item.current, item.latest) > 0 ? ' (ahead of latest)' : ''
 
-    return `${item.label} ${formatVersion(item.current)}  up to date${ahead}`
+    return `${item.label} ${formatVersion(item.current, item.special === 'node')}  up to date${ahead}`
   }
 
   return `${row(item)}  ${item.release}, below threshold ${THRESHOLD_LABELS[item.threshold]}`
+}
+
+// Jest, babel-jest and the `@babel/*` packages move together: when part of the
+// set is flagged, the rest comes along even if it is below the threshold.
+function describeBabelNote(update: Finding[], findings: Finding[]) {
+  const inSet = (item: Finding) =>
+    (item.group === 'runners' && ['jest', 'babel-jest'].includes(item.name)) ||
+    item.name.startsWith('@babel/')
+  const behind = findings.filter((item) => inSet(item) && item.release)
+  const flagged = behind.filter((item) => update.includes(item))
+  const rest = behind.filter((item) => !update.includes(item))
+  if (flagged.length === 0 || rest.length === 0) {
+    return null
+  }
+
+  return `NOTE: Jest, babel-jest and @babel/* move together: also bump ${rest.map((item) => item.name).join(', ')} to latest`
 }
 
 function row(item: Finding) {
@@ -561,13 +584,16 @@ function row(item: Finding) {
 
 // Occurrences of one package can sit at different versions: say so.
 function differs(item: Finding) {
-  const versions = new Set(item.occurrences.map((occurrence) => formatVersion(occurrence.version)))
+  const short = item.special === 'node'
+  const versions = new Set(
+    item.occurrences.map((occurrence) => formatVersion(occurrence.version, short)),
+  )
   if (versions.size === 1) {
     return ''
   }
 
   const where = item.occurrences.map(
-    (occurrence) => `${occurrence.where} ${formatVersion(occurrence.version)}`,
+    (occurrence) => `${occurrence.where} ${formatVersion(occurrence.version, short)}`,
   )
 
   return `  (versions differ: ${where.join(', ')})`

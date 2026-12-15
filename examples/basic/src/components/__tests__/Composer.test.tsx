@@ -19,7 +19,7 @@ test('moves above the keyboard', async () => {
   await device.setKeyboardInset(336)
 
   expect(getBar()).toHaveLayout({ paddingBottom: 34 + 336 })
-  expect(screen.getByText('Keyboard shown')).toBeMounted()
+  expect(screen.getByText('Keyboard shown')).toBeInTheViewTree()
 })
 
 test('drops back down when the keyboard is dismissed', async () => {
@@ -29,7 +29,7 @@ test('drops back down when the keyboard is dismissed', async () => {
   await userEvent.tap(screen.getByText('Send'))
 
   expect(getBar()).toHaveLayout({ paddingBottom: 34 })
-  expect(screen.queryByText('Keyboard shown')).not.toBeMounted()
+  expect(screen.queryByText('Keyboard shown')).not.toBeInTheViewTree()
 })
 
 test('uses the safe area of the device it starts on', async () => {

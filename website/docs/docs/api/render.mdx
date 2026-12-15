@@ -15,7 +15,7 @@ import { render, screen } from 'nitro-ui-testing-library'
 
 test('basic test', async () => {
   await render(<Counter />)
-  expect(screen.getByText('Count: 0')).toBeMounted()
+  expect(screen.getByText('Count: 0')).toBeInTheViewTree()
 })
 ```
 

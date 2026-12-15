@@ -10,7 +10,7 @@ test('signs in with the entered credentials', async () => {
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
 
-  expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+  expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
   expect(onSubmit).toHaveBeenCalledWith({ email: 'ada@example.com', password: 'analytical' })
 })
 
@@ -29,7 +29,7 @@ test('checks the fields before submitting', async () => {
   await userEvent.type(screen.getByPlaceholderText('Password'), 'short')
   await userEvent.tap(screen.getByText('Sign in'))
 
-  expect(screen.getByText('Password must be at least 8 characters')).toBeMounted()
+  expect(screen.getByText('Password must be at least 8 characters')).toBeInTheViewTree()
   expect(onSubmit).not.toHaveBeenCalled()
 })
 
@@ -40,8 +40,8 @@ test('shows the error when signing in fails', async () => {
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
 
-  expect(await screen.findByText('Wrong password')).toBeMounted()
-  expect(screen.getByText('Sign in')).toBeMounted()
+  expect(await screen.findByText('Wrong password')).toBeInTheViewTree()
+  expect(screen.getByText('Sign in')).toBeInTheViewTree()
 })
 
 test('disables the button while signing in', async () => {
@@ -52,11 +52,11 @@ test('disables the button while signing in', async () => {
   await userEvent.type(screen.getByPlaceholderText('Email'), 'ada@example.com')
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
-  expect(await screen.findByText('Signing in…')).toBeMounted()
+  expect(await screen.findByText('Signing in…')).toBeInTheViewTree()
 
   await userEvent.tap(screen.getByText('Signing in…'))
   expect(onSubmit).toHaveBeenCalledTimes(1)
 
   finish()
-  expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+  expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 })

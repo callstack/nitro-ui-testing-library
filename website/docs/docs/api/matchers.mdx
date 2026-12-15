@@ -8,22 +8,22 @@ The [setup entry](/docs/start/quick-start#test-runner-setup) for your runner add
 
 ## Element existence
 
-### `toBeMounted()`
+### `toBeInTheViewTree()`
 
 ```ts
-expect(element).toBeMounted()
+expect(element).toBeInTheViewTree()
 ```
 
-Checks that the element is in the rendered tree. Use it with `getBy*` queries for elements that should be there, and with `queryBy*` queries for elements that shouldn't:
+Checks that the element is in the view tree of the latest render: the tree of NitroUI views that `toJSON()` and `debug()` print. Elements on navigation screens that aren't focused are still in the view tree, so it doesn't check that the element is visible. Use it with `getBy*` queries for elements that should be there, and with `queryBy*` queries for elements that shouldn't:
 
 ```tsx
-expect(screen.getByText('Welcome')).toBeMounted()
-expect(screen.queryByText('Loading…')).not.toBeMounted()
+expect(screen.getByText('Welcome')).toBeInTheViewTree()
+expect(screen.queryByText('Loading…')).not.toBeInTheViewTree()
 ```
 
 :::note Why not `toBeOnTheScreen`?
 
-This is RNTL's `toBeOnTheScreen`, renamed: it checks that the element is in the tree, not that it's visible on the screen.
+This is RNTL's `toBeOnTheScreen`, renamed: it checks that the element is in the view tree, not that it's visible on the screen. The view tree is NitroUI's tree of views, not the platform's window hierarchy, which drops covered stack screens and unselected tabs.
 
 :::
 

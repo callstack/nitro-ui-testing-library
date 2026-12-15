@@ -8,7 +8,7 @@ import { render, screen, userEvent } from 'nitro-ui-testing-library'
 test('counts taps', async () => {
   await render(<Counter />)
   await userEvent.tap(screen.getByText('Increment'))
-  expect(screen.getByText('Count: 1')).toBeMounted()
+  expect(screen.getByText('Count: 1')).toBeInTheViewTree()
 })
 ```
 
@@ -127,7 +127,7 @@ test('loads more feed items on scroll', async () => {
 
   await userEvent.scrollTo(screen.root!, { y: 1200 })
 
-  expect(await screen.findByText('More results')).toBeMounted()
+  expect(await screen.findByText('More results')).toBeInTheViewTree()
 })
 ```
 
@@ -178,7 +178,7 @@ test('refreshes the feed', async () => {
 
   await userEvent.pullToRefresh(screen.root!)
 
-  expect(await screen.findByText('Latest results')).toBeMounted()
+  expect(await screen.findByText('Latest results')).toBeInTheViewTree()
 })
 ```
 

@@ -3,7 +3,7 @@ import type { TestInstance } from 'test-renderer'
 
 /** The matchers this library adds to `expect`. */
 export interface NitroUIMatchers<R> {
-  toBeMounted(): R
+  toBeInTheViewTree(): R
   toBeEmptyElement(): R
   toContainElement(element: TestInstance | null): R
   toHaveTextContent(expected: TextMatch, options?: TextMatchOptions): R

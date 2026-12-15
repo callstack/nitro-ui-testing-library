@@ -16,33 +16,33 @@ function failureMessage(assertion: () => void): string {
   throw new Error('Expected the assertion to fail')
 }
 
-describe('toBeMounted', () => {
+describe('toBeInTheViewTree', () => {
   test('passes for rendered elements', async () => {
     await render(<Text>Visible</Text>)
-    expect(screen.getByText('Visible')).toBeMounted()
-    expect(screen.queryByText('Missing')).not.toBeMounted()
+    expect(screen.getByText('Visible')).toBeInTheViewTree()
+    expect(screen.queryByText('Missing')).not.toBeInTheViewTree()
   })
 
   test('fails for elements removed from the tree', async () => {
     const { rerender } = await render(<Text>Gone soon</Text>)
     const text = screen.getByText('Gone soon')
     await rerender(<View />)
-    expect(text).not.toBeMounted()
+    expect(text).not.toBeInTheViewTree()
   })
 
   test('fails for elements from an unmounted render', async () => {
     const { unmount } = await render(<Text>Unmounted</Text>)
     const text = screen.getByText('Unmounted')
     await unmount()
-    expect(text).not.toBeMounted()
+    expect(text).not.toBeInTheViewTree()
   })
 
   test('explains failures', async () => {
     await render(<Text>Here</Text>)
-    expect(failureMessage(() => expect(screen.getByText('Here')).not.toBeMounted())).toMatch(
-      /expect\(element\)\.not\.toBeMounted\(\)[\s\S]*not to be mounted[\s\S]*<Text>/,
+    expect(failureMessage(() => expect(screen.getByText('Here')).not.toBeInTheViewTree())).toMatch(
+      /expect\(element\)\.not\.toBeInTheViewTree\(\)[\s\S]*not to be in the view tree[\s\S]*<Text>/,
     )
-    expect(failureMessage(() => expect(null).toBeMounted())).toContain(
+    expect(failureMessage(() => expect(null).toBeInTheViewTree())).toContain(
       'received value must be an element returned by a query',
     )
   })

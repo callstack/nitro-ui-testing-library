@@ -38,8 +38,8 @@ test('shows every message', async () => {
 
   await render(<MessageList source={source} />)
 
-  expect(screen.getByText('Hello')).toBeMounted()
-  expect(screen.getByText('World')).toBeMounted()
+  expect(screen.getByText('Hello')).toBeInTheViewTree()
+  expect(screen.getByText('World')).toBeInTheViewTree()
 })
 ```
 
@@ -74,7 +74,7 @@ A change to the data source updates the list outside the library's APIs, so wrap
 ```tsx
 await act(() => source.insertItem(0, { key: 'new', type: 'message', data: { text: 'New' } }))
 
-expect(screen.getByText('New')).toBeMounted()
+expect(screen.getByText('New')).toBeInTheViewTree()
 ```
 
 This isn't needed when the change comes from your app in response to a `userEvent` call, since `userEvent` already runs inside `act`.
@@ -87,7 +87,7 @@ This isn't needed when the change comes from your app in response to a `userEven
 await render(<Feed />)
 await userEvent.scrollTo(screen.root!, { y: 1200 })
 
-expect(await screen.findByText('More results')).toBeMounted()
+expect(await screen.findByText('More results')).toBeInTheViewTree()
 ```
 
 Every row stays rendered whatever the offset, so scrolling doesn't reveal or hide rows. Use it to test code that reacts to `onScroll`, such as loading more items.
@@ -100,7 +100,7 @@ Every row stays rendered whatever the offset, so scrolling doesn't reveal or hid
 await render(<Feed />)
 await userEvent.pullToRefresh(screen.root!)
 
-expect(await screen.findByText('Latest results')).toBeMounted()
+expect(await screen.findByText('Latest results')).toBeInTheViewTree()
 ```
 
 ## What a device does differently

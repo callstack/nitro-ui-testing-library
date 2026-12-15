@@ -19,7 +19,7 @@ test('signs in with the entered credentials', async () => {
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
 
-  expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+  expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 })
 ```
 
@@ -38,14 +38,14 @@ test('disables the button while signing in', async () => {
   await userEvent.type(screen.getByPlaceholderText('Email'), 'ada@example.com')
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
-  expect(await screen.findByText('Signing in…')).toBeMounted()
+  expect(await screen.findByText('Signing in…')).toBeInTheViewTree()
 
   // A second tap while signing in does nothing.
   await userEvent.tap(screen.getByText('Signing in…'))
   expect(onSubmit).toHaveBeenCalledTimes(1)
 
   finish()
-  expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+  expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 })
 ```
 
@@ -78,9 +78,11 @@ afterEach(() => jest.useRealTimers())
 
 test('hides the toast after 3 seconds', async () => {
   await render(<Toast message="Saved" />)
-  expect(screen.getByText('Saved')).toBeMounted()
+  expect(screen.getByText('Saved')).toBeInTheViewTree()
 
-  await waitFor(() => expect(screen.queryByText('Saved')).not.toBeMounted(), { timeout: 5000 })
+  await waitFor(() => expect(screen.queryByText('Saved')).not.toBeInTheViewTree(), {
+    timeout: 5000,
+  })
 })
 ```
 

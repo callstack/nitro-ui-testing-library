@@ -25,7 +25,7 @@ test('signs in with the entered credentials', async () => {
   await userEvent.type(screen.getByPlaceholderText('Password'), 'analytical')
   await userEvent.tap(screen.getByText('Sign in'))
 
-  expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+  expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
   expect(onSubmit).toHaveBeenCalledWith({ email: 'ada@example.com', password: 'analytical' })
 })
 ```

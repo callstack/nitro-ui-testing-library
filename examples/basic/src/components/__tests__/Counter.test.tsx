@@ -8,5 +8,5 @@ test('counts taps', async () => {
   await userEvent.tap(screen.getByText('Increment'))
   await userEvent.tap(screen.getByText('Increment'))
 
-  expect(screen.getByText('Count: 2')).toBeMounted()
+  expect(screen.getByText('Count: 2')).toBeInTheViewTree()
 })

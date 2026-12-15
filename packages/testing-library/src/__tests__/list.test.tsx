@@ -45,8 +45,8 @@ function getTexts() {
 test('renders a row for every item', async () => {
   await render(<Messages source={createSource(['Hello', 'World'])} />)
 
-  expect(screen.getByText('Hello')).toBeMounted()
-  expect(screen.getByText('World')).toBeMounted()
+  expect(screen.getByText('Hello')).toBeInTheViewTree()
+  expect(screen.getByText('World')).toBeInTheViewTree()
   expect(getTexts()).toEqual(['Hello', 'World'])
 })
 
@@ -74,7 +74,7 @@ test('hides the slow row bind warning, but not warnings from rows', async () => 
       />,
     )
 
-    expect(screen.getByText('Slow')).toBeMounted()
+    expect(screen.getByText('Slow')).toBeInTheViewTree()
     expect(warnings).toContain('Row warning: Slow')
     expect(warnings.filter((message) => message !== 'Row warning: Slow')).toEqual([])
   } finally {
@@ -88,10 +88,10 @@ test('renders and updates rows under fake timers', async () => {
     const source = createSource(['Before'])
     await render(<Messages source={source} />)
 
-    expect(screen.getByText('Before')).toBeMounted()
+    expect(screen.getByText('Before')).toBeInTheViewTree()
 
     await act(() => source.replaceData([message('After')]))
-    expect(screen.getByText('After')).toBeMounted()
+    expect(screen.getByText('After')).toBeInTheViewTree()
     expect(screen.queryByText('Before')).toBeNull()
   } finally {
     jest.useRealTimers()
@@ -129,7 +129,7 @@ test('within() scopes queries to one row, also with several root elements', asyn
 
   expect(screen.getAllByText('Follow')).toHaveLength(2)
   expect(within(cell).getByText('Follow').parent).toBe(cell)
-  expect(within(cell).queryByText('Ada')).not.toBeMounted()
+  expect(within(cell).queryByText('Ada')).not.toBeInTheViewTree()
 })
 
 test('rows get the index and context from above the list', async () => {
@@ -183,11 +183,11 @@ test('rows keep their state while their item stays', async () => {
       renderers={{ message: ({ item }) => <Counter text={item.data.text} /> }}
     />,
   )
-  expect(screen.getByText('a 1')).toBeMounted()
+  expect(screen.getByText('a 1')).toBeInTheViewTree()
 
   await act(() => source.insertItem(1, message('b')))
-  expect(screen.getByText('a 1')).toBeMounted()
-  expect(screen.getByText('b 1')).toBeMounted()
+  expect(screen.getByText('a 1')).toBeInTheViewTree()
+  expect(screen.getByText('b 1')).toBeInTheViewTree()
 })
 
 test('a new data source replaces the rows', async () => {
@@ -238,9 +238,9 @@ test('unmounting the list removes its rows and unsubscribes', async () => {
   )
   await screen.rerender(<View />)
 
-  expect(screen.queryByText('a')).not.toBeMounted()
+  expect(screen.queryByText('a')).not.toBeInTheViewTree()
   await act(() => source.insertItem(1, message('b')))
-  expect(screen.queryByText('b')).not.toBeMounted()
+  expect(screen.queryByText('b')).not.toBeInTheViewTree()
 })
 
 test('stops binding rows when the list unmounts during a bind', async () => {
@@ -321,7 +321,7 @@ test('taps reach recognizers inside rows', async () => {
   )
 
   await userEvent.tap(screen.getByText('a 0'))
-  expect(screen.getByText('a 1')).toBeMounted()
+  expect(screen.getByText('a 1')).toBeInTheViewTree()
 })
 
 test('toJSON() shows each row inside its cell', async () => {
@@ -392,8 +392,8 @@ test('rows loaded asynchronously appear for findBy and waitFor', async () => {
 
   await render(<Feed />)
 
-  expect(screen.queryByText('Loaded')).not.toBeMounted()
-  expect(await screen.findByText('Loaded')).toBeMounted()
+  expect(screen.queryByText('Loaded')).not.toBeInTheViewTree()
+  expect(await screen.findByText('Loaded')).toBeInTheViewTree()
   expect(consoleError).not.toHaveBeenCalled()
   consoleError.mockRestore()
 })
@@ -412,7 +412,7 @@ test('rows fetch their own data', async () => {
     <List dataSource={source} renderers={{ message: ({ item }) => <Row id={item.data.text} /> }} />,
   )
 
-  expect(await screen.findByText('User 2')).toBeMounted()
+  expect(await screen.findByText('User 2')).toBeInTheViewTree()
   expect(getTexts()).toEqual(['User 1', 'User 2'])
 })
 

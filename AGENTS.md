@@ -254,11 +254,12 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   works without a global `jest`.
 - Matchers (`src/matchers/`, one file per matcher, shared message helpers in
   `utils.ts`) follow RNTL v14 where NitroUI allows:
-  `toBeMounted`, `toBeEmptyElement`, `toContainElement`,
+  `toBeInTheViewTree`, `toBeEmptyElement`, `toContainElement`,
   `toHaveTextContent`, `toHaveDisplayValue`, `toHaveProp` and `toHaveStyle`,
-  plus NitroUI's `toHaveLayout`. `toBeMounted` is RNTL's `toBeOnTheScreen`,
-  renamed because it checks the element is in the tree, not that it's on
-  screen; keep that name free of a `toBeOnTheScreen` alias. The other RNTL
+  plus NitroUI's `toHaveLayout`. `toBeInTheViewTree` is RNTL's `toBeOnTheScreen`
+  (jest-dom's `toBeInTheDocument`), renamed because it checks the element is
+  in NitroUI's view tree, not that it's on screen; keep that name free of a
+  `toBeOnTheScreen` alias. The other RNTL
   matchers need accessibility props. They use only the parts of a matcher's `this` that Jest, Vitest and
   Bun share, and write the first message line by hand, because
   `utils.matcherHint` differs between runners. `register()` adds them to

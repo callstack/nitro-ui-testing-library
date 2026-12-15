@@ -6,7 +6,7 @@ import {
 } from 'nitro-ui-navigation'
 import {
   List,
-  createListDataSource,
+  ListDataSource,
   TapGestureRecognizer,
   Text,
   TextInput,
@@ -310,7 +310,7 @@ test('scrollTo and pullToRefresh throw for lists on a hidden screen', async () =
   function Feed() {
     const navigation = useNavigation<StackNavigationProp<Routes>>()
     const [dataSource] = useState(() => {
-      const source = createListDataSource<{ row: { title: string } }>()
+      const source = new ListDataSource<{ row: { title: string } }>()
       source.replaceData([{ key: 'row', type: 'row', data: { title: 'Feed row' } }])
       return source
     })
@@ -351,7 +351,7 @@ test('scrollTo and pullToRefresh stop when the list navigates away mid-gesture',
   function Feed() {
     const navigation = useNavigation<StackNavigationProp<Routes>>()
     const [dataSource] = useState(() => {
-      const source = createListDataSource<{ row: { title: string } }>()
+      const source = new ListDataSource<{ row: { title: string } }>()
       source.replaceData([{ key: 'row', type: 'row', data: { title: 'Feed row' } }])
       return source
     })

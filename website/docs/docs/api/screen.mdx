@@ -71,12 +71,6 @@ await render(<ThemedCard title="Notes" />)
 expect(screen.toJSON()).toMatchSnapshot()
 ```
 
-:::warning Snapshots on Bun
-
-`bun test` can't format snapshots yet, so snapshots of `toJSON()` print as raw JSON there. They work, but read worse than on Jest and Vitest.
-
-:::
-
 ### `root`
 
 ```ts

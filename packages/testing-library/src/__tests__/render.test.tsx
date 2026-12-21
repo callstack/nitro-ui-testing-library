@@ -59,6 +59,30 @@ test('toJSON returns a single root element on its own', async () => {
   expect(screen.toJSON()?.children).toHaveLength(2)
 })
 
+test('toJSON snapshots print as JSX', async () => {
+  await render(
+    <View layout={{ padding: 16 }}>
+      <Text fontWeight="bold">Hello</Text>
+    </View>,
+  )
+
+  expect(screen.toJSON()).toMatchInlineSnapshot(`
+    <View
+      layout={
+        {
+          "padding": 16,
+        }
+      }
+    >
+      <Text
+        fontWeight="bold"
+      >
+        Hello
+      </Text>
+    </View>
+  `)
+})
+
 test('wrapper renders around the element', async () => {
   function Wrapper({ children }: { children: ReactElement }) {
     return <View style={{ opacity: 0.5 }}>{children}</View>

@@ -61,17 +61,6 @@ On Vitest, use `vi.useFakeTimers()` and `vi.useRealTimers()`. On Bun, `jest.useF
 
 Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Don't switch between real and fake timers while a `waitFor` is running: it rejects with an error.
 
-:::warning `waitFor` with fake timers on Bun
-
-On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer `waitFor` or `findBy*` call stalls while an app timer is pending. Await the promise and catch the error instead:
-
-```tsx
-const error = await screen.findByText('Loaded').catch((error: Error) => error)
-expect(error).toBeInstanceOf(Error)
-```
-
-:::
-
 ### When the test ends
 
 If a test ends while `waitFor` is still retrying, cleanup aborts it, and it rejects with `waitFor was aborted by cleanup`.

@@ -60,6 +60,9 @@ reviewed steps, rather than copying it wholesale.
   `nitro-ui-renderer` resolve the same React (`scripts/use-latest-nitro-ui.sh`
   checks this). The website has its own React (Rspress needs a newer one),
   which is fine because it never loads NitroUI.
+- **Bun:** 1.5.0 or newer for `bun test`, since the Bun setup entry calls
+  `expect.addSnapshotSerializer`. The root `packageManager` pins the version
+  CI and contributors use.
 - **test-renderer:** 1.3.3 or newer, for the portal container APIs and
   `flushSync` that `List` needs.
 - **Floor policy:** devDependencies always move to the version we test, and
@@ -175,17 +178,14 @@ NitroUI.
 - Vitest clears mock calls before every test (`clearMocks` defaults to `true`
   in Vitest 5), Jest and Bun don't. To check something across tests, use a
   plain variable, not a `jest.fn()`.
-- `bun test` can't format snapshots yet (no `expect.addSnapshotSerializer` in
-  Bun 1.4.5), so JSX snapshots of `toJSON()` print as raw JSON on Bun. Support
-  is expected in an upcoming Bun release: keep snapshot formatting pluggable and
-  skip JSX-snapshot tests on Bun rather than working around it.
+- `bun test` has no built-in React snapshot serializers, so the Bun setup
+  entry adds pretty-format's (`reactPlugins` in `helpers/format.ts`) with
+  `expect.addSnapshotSerializer`, new in Bun 1.5.0. Snapshots of `toJSON()`
+  then print as JSX, the same on all three runners.
 - Fake timers also fake the clocks (`Date`, `performance.now`, and on Bun even
   references captured beforehand), so tests can't measure real elapsed time
   under fake timers. To prove something runs in fake time, make it wait longer
   than the runner's 5 second test timeout.
-- On Bun 1.4.5, `await expect(promise).rejects` around a fake-timer
-  `waitFor`/`findBy*` stalls in real time while an app timer is pending. Await
-  the promise and `.catch()` the error instead.
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun

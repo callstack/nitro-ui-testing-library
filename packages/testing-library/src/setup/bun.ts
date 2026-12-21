@@ -2,6 +2,7 @@
 // in bunfig.toml.
 import './native-globals'
 
+import { reactPlugins } from '../helpers/format'
 import { setFakeTimersApi } from '../helpers/timers'
 import { nitroUIRuntimePath } from './nitro-packages'
 import { register } from './register'
@@ -14,6 +15,13 @@ import { afterEach, expect, jest, mock } from 'bun:test'
 mock.module(nitroUIRuntimePath, () => ({}))
 
 register({ afterEach, expect })
+
+// Prints `toJSON()` snapshots as JSX, like Jest and Vitest. Bun's types
+// declare a narrower printer config than pretty-format's plugins expect, but
+// Bun passes them a full one.
+for (const plugin of reactPlugins) {
+  expect.addSnapshotSerializer(plugin as Parameters<typeof expect.addSnapshotSerializer>[0])
+}
 
 // Lets `waitFor` advance this runner's fake timers.
 setFakeTimersApi(jest)

@@ -71,6 +71,8 @@ await render(<ThemedCard title="Notes" />)
 expect(screen.toJSON()).toMatchSnapshot()
 ```
 
+On Bun before 1.5.0, snapshots of `toJSON()` print as raw JSON instead of JSX.
+
 ### `root`
 
 ```ts

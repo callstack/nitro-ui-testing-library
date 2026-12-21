@@ -59,7 +59,7 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Vitest's globa
 
 **1. Install Bun**
 
-`bun test` needs Bun 1.5.0 or newer. Skip this if Bun is already your package manager, the NitroUI default, and up to date (`bun upgrade`). Otherwise, [install Bun](https://bun.com/docs/installation).
+Skip this if Bun is already your package manager, the NitroUI default. Otherwise, [install Bun](https://bun.com/docs/installation). We recommend Bun 1.5.0 or newer: see the limits below.
 
 **2. Load the setup entry**
 
@@ -86,9 +86,14 @@ The NitroUI template's `tsconfig.json` loads no global types. Add Bun's test glo
 }
 ```
 
-:::note Fake timers on Bun
+:::note Known limits
 
 As of Bun 1.5.0, fake timers in `bun test` freeze time for your whole app, including code that read the clock before they were turned on. You can't time anything in real time in those tests.
+
+Bun before 1.5.0 also has these limits. Run `bun upgrade` to lift them:
+
+- [Snapshots](/docs/api/screen#tojson) show your components as raw JSON instead of JSX-like markup.
+- With fake timers, `await expect(promise).rejects` around a `waitFor` or `findBy*` call that should fail can hang until the test times out. Await the promise and catch the error instead: `const error = await screen.findByText('Loaded').catch((error: Error) => error)`.
 
 :::
 

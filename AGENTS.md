@@ -60,9 +60,10 @@ reviewed steps, rather than copying it wholesale.
   `nitro-ui-renderer` resolve the same React (`scripts/use-latest-nitro-ui.sh`
   checks this). The website has its own React (Rspress needs a newer one),
   which is fine because it never loads NitroUI.
-- **Bun:** 1.5.0 or newer for `bun test`, since the Bun setup entry calls
-  `expect.addSnapshotSerializer`. The root `packageManager` pins the version
-  CI and contributors use.
+- **Bun:** the root `packageManager` pins the version CI and contributors
+  use (1.5.0). Users' `bun test` also runs on older Bun: the Bun setup entry
+  skips the JSX snapshot serializers when `expect.addSnapshotSerializer`
+  throws, as it does before 1.5.0, so snapshots print as raw JSON there.
 - **test-renderer:** 1.3.3 or newer, for the portal container APIs and
   `flushSync` that `List` needs.
 - **Floor policy:** devDependencies always move to the version we test, and
@@ -181,7 +182,9 @@ NitroUI.
 - `bun test` has no built-in React snapshot serializers, so the Bun setup
   entry adds pretty-format's (`reactPlugins` in `helpers/format.ts`) with
   `expect.addSnapshotSerializer`, new in Bun 1.5.0. Snapshots of `toJSON()`
-  then print as JSX, the same on all three runners.
+  then print as JSX, the same on all three runners. Bun before 1.5.0 also
+  stalls on `await expect(promise).rejects` around a fake-timer
+  `waitFor`/`findBy*`; the docs keep that workaround for users on old Bun.
 - Fake timers also fake the clocks (`Date`, `performance.now`, and on Bun even
   references captured beforehand), so tests can't measure real elapsed time
   under fake timers. To prove something runs in fake time, make it wait longer

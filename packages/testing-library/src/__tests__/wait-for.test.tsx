@@ -90,13 +90,9 @@ describe('with fake timers', () => {
     await render(<Loader delay={120_000} />)
     // A real-time wait would exceed the runners' 5 second test timeout. (Fake
     // timers also fake the clocks, so elapsed time can't be measured here.)
-    // Caught rather than `expect(...).rejects`: on Bun 1.4.5 that stalls in
-    // real time while fake timers have a pending timer.
-    const error = await screen
-      .findByText('Loaded', {}, { timeout: 60_000 })
-      .catch((error: Error) => error)
-    expect(error).toBeInstanceOf(Error)
-    expect((error as Error).message).toContain('Unable to find an element with text: Loaded')
+    await expect(screen.findByText('Loaded', {}, { timeout: 60_000 })).rejects.toThrow(
+      'Unable to find an element with text: Loaded',
+    )
   })
 
   test('waitFor advances fake timers', async () => {

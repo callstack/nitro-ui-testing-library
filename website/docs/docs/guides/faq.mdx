@@ -32,7 +32,7 @@ Not yet. `nitro-ui-navigation` isn't supported, so test it on a device or simula
 
 ## Should I use snapshot tests?
 
-Sparingly. Snapshots of `screen.toJSON()` catch any change to the output, including ones users don't notice, so they tend to break on refactors. Prefer explicit assertions with [queries](/docs/api/queries) and [matchers](/docs/api/matchers). On `bun test`, snapshots print as raw JSON, since Bun can't format them yet.
+Sparingly. Snapshots of `screen.toJSON()` catch any change to the output, including ones users don't notice, so they tend to break on refactors. Prefer explicit assertions with [queries](/docs/api/queries) and [matchers](/docs/api/matchers).
 
 ## Next
 

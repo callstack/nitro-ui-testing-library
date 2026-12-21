@@ -90,7 +90,7 @@
     "@babel/preset-env": "^8.1.5",
     "@babel/preset-react": "^8.1.5",
     "@babel/preset-typescript": "^8.1.5",
-    "@types/bun": "^1.4.5",
+    "@types/bun": "^1.5.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "@types/react": "19.3.0",

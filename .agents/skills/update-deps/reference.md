@@ -47,22 +47,18 @@ Re-test each limitation with a throwaway test in
 `packages/testing-library/src/__tests__/`. Run it with `bun test <file>` in
 the package, then delete it.
 
-- Snapshot serializer: call `expect.addSnapshotSerializer(...)`. If it throws
-  or is missing, the limitation remains. Otherwise check that a JSX snapshot
-  of `toJSON()` prints as JSX.
-- `rejects` stall: with `jest.useFakeTimers()`, start a pending app timer
-  (`setTimeout(() => {}, 60_000)`), then run
-  `await expect(waitFor(() => { throw new Error('x') }, { timeout: 100 })).rejects.toThrow('x')`.
-  If it finishes at once, it's fixed. If it hits the 5 second test timeout,
-  the limitation remains.
+- Captured clock: save `const now = Date.now`, call `jest.useFakeTimers()`
+  and `jest.advanceTimersByTime(1000)`. If `now()` moved by 1000, Bun still
+  fakes references captured beforehand, and the limitation remains.
 
 For a fixed limitation, in the Bun commit: re-enable its skipped Bun tests (grep
-for the skip), wire the snapshot serializer if needed, and remove or rewrite
-its notes. For a remaining one, update the version in its notes ("as of Bun
-1.4.6"). The notes are in `AGENTS.md` ("Tests"),
-`website/docs/docs/start/quick-start.mdx`,
-`website/docs/docs/guides/troubleshooting.mdx` and
-`website/docs/docs/api/misc/async.mdx`.
+for the skip) and remove or rewrite its notes. For a remaining one, update the
+version in its notes ("as of Bun 1.5.1"). The notes are in `AGENTS.md`
+("Tests") and `website/docs/docs/start/quick-start.mdx` (the Bun tab).
+
+Bun 1.5.0 fixed the earlier snapshot and `rejects` limitations; the
+`toJSON snapshots print as JSX` test in `render.test.tsx` and the fake-timer
+tests in `wait-for.test.tsx` catch a regression.
 
 ## Commit
 

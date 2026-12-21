@@ -1,6 +1,8 @@
 // Plain JS stand-ins for NitroUI's native gesture recognizers. Unlike native
 // stubs, they keep the properties apps assign (`onTap`, `isEnabled`, ...), so
-// events can find and call the handlers.
+// events can find and call the handlers. They also keep the gesture relations
+// (`shouldRecognizeSimultaneouslyWith`, ...), but `tap` doesn't consult them:
+// it runs the deepest accepting recognizer alone.
 
 // Mirrors `GestureRecognizerState` in nitro-ui-renderer. Kept local so this
 // module loads before NitroUI does.
@@ -16,6 +18,7 @@ export const GestureState = {
 type Point = { x: number; y: number }
 type Handler<Recognizer> = (recognizer: Recognizer, view: unknown) => void
 type ShouldBegin<Recognizer> = (recognizer: Recognizer, view: unknown) => boolean
+type Relation<Recognizer> = (recognizer: Recognizer, other: GestureRecognizer) => boolean
 
 class GestureRecognizer {
   isEnabled = true
@@ -41,6 +44,9 @@ class TapGestureRecognizer extends GestureRecognizer {
   numberOfTouchesRequired = 1
   onTap?: Handler<TapGestureRecognizer>
   gestureRecognizerShouldBegin?: ShouldBegin<TapGestureRecognizer>
+  shouldRecognizeSimultaneouslyWith?: Relation<TapGestureRecognizer>
+  shouldRequireFailureOf?: Relation<TapGestureRecognizer>
+  shouldBeRequiredToFailBy?: Relation<TapGestureRecognizer>
 }
 
 class LongPressGestureRecognizer extends GestureRecognizer {
@@ -50,6 +56,9 @@ class LongPressGestureRecognizer extends GestureRecognizer {
   numberOfTouchesRequired = 1
   onLongPress?: Handler<LongPressGestureRecognizer>
   gestureRecognizerShouldBegin?: ShouldBegin<LongPressGestureRecognizer>
+  shouldRecognizeSimultaneouslyWith?: Relation<LongPressGestureRecognizer>
+  shouldRequireFailureOf?: Relation<LongPressGestureRecognizer>
+  shouldBeRequiredToFailBy?: Relation<LongPressGestureRecognizer>
 }
 
 class PanGestureRecognizer extends GestureRecognizer {
@@ -57,6 +66,9 @@ class PanGestureRecognizer extends GestureRecognizer {
   maximumNumberOfTouches = Number.POSITIVE_INFINITY
   onPan?: Handler<PanGestureRecognizer>
   gestureRecognizerShouldBegin?: ShouldBegin<PanGestureRecognizer>
+  shouldRecognizeSimultaneouslyWith?: Relation<PanGestureRecognizer>
+  shouldRequireFailureOf?: Relation<PanGestureRecognizer>
+  shouldBeRequiredToFailBy?: Relation<PanGestureRecognizer>
 
   // Nothing simulates pans yet, so the finger never moves.
   translation(_inParent?: unknown): Point {
@@ -74,6 +86,7 @@ class PanGestureRecognizer extends GestureRecognizer {
 export {
   GestureRecognizer as FakeGestureRecognizer,
   LongPressGestureRecognizer as FakeLongPressGestureRecognizer,
+  PanGestureRecognizer as FakePanGestureRecognizer,
   TapGestureRecognizer as FakeTapGestureRecognizer,
 }
 

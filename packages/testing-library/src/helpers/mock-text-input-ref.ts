@@ -1,6 +1,7 @@
 import type { TestInstance } from 'test-renderer'
 
 import { createNativeStub } from './native-stub'
+import { checkAttachableRecognizers } from './native-view'
 
 export type TextRange = { start: number; end: number }
 
@@ -60,6 +61,7 @@ export class MockTextInputRef {
   }
 
   setGestureRecognizers(recognizers?: unknown[]) {
+    checkAttachableRecognizers(recognizers)
     this.testOnly_attachedGestureRecognizers = recognizers
   }
 

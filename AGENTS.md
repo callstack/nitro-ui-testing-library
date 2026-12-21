@@ -48,7 +48,7 @@ reviewed steps, rather than copying it wholesale.
 ## Supported versions
 
 - **NitroUI:** only the latest `nitro-ui-renderer` release is tested and
-  supported (currently 0.6.0). NitroUI and this library are both 0.x and
+  supported (currently 0.7.0). NitroUI and this library are both 0.x and
   change quickly, so update the exact devDependency whenever we move to a
   newer NitroUI, and re-create `examples/basic` from the new template. The
   `peerDependencies` floor follows the floor policy below: most NitroUI
@@ -217,13 +217,19 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   (`helpers/ref-values.ts`): `TextInput` refs get a `MockTextInputRef` that
   holds text and selection (one input is focused at a time); other host refs
   get a native view (`helpers/native-view.ts`) that keeps assigned values and
-  gesture recognizers.
+  gesture recognizers. `ScrollView` refs keep one fake
+  `panGestureRecognizer`, so apps can compare it in gesture relations.
+  Passing it to `setGestureRecognizers()` throws, as on a device. The
+  `gestureRecognizers` prop can't be checked, since test-renderer never runs
+  NitroUI's prop setters.
 - It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`), which
   renders NitroUI's own `RootProviders` from `nitro-ui-renderer/testing`, the
   entry point NitroUI keeps for test renderers. It passes a view controller
   stand-in (`helpers/fake-view-controller.ts`) that reports the simulated
-  device. It's type-checked against NitroUI's `ViewController`, so spec
-  changes fail the typecheck. That entry point can change between NitroUI
+  device, and a window scene stand-in (`helpers/fake-window-scene.ts`) for
+  `useWindowScene()`: an active foreground scene with no initial URLs, whose
+  listeners never run. Both are type-checked against NitroUI's
+  `ViewController` and `WindowScene`, so spec changes fail the typecheck. That entry point can change between NitroUI
   minor versions, so check `nitro-ui-renderer/src/testing.ts` and
   `RootProviders.tsx` when raising the NitroUI version.
 - It also passes a stand-in renderer (`helpers/test-renderer-context.ts`),
@@ -284,7 +290,8 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - `tap` runs the recognizers a touch
   would reach (`dispatch-gesture.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
   with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
-  records them). The deepest accepting recognizer wins. Disposed ones count as
+  records them). The deepest accepting recognizer wins, and gesture relations
+  (`shouldRecognizeSimultaneouslyWith`, ...) aren't consulted. Disposed ones count as
   detached, as on a device (`dispose()` detaches them). Disabled ones and ones
   whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
   `isUserInteractionEnabled={false}` sends the touch to the view below. It
@@ -299,7 +306,10 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   `steps` scroll events (`helpers/scroll-events.ts` keeps the offset and the
   `onScroll` callback). A `List` accepts only the axis its `horizontal` prop
   sets. Offsets aren't clamped, since there's no layout, and every list row
-  stays rendered whatever the offset.
+  stays rendered whatever the offset. A `ScrollView` whose
+  `panGestureRecognizer` is disabled or disposed, or whose
+  `gestureRecognizerShouldBegin` returns `false` when the drag starts,
+  doesn't scroll, as drags don't on a device.
 - `pullToRefresh` (`pull-to-refresh.ts`) scrolls a vertical `List` back to the
   top, overscrolls it to `-distance`, calls `refreshControl.onRefresh` through
   the fake list (`testOnly_emitRefresh`), then springs back to 0. Unlike
@@ -331,8 +341,9 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   of 62 at the top and 34 at the bottom, no keyboard, light. `cleanup` resets
   them after each test. A `safeAreaInsets` value replaces the default insets,
   so unset edges are 0.
-- Not simulated yet: hardware key presses (`addOnKeyPressedListener`) and
-  presenting view controllers.
+- Not simulated yet: hardware key presses (`addOnKeyPressedListener`),
+  presenting view controllers, opening URLs and scene or application state
+  changes (`WindowScene`, `Application.state`).
 
 ## Conventions
 

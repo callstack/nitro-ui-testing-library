@@ -1,4 +1,12 @@
-import { AnimationCurve, TextInput, type TextInputRef, View, type ViewRef } from 'nitro-ui-renderer'
+import {
+  AnimationCurve,
+  ScrollView,
+  type ScrollViewRef,
+  TextInput,
+  type TextInputRef,
+  View,
+  type ViewRef,
+} from 'nitro-ui-renderer'
 import { createRef, useEffect, useRef } from 'react'
 
 import { MockTextInputRef } from '../helpers/mock-text-input-ref'
@@ -49,6 +57,40 @@ test('the ref value is stable across rerenders', async () => {
   expect(screen.getByPlaceholderText('A').refValue).toBe(before)
   // `defaultValue` only applies on mount.
   expect(screen.queryByDisplayValue('ignored')).not.toBeInTheViewTree()
+})
+
+test('ScrollView refs keep one pan gesture recognizer, for gesture relations', async () => {
+  const ref = createRef<ScrollViewRef>()
+  await render(<ScrollView ref={ref} />)
+
+  const pan = ref.current!.panGestureRecognizer
+  pan.isEnabled = false
+
+  expect(ref.current!.panGestureRecognizer).toBe(pan)
+  expect(pan.isEnabled).toBe(false)
+})
+
+test("a ScrollView's pan gesture recognizer can't be attached to a view", async () => {
+  const scrollRef = createRef<ScrollViewRef>()
+  const viewRef = createRef<ViewRef>()
+  const inputRef = createRef<TextInputRef>()
+  await render(
+    <ScrollView ref={scrollRef}>
+      <View ref={viewRef} />
+      <TextInput ref={inputRef} />
+    </ScrollView>,
+  )
+  const pan = scrollRef.current!.panGestureRecognizer
+
+  expect(() => viewRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
+  expect(() => scrollRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
+  expect(() => inputRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
 })
 
 test("NitroUI's own TextInput checks run", async () => {

@@ -10,6 +10,13 @@ import '../matchers/bun-types'
 
 import { afterEach, expect, jest, mock } from 'bun:test'
 
+// Older Bun throws a bare "Not implemented" from `addSnapshotSerializer` below.
+if (Bun.semver.order(Bun.version, '1.5.0') < 0) {
+  throw new Error(
+    `nitro-ui-testing-library needs Bun 1.5.0 or newer for \`bun test\`, but this is Bun ${Bun.version}. Run \`bun upgrade\`.`,
+  )
+}
+
 // `nitro-ui-runtime` replaces console, timers and microtasks with Hermes
 // bindings. Bun already provides these, so skip it entirely.
 mock.module(nitroUIRuntimePath, () => ({}))

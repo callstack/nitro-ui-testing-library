@@ -33,18 +33,24 @@ export function createMockScrollViewRef(): object {
 function createViewTarget(): Record<string, unknown> {
   const view: Record<string, unknown> = {
     setGestureRecognizers(recognizers?: unknown[]) {
-      // Both platforms refuse, since it would take scrolling away from the
-      // scroll view. The `gestureRecognizers` prop isn't checked: test-renderer
-      // never runs NitroUI's prop setters.
-      if (recognizers?.some((recognizer) => scrollPanRecognizers.has(recognizer as object))) {
-        throw new Error("A scroll view's panGestureRecognizer cannot be attached to a view.")
-      }
-
+      checkAttachableRecognizers(recognizers)
       view.testOnly_attachedGestureRecognizers = recognizers
     },
   }
 
   return view
+}
+
+/**
+ * Throws when `recognizers` holds a scroll view's `panGestureRecognizer`, as
+ * `setGestureRecognizers()` does on both platforms, since attaching it would
+ * take scrolling away from the scroll view. The `gestureRecognizers` prop
+ * isn't checked: test-renderer never runs NitroUI's prop setters.
+ */
+export function checkAttachableRecognizers(recognizers: unknown[] | undefined): void {
+  if (recognizers?.some((recognizer) => scrollPanRecognizers.has(recognizer as object))) {
+    throw new Error("A scroll view's panGestureRecognizer cannot be attached to a view.")
+  }
 }
 
 /**

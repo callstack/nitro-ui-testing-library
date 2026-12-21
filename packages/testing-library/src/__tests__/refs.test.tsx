@@ -73,9 +73,11 @@ test('ScrollView refs keep one pan gesture recognizer, for gesture relations', a
 test("a ScrollView's pan gesture recognizer can't be attached to a view", async () => {
   const scrollRef = createRef<ScrollViewRef>()
   const viewRef = createRef<ViewRef>()
+  const inputRef = createRef<TextInputRef>()
   await render(
     <ScrollView ref={scrollRef}>
       <View ref={viewRef} />
+      <TextInput ref={inputRef} />
     </ScrollView>,
   )
   const pan = scrollRef.current!.panGestureRecognizer
@@ -84,6 +86,9 @@ test("a ScrollView's pan gesture recognizer can't be attached to a view", async 
     "A scroll view's panGestureRecognizer cannot be attached to a view.",
   )
   expect(() => scrollRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
+  expect(() => inputRef.current!.setGestureRecognizers([pan])).toThrow(
     "A scroll view's panGestureRecognizer cannot be attached to a view.",
   )
 })

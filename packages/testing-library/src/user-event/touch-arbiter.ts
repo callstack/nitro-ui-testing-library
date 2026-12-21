@@ -80,7 +80,7 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  *
  * - On touch down, long presses that need no hold begin, innermost first.
  * - On touch up, presses end, taps recognize, innermost first, and the other
- *   recognizers fail. Taps needing more taps fail after the touch.
+ *   recognizers fail. A recognizer a handler disabled by then fails too. Taps needing more taps fail after the touch.
  * - A recognizer that's ready fails while one it can't run with is active,
  *   and waits while one it requires to fail is still undecided. Once the
  *   arbiter lets it begin, it asks `gestureRecognizerShouldBegin`. A waiting
@@ -115,7 +115,10 @@ export async function runTouch(
     // Touch up.
     for (const participant of participants) {
       const { role, phase } = participant
-      if (role === 'press' && phase === 'began') {
+      if (isDisabled(participant)) {
+        // A handler turned it off during the touch, so it's cancelled.
+        fail(participant)
+      } else if (role === 'press' && phase === 'began') {
         setPhase(participant, 'ended')
         notifications.push(participant)
       } else if (role === 'tap' && phase === 'possible') {
@@ -147,6 +150,11 @@ export async function runTouch(
 
   /** A recognizer is ready to leave `possible`. */
   function attempt(participant: Participant) {
+    if (isDisabled(participant)) {
+      fail(participant)
+      return
+    }
+
     const decision = decide(participant)
     if (decision === 'wait') {
       participant.phase = 'waiting'
@@ -312,6 +320,12 @@ function getScrollPan(host: TestInstance): TouchRecognizer | undefined {
 function setPhase(participant: Participant, phase: Phase) {
   participant.phase = phase
   participant.recognizer.state = STATE_BY_PHASE[phase]
+}
+
+/** A recognizer that handlers disabled during the touch, which cancels it. */
+function isDisabled(participant: Participant): boolean {
+  const { phase, recognizer } = participant
+  return !recognizer.isEnabled && phase !== 'failed' && phase !== 'ended'
 }
 
 function isUndecided(participant: Participant): boolean {

@@ -215,6 +215,23 @@ test('disabled recognizers take no part in relations', async () => {
   expect(log).toEqual(['inner'])
 })
 
+test("a tap that a press's handler disables during the touch doesn't recognize", async () => {
+  const log: string[] = []
+  const outer = createPress(log, 'outer')
+  outer.shouldRecognizeSimultaneouslyWith = () => true
+  const inner = createTap(log, 'inner')
+  const onLongPress = outer.onLongPress
+  outer.onLongPress = (event, view) => {
+    onLongPress?.(event, view)
+    inner.isEnabled = false
+  }
+  await renderNested(outer, inner)
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['outer:Began', 'outer:Ended'])
+})
+
 test('taps that wait for each other never recognize', async () => {
   const log: string[] = []
   const outer = createTap(log, 'outer')

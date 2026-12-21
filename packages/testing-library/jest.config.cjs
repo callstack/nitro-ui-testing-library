@@ -8,10 +8,11 @@ module.exports = {
   // transform resolves its own babel-jest with @babel/core 7, which doesn't
   // apply our Babel 8 presets correctly.
   transform: { '\\.[jt]sx?$': require.resolve('babel-jest') },
-  // NitroUI packages ship TypeScript sources, so they must be transformed.
+  // NitroUI packages ship TypeScript sources, and React Navigation (used by
+  // `nitro-ui-navigation`) ships ES modules, so they must be transformed.
   // Strict installs put packages under `node_modules/.bun/<name>@<version>/`
   // (`.pnpm/` with pnpm), so allow that prefix too.
   transformIgnorePatterns: [
-    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?nitro-ui-[^/]+/)',
+    '/node_modules/(?!(\\.(bun|pnpm)/[^/]+/node_modules/)?(nitro-ui-[^/]+|@react-navigation)/)',
   ],
 }

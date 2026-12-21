@@ -27,7 +27,7 @@ See [`examples/basic`](https://github.com/callstack/nitro-ui-testing-library/tre
 
 - **Familiar API**: follows [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/), so if you've used RNTL or React Testing Library you already know it.
 - **Fast and simple**: tests run in Node or Bun on [Vitest](https://vitest.dev), [`bun test`](https://bun.com/docs/cli/test) or [Jest](https://jestjs.io). No app builds, simulators or devices.
-- **Realistic interactions**: `userEvent` taps, types, scrolls and pulls to refresh through the same callbacks NitroUI uses on a device: gesture recognizers, the native text input and scroll handlers.
+- **Realistic interactions**: `userEvent` taps, types, scrolls, pulls to refresh, goes back and selects tabs through the same callbacks NitroUI uses on a device: gesture recognizers, the native text input, scroll handlers and navigator callbacks.
 - **Simulated device**: change the keyboard, safe-area insets, color scheme or screen size, and NitroUI's own hooks see it.
 
 ## 📦 Installation
@@ -44,7 +44,7 @@ Only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.6.
 
 - [Introduction](https://oss.callstack.com/nitro-ui-testing-library/docs/start/intro): how it compares to end-to-end tests
 - [API reference](https://oss.callstack.com/nitro-ui-testing-library/docs/api): [`render`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/render), [queries](https://oss.callstack.com/nitro-ui-testing-library/docs/api/queries), [matchers](https://oss.callstack.com/nitro-ui-testing-library/docs/api/matchers), [`userEvent`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/user-event) and [`device`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/device)
-- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Testing lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
+- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Testing lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists), [Testing navigation](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-navigation), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
 - [Testing environment](https://oss.callstack.com/nitro-ui-testing-library/docs/advanced/testing-env) and [Understanding act](https://oss.callstack.com/nitro-ui-testing-library/docs/advanced/understanding-act): what's simulated and how updates are flushed
 - [Cookbook](https://oss.callstack.com/nitro-ui-testing-library/cookbook/): recipes for async events, custom render, keyboard, safe area and dark mode
 

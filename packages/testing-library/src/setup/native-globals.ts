@@ -4,6 +4,7 @@
 // `nitro-ui-renderer`.
 
 import { fakeDeviceClasses } from '../helpers/fake-device-hybrids'
+import { fakeNavigationClasses } from '../helpers/fake-navigation-hybrids'
 import { fakeGestureClasses } from '../helpers/gestures'
 import { createNativeStub } from '../helpers/native-stub'
 import { requireFromRenderer } from './nitro-packages'
@@ -18,7 +19,10 @@ globals.__DEV__ ??= true
 globals.NitroModulesProxy ??= {
   version: (requireFromRenderer('nitro-core/package.json') as { version: string }).version,
   getHybridClass: (name: string) =>
-    fakeGestureClasses[name] ?? fakeDeviceClasses[name] ?? createNativeStub(name),
+    fakeGestureClasses[name] ??
+    fakeDeviceClasses[name] ??
+    fakeNavigationClasses[name] ??
+    createNativeStub(name),
   createHybridObject: (name: string) => createNativeStub(name),
   hasHybridObject: () => true,
   hasNativeState: () => true,

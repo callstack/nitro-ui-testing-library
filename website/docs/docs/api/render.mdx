@@ -80,9 +80,9 @@ Query results and element references use the `TestInstance` type from [Test Rend
 
 :::
 
-:::note Not available yet
+:::note Navigation
 
-`nitro-ui-navigation` isn't supported yet. See [Testing Environment](/docs/advanced/testing-env#what-isnt-simulated).
+Apps using `nitro-ui-navigation`'s stack and bottom-tab navigators render too: wrap them in your own `NavigationContainer`, like your app does. Queries only see the focused screens. The split navigator isn't supported yet. [Testing Navigation](/docs/guides/testing-navigation)
 
 :::
 

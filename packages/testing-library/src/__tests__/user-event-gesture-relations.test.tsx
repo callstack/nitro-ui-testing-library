@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'nitro-ui-renderer'
-import { createRef } from 'react'
+import { createRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
 
@@ -230,6 +230,86 @@ test("a tap that a press's handler disables during the touch doesn't recognize",
   await userEvent.tap(screen.getByText('Tap me'))
 
   expect(log).toEqual(['outer:Began', 'outer:Ended'])
+})
+
+test("a tap on a view that a press's handler unmounts during the touch doesn't recognize", async () => {
+  const log: string[] = []
+  const inner = createTap(log, 'inner')
+
+  function Screen() {
+    const [shown, setShown] = useState(true)
+    const outer = useState(() => {
+      const press = createPress(log, 'outer')
+      press.shouldRecognizeSimultaneouslyWith = () => true
+      const onLongPress = press.onLongPress
+      press.onLongPress = (event, view) => {
+        onLongPress?.(event, view)
+        if (event.state === GestureRecognizerState.Began) setShown(false)
+      }
+      return press
+    })[0]
+
+    return (
+      <View gestureRecognizers={[outer]}>
+        {shown ? (
+          <View gestureRecognizers={[inner]}>
+            <Text>Tap me</Text>
+          </View>
+        ) : null}
+      </View>
+    )
+  }
+
+  await render(<Screen />)
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['outer:Began', 'outer:Ended'])
+  expect(screen.queryByText('Tap me')).not.toBeInTheViewTree()
+})
+
+test("a tap that a press's handler disposes during the touch doesn't recognize", async () => {
+  const log: string[] = []
+  const outer = createPress(log, 'outer')
+  outer.shouldRecognizeSimultaneouslyWith = () => true
+  const inner = createTap(log, 'inner')
+  const onLongPress = outer.onLongPress
+  outer.onLongPress = (event, view) => {
+    onLongPress?.(event, view)
+    inner.dispose()
+  }
+  await renderNested(outer, inner)
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['outer:Began', 'outer:Ended'])
+})
+
+test("a press whose own view its handler unmounts is cancelled, so it doesn't end", async () => {
+  const log: string[] = []
+
+  function Screen() {
+    const [shown, setShown] = useState(true)
+    const [inner] = useState(() => {
+      const press = createPress(log, 'inner')
+      const onLongPress = press.onLongPress
+      press.onLongPress = (event, view) => {
+        onLongPress?.(event, view)
+        if (event.state === GestureRecognizerState.Began) setShown(false)
+      }
+      return press
+    })
+
+    return shown ? (
+      <View gestureRecognizers={[inner]}>
+        <Text>Tap me</Text>
+      </View>
+    ) : null
+  }
+
+  await render(<Screen />)
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['inner:Began'])
 })
 
 test('taps that wait for each other never recognize', async () => {

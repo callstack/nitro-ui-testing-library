@@ -12,6 +12,7 @@ import {
   hostAncestorsOrSelf,
   isInteractionDisabled,
 } from './hit-test'
+import { isMounted } from './is-mounted'
 
 /**
  * How a recognizer takes part in one quick tap:
@@ -57,6 +58,8 @@ type Phase = 'possible' | 'waiting' | 'began' | 'ended' | 'failed'
 
 export type Participant = {
   recognizer: TouchRecognizer
+  /** The host element the recognizer is attached to. */
+  host: TestInstance
   view: unknown
   role: TouchRole
   phase: Phase
@@ -80,7 +83,9 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  *
  * - On touch down, long presses that need no hold begin, innermost first.
  * - On touch up, presses end, taps recognize, innermost first, and the other
- *   recognizers fail. A recognizer a handler disabled by then fails too. Taps needing more taps fail after the touch.
+ *   recognizers fail. A recognizer a handler disabled, disposed or unmounted
+ *   by then is cancelled and fails too. Taps needing more taps fail after the
+ *   touch.
  * - A recognizer that's ready fails while one it can't run with is active,
  *   and waits while one it requires to fail is still undecided. Once the
  *   arbiter lets it begin, it asks `gestureRecognizerShouldBegin`. A waiting
@@ -112,13 +117,15 @@ export async function runTouch(
 
     await runNotifications()
 
-    // Touch up.
+    // Touch up. A recognizer that a handler turned off, disposed or unmounted
+    // during the touch is cancelled before the others decide.
+    for (const participant of participants) {
+      if (isCancelled(participant)) fail(participant)
+    }
+
     for (const participant of participants) {
       const { role, phase } = participant
-      if (isDisabled(participant)) {
-        // A handler turned it off during the touch, so it's cancelled.
-        fail(participant)
-      } else if (role === 'press' && phase === 'began') {
+      if (role === 'press' && phase === 'began') {
         setPhase(participant, 'ended')
         notifications.push(participant)
       } else if (role === 'tap' && phase === 'possible') {
@@ -150,11 +157,6 @@ export async function runTouch(
 
   /** A recognizer is ready to leave `possible`. */
   function attempt(participant: Participant) {
-    if (isDisabled(participant)) {
-      fail(participant)
-      return
-    }
-
     const decision = decide(participant)
     if (decision === 'wait') {
       participant.phase = 'waiting'
@@ -308,7 +310,7 @@ function participant(
   role: TouchRole,
   notifies: boolean,
 ): Participant {
-  return { recognizer, view: host.refValue, role, phase: 'possible', notifies }
+  return { recognizer, host, view: host.refValue, role, phase: 'possible', notifies }
 }
 
 function getScrollPan(host: TestInstance): TouchRecognizer | undefined {
@@ -322,10 +324,15 @@ function setPhase(participant: Participant, phase: Phase) {
   participant.recognizer.state = STATE_BY_PHASE[phase]
 }
 
-/** A recognizer that handlers disabled during the touch, which cancels it. */
-function isDisabled(participant: Participant): boolean {
-  const { phase, recognizer } = participant
-  return !recognizer.isEnabled && phase !== 'failed' && phase !== 'ended'
+/**
+ * A recognizer that handlers disabled or disposed during the touch, or whose
+ * view they unmounted. A device cancels it: a detached view's gestures are
+ * cancelled, and `dispose()` detaches a recognizer.
+ */
+function isCancelled(participant: Participant): boolean {
+  const { phase, recognizer, host } = participant
+  if (phase === 'failed' || phase === 'ended') return false
+  return !recognizer.isEnabled || recognizer.testOnly_isDisposed === true || !isMounted(host)
 }
 
 function isUndecided(participant: Participant): boolean {

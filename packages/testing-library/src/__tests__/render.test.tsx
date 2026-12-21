@@ -1,4 +1,4 @@
-import { Text, useKeyboardInset, useSafeAreaInsets, View } from 'nitro-ui-renderer'
+import { Text, useKeyboardInset, useSafeAreaInsets, useWindowScene, View } from 'nitro-ui-renderer'
 import { useEffect, type ReactElement } from 'react'
 
 import { cleanup, render, screen } from '..'
@@ -104,6 +104,20 @@ test("root hooks see a portrait iPhone's safe area and no keyboard", async () =>
   await render(<Insets />)
 
   expect(seen).toEqual([{ top: 62, right: 0, bottom: 34, left: 0 }, 0])
+})
+
+test('useWindowScene sees an active scene that opened with no URLs', async () => {
+  const seen: unknown[] = []
+  function Scene() {
+    const scene = useWindowScene()
+    seen.push(scene.activationState, scene.initialURLs)
+    scene.addOnOpenURLListener(() => {}).remove()
+    return <View />
+  }
+
+  await render(<Scene />)
+
+  expect(seen).toEqual(['foreground-active', []])
 })
 
 test('cleanup unmounts and resets screen', async () => {

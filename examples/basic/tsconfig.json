@@ -4,5 +4,5 @@
     // The template has no test types. Tests use Jest's globals on every runner.
     "types": ["jest"]
   },
-  "include": ["src"]
+  "include": ["src", "nitro-env.d.ts"]
 }

@@ -1,3 +1,4 @@
+import { FakePanGestureRecognizer } from './gestures'
 import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
 import { createScrollEvents } from './scroll-events'
@@ -13,9 +14,15 @@ export function createMockViewRef(type: string): object {
   return withMockNativeFallback(createViewTarget(), `View(${type})`)
 }
 
-/** A native view that also tracks its scroll offset and callback. */
+/**
+ * A native view that also tracks its scroll offset and callback. Its
+ * `panGestureRecognizer` is one recognizer for the view's lifetime, so apps
+ * can compare it with `===` in gesture relations. Nothing drives it.
+ */
 export function createMockScrollViewRef(): object {
-  const view = Object.assign(createViewTarget(), createScrollEvents())
+  const view = Object.assign(createViewTarget(), createScrollEvents(), {
+    panGestureRecognizer: new FakePanGestureRecognizer(),
+  })
   return withMockNativeFallback(view, `View(${HOST_SCROLL_VIEW})`)
 }
 

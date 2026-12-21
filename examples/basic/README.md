@@ -21,7 +21,7 @@ bun run test        # Jest, then Vitest, then bun test
 
 ## What's from the template
 
-Created with `bunx create-nitro-ui@0.6.0 Basic --no-install`. Changed from the
+Created with `bunx create-nitro-ui@0.7.0 Basic --no-install`. Changed from the
 generated app:
 
 - `ios/` and `android/` are removed: tests don't need native projects, so the

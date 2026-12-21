@@ -70,7 +70,7 @@ Like on a device, a tap does nothing when the recognizer can't run:
 
 `tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all. That's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so `tap()` ignores them.
 
-`tap()` doesn't trigger double taps, or long presses that need a hold.
+`tap()` doesn't trigger double taps, or long presses that need a hold. It runs only the deepest recognizer that accepts the tap and ignores gesture relations (`shouldRecognizeSimultaneouslyWith`, `shouldRequireFailureOf` and `shouldBeRequiredToFailBy`).
 
 ## `type()` {#type}
 

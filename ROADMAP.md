@@ -71,7 +71,7 @@ In order. Each links to its entry below.
 | `unmount`, `toJSON`, `container`, `root`              | ✅     |                                                      |
 | `screen`, `within`, `act`, `cleanup`                  | ✅     |                                                      |
 | Root providers                                        | ✅     | Renderer, view controller and window scene stand-ins |
-| `ScrollView` child check                              | ✅     | Throws, like a device, for non-`ScrollViewContent`   |
+| `ScrollView` child check                              | ✅     | In `render` and `rerender`, not after state changes  |
 | [Other native child rules](#other-native-child-rules) | 🟡     |                                                      |
 | [Debugging output](#debugging-output)                 | 🟡     |                                                      |
 | [`renderHook`](#renderhook)                           | 🟡     |                                                      |

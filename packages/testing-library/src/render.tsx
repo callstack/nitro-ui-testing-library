@@ -5,7 +5,7 @@ import { act } from './act'
 import { addToCleanupQueue } from './cleanup'
 import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
-import { trackMountedContainer, untrackMountedContainer } from './helpers/native-children'
+import { checkNativeChildren } from './helpers/native-children'
 import { createRefValue } from './helpers/ref-values'
 import { RootProviders } from './helpers/root-providers'
 import { setRenderResult } from './screen'
@@ -38,24 +38,23 @@ export async function render(
     <RootProviders>{Wrapper ? <Wrapper>{element}</Wrapper> : element}</RootProviders>
   )
 
-  let isUnmounted = false
   const rerender = async (element: ReactElement) => {
-    if (!isUnmounted) trackMountedContainer(renderer.container)
     await act(() => renderer.render(wrap(element)))
+    checkNativeChildren(renderer.container)
   }
 
+  let isUnmounted = false
   const unmount = async () => {
     if (isUnmounted) return
     isUnmounted = true
-    untrackMountedContainer(renderer.container)
     await act(() => renderer.unmount())
   }
 
   // Registered before the first render, so a tree that fails the native
   // children check still unmounts after the test.
   addToCleanupQueue(unmount)
-  trackMountedContainer(renderer.container)
   await act(() => renderer.render(wrap(element)))
+  checkNativeChildren(renderer.container)
 
   /**
    * Returns the rendered tree as JSON, for snapshots. A single root element is

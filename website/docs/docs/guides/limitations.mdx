@@ -53,7 +53,7 @@ See [Testing Lists](/docs/guides/testing-lists).
 ## Native views
 
 - **Only `ScrollView`'s child rule is checked.** Like a device, `render` throws when a `ScrollView` has a child other than `ScrollViewContent`. Other native views' rules aren't checked yet.
-- **The check runs at the end of each `act()`.** `render`, `rerender`, `userEvent`, `device` and `waitFor` with fake timers run one. An update outside `act()`, such as one after a real-timer promise, fails at the next one instead of when it happens.
+- **Only `render` and `rerender` check.** A wrong child that appears only after a state change, such as after a tap, isn't caught until the next `rerender()`. A device would throw right away.
 
 ## Native modules
 

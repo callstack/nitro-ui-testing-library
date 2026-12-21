@@ -1,14 +1,7 @@
-import {
-  ScrollView,
-  ScrollViewContent,
-  TapGestureRecognizer,
-  Text,
-  TextInput,
-  View,
-} from 'nitro-ui-renderer'
+import { ScrollView, ScrollViewContent, Text, TextInput, View } from 'nitro-ui-renderer'
 import { useState } from 'react'
 
-import { act, render, screen, userEvent } from '..'
+import { act, render, screen } from '..'
 
 const SCROLL_VIEW_CHILD_ERROR = 'ScrollView only accepts ScrollViewContent. Got <View>.'
 
@@ -87,25 +80,7 @@ test('rerender throws when a ScrollView gets another child', async () => {
   ).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
 })
 
-test('throws when a state update gives a ScrollView another child', async () => {
-  function Screen() {
-    const [expanded, setExpanded] = useState(false)
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => setExpanded(true)
-    return (
-      <View>
-        <Text gestureRecognizers={[tap]}>Expand</Text>
-        <ScrollView>{expanded ? <View /> : null}</ScrollView>
-      </View>
-    )
-  }
-
-  await render(<Screen />)
-
-  await expect(userEvent.tap(screen.getByText('Expand'))).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
-})
-
-test('act throws when its update gives a ScrollView another child', async () => {
+test('a wrong child from a state change is caught only at the next rerender', async () => {
   let expand = () => {}
   function Screen() {
     const [expanded, setExpanded] = useState(false)
@@ -114,26 +89,7 @@ test('act throws when its update gives a ScrollView another child', async () => 
   }
 
   await render(<Screen />)
+  await act(() => expand())
 
-  await expect(act(() => expand())).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
-})
-
-test('a tree is reported once, until rerender renders it again', async () => {
-  await render(<ScrollView />)
-  await expect(
-    screen.rerender(
-      <ScrollView>
-        <View />
-      </ScrollView>,
-    ),
-  ).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
-
-  await act(() => {})
-  await expect(
-    screen.rerender(
-      <ScrollView>
-        <Text>Still wrong</Text>
-      </ScrollView>,
-    ),
-  ).rejects.toThrow('ScrollView only accepts ScrollViewContent. Got <Text>.')
+  await expect(screen.rerender(<Screen />)).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
 })

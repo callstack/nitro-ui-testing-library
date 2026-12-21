@@ -15,6 +15,12 @@ type ScrollMovementOptions = {
   requiresTouch?: boolean
 }
 
+type ScrollPan = {
+  isEnabled: boolean
+  testOnly_isDisposed: boolean
+  gestureRecognizerShouldBegin?: (recognizer: ScrollPan, view: unknown) => boolean
+}
+
 const DEFAULT_SCROLL_STEPS = 3
 
 /** Drags from the current offset to an absolute offset on one axis. */
@@ -51,7 +57,7 @@ export async function moveScrollOffset(
   target: number,
   { steps = DEFAULT_SCROLL_STEPS, requiresTouch = true }: ScrollMovementOptions,
 ): Promise<boolean> {
-  if (!canMove()) return false
+  if (!canMove() || (requiresTouch && !canBeginDrag(view))) return false
 
   const start = view.testOnly_getScrollOffset()[axis]
   if (start === target) return true
@@ -77,13 +83,23 @@ export async function moveScrollOffset(
 }
 
 /**
- * A `ScrollView` scrolls by its `panGestureRecognizer`. With it disabled,
- * drags don't scroll it, on iOS and Android alike. `ListView` has no such
- * recognizer.
+ * A `ScrollView` scrolls by its `panGestureRecognizer`. While it's disabled or
+ * disposed, drags don't scroll it, on iOS and Android alike. `ListView` has no
+ * such recognizer.
  */
 function isDragEnabled(view: ScrollEvents): boolean {
-  if (!('panGestureRecognizer' in view)) return true
-  return (view.panGestureRecognizer as { isEnabled: boolean }).isEnabled
+  const pan = getScrollPan(view)
+  return pan == null || (pan.isEnabled && !pan.testOnly_isDisposed)
+}
+
+/** A drag starts only if the pan's `gestureRecognizerShouldBegin` allows it. */
+function canBeginDrag(view: ScrollEvents): boolean {
+  const pan = getScrollPan(view)
+  return pan?.gestureRecognizerShouldBegin?.(pan, view) !== false
+}
+
+function getScrollPan(view: ScrollEvents): ScrollPan | undefined {
+  return 'panGestureRecognizer' in view ? (view.panGestureRecognizer as ScrollPan) : undefined
 }
 
 function getScrollView(element: TestInstance): ScrollEvents {

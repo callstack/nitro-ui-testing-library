@@ -142,7 +142,7 @@ await userEvent.scrollTo(view, { y: 0, steps: 1 }) // one event at 0
 
 The other axis stays where it is. If the offset doesn't change, no event is emitted.
 
-`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches, or when a `ScrollView`'s `panGestureRecognizer` is disabled (`isEnabled = false`), which stops drags from scrolling on a device. Disabling it during the drag stops the scroll there.
+`scrollTo()` does nothing when `isUserInteractionEnabled={false}` blocks touches, or when a `ScrollView`'s `panGestureRecognizer` is disabled (`isEnabled = false`), disposed, or its `gestureRecognizerShouldBegin` returns `false`, which stops drags from scrolling on a device. Disabling or disposing it during the drag stops the scroll there.
 
 :::note Offsets aren't clamped
 

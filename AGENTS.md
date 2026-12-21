@@ -307,8 +307,9 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   `onScroll` callback). A `List` accepts only the axis its `horizontal` prop
   sets. Offsets aren't clamped, since there's no layout, and every list row
   stays rendered whatever the offset. A `ScrollView` whose
-  `panGestureRecognizer` is disabled doesn't scroll, as drags don't on a
-  device.
+  `panGestureRecognizer` is disabled or disposed, or whose
+  `gestureRecognizerShouldBegin` returns `false` when the drag starts,
+  doesn't scroll, as drags don't on a device.
 - `pullToRefresh` (`pull-to-refresh.ts`) scrolls a vertical `List` back to the
   top, overscrolls it to `-distance`, calls `refreshControl.onRefresh` through
   the fake list (`testOnly_emitRefresh`), then springs back to 0. Unlike

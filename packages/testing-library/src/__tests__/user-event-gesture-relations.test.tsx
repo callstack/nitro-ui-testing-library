@@ -354,3 +354,25 @@ test('recognizer states are back to Possible after the tap', async () => {
     GestureRecognizerState.Possible,
   ])
 })
+
+test('a tap waiting for a double tap is cancelled when a touch-up handler disables it', async () => {
+  const log: string[] = []
+  const double = createTap(log, 'double', 2)
+  const inner = createTap(log, 'inner')
+  inner.shouldRequireFailureOf = (_inner, other) => other === double
+  const outer = createTap(log, 'outer')
+  outer.shouldRecognizeSimultaneouslyWith = () => true
+  outer.onTap = () => {
+    log.push('outer')
+    inner.isEnabled = false
+  }
+  await render(
+    <View gestureRecognizers={[outer]}>
+      <Text gestureRecognizers={[inner, double]}>Tap me</Text>
+    </View>,
+  )
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['outer'])
+})

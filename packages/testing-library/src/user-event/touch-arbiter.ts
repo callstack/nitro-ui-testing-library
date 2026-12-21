@@ -119,9 +119,7 @@ export async function runTouch(
 
     // Touch up. A recognizer that a handler turned off, disposed or unmounted
     // during the touch is cancelled before the others decide.
-    for (const participant of participants) {
-      if (isCancelled(participant)) fail(participant)
-    }
+    cancelChanged()
 
     for (const participant of participants) {
       const { role, phase } = participant
@@ -137,7 +135,9 @@ export async function runTouch(
 
     await runNotifications()
 
-    // The double-tap timeout passes.
+    // The double-tap timeout passes. Touch-up handlers can have changed the
+    // recognizers that are still waiting.
+    cancelChanged()
     for (const participant of participants) {
       if (participant.role === 'fails-later' && isUndecided(participant)) fail(participant)
     }
@@ -152,6 +152,12 @@ export async function runTouch(
     for (const { recognizer } of participants) {
       recognizer.state = GestureState.Possible
       recognizer.numberOfTouches = 0
+    }
+  }
+
+  function cancelChanged() {
+    for (const participant of participants) {
+      if (isCancelled(participant)) fail(participant)
     }
   }
 

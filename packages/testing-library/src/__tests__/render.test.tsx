@@ -120,6 +120,22 @@ test('useWindowScene sees an active scene that opened with no URLs', async () =>
   expect(seen).toEqual(['foreground-active', []])
 })
 
+test("one test's changes to the window scene's arrays don't reach the next render", async () => {
+  const seen: unknown[] = []
+  function Scene() {
+    const scene = useWindowScene()
+    seen.push([...scene.initialURLs])
+    scene.initialURLs.push('app://changed')
+    return <View />
+  }
+
+  await render(<Scene />)
+  await cleanup()
+  await render(<Scene />)
+
+  expect(seen).toEqual([[], []])
+})
+
 test('cleanup unmounts and resets screen', async () => {
   const onUnmount = jest.fn()
   function Tracked() {

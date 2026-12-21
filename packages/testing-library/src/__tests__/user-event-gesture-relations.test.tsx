@@ -205,6 +205,50 @@ test('a pan the finger touches fails when the tap ends, so a tap waiting for it 
   expect(log).toEqual(['tap'])
 })
 
+test("a press waiting for its ancestor's pan begins and ends once the pan fails", async () => {
+  const log: string[] = []
+  const pan = new PanGestureRecognizer()
+  const press = createPress(log, 'press')
+  press.shouldRequireFailureOf = (_press, other) => other === pan
+  await render(
+    <View gestureRecognizers={[pan]}>
+      <Text gestureRecognizers={[press]}>Tap me</Text>
+    </View>,
+  )
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['press:Began', 'press:Ended'])
+})
+
+test("a press waiting for a view's pan begins and ends once the pan fails", async () => {
+  const log: string[] = []
+  const pan = new PanGestureRecognizer()
+  const press = createPress(log, 'press')
+  press.shouldRequireFailureOf = (_press, other) => other === pan
+  await render(
+    <View gestureRecognizers={[press]}>
+      <Text gestureRecognizers={[pan]}>Tap me</Text>
+    </View>,
+  )
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['press:Began', 'press:Ended'])
+})
+
+test('a press waiting for a double tap begins and ends once the double tap fails', async () => {
+  const log: string[] = []
+  const double = createTap(log, 'double', 2)
+  const press = createPress(log, 'press')
+  press.shouldRequireFailureOf = (_press, other) => other === double
+  await render(<Text gestureRecognizers={[press, double]}>Tap me</Text>)
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['press:Began', 'press:Ended'])
+})
+
 test('disabled recognizers take no part in relations', async () => {
   const log: string[] = []
   const outer = createTap(log, 'outer')
@@ -313,6 +357,36 @@ test("a press whose own view its handler unmounts is cancelled, so it doesn't en
   await userEvent.tap(screen.getByText('Tap me'))
 
   expect(log).toEqual(['inner:Began'])
+})
+
+test('a press that its own handler disables after it begins is cancelled', async () => {
+  const log: string[] = []
+  const press = createPress(log, 'press')
+  const onLongPress = press.onLongPress
+  press.onLongPress = (event, view) => {
+    onLongPress?.(event, view)
+    press.isEnabled = false
+  }
+  await render(<Text gestureRecognizers={[press]}>Tap me</Text>)
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['press:Began', 'press:Cancelled'])
+})
+
+test('a press that a handler disposes after it begins is cancelled', async () => {
+  const log: string[] = []
+  const press = createPress(log, 'press')
+  const onLongPress = press.onLongPress
+  press.onLongPress = (event, view) => {
+    onLongPress?.(event, view)
+    if (event.state === GestureRecognizerState.Began) press.dispose()
+  }
+  await render(<Text gestureRecognizers={[press]}>Tap me</Text>)
+
+  await userEvent.tap(screen.getByText('Tap me'))
+
+  expect(log).toEqual(['press:Began', 'press:Cancelled'])
 })
 
 test('taps that wait for each other never recognize', async () => {

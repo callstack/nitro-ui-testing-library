@@ -54,7 +54,7 @@ export type Touch = {
 
 type GestureRelation = (recognizer: never, other: unknown) => boolean
 
-type Phase = 'possible' | 'waiting' | 'began' | 'ended' | 'failed'
+type Phase = 'possible' | 'waiting' | 'began' | 'ended' | 'cancelled' | 'failed'
 
 export type Participant = {
   recognizer: TouchRecognizer
@@ -69,11 +69,15 @@ export type Participant = {
 
 type RelationAnswers = { together?: boolean; waits?: boolean }
 
+/** A handler call, with the state the recognizer had when it was queued. */
+type Notification = { participant: Participant; state: number }
+
 const STATE_BY_PHASE: Record<Phase, number> = {
   possible: GestureState.Possible,
   waiting: GestureState.Possible,
   began: GestureState.Began,
   ended: GestureState.Ended,
+  cancelled: GestureState.Cancelled,
   failed: GestureState.Failed,
 }
 
@@ -84,8 +88,10 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  * - On touch down, long presses that need no hold begin, innermost first.
  * - On touch up, presses end, taps recognize, innermost first, and the other
  *   recognizers fail. A recognizer a handler disabled, disposed or unmounted
- *   by then is cancelled and fails too. Taps needing more taps fail after the
- *   touch.
+ *   by then is cancelled: one that began gets `Cancelled`, unless its view is
+ *   gone, and the others fail. Taps needing more taps fail after the touch.
+ * - A press still waiting when the touch ends begins and ends as soon as the
+ *   recognizers it waits for fail, even after the double-tap timeout.
  * - A recognizer that's ready fails while one it can't run with is active,
  *   and waits while one it requires to fail is still undecided. Once the
  *   arbiter lets it begin, it asks `gestureRecognizerShouldBegin`. A waiting
@@ -96,7 +102,8 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  * - A requires B to fail when A's `shouldRequireFailureOf(B)` or B's
  *   `shouldBeRequiredToFailBy(A)` returns `true`.
  *
- * `notify` calls a recognized recognizer's handler, its state already set.
+ * `notify` calls a recognizer's handler, its state set to the one it had
+ * when the handler was queued.
  * Handlers run in order at the end of each phase, inside `act()`. A tap that
  * waits for a double tap recognizes right after the touch, not after the
  * double-tap timeout.
@@ -106,7 +113,7 @@ export async function runTouch(
   notify: (recognizer: TouchRecognizer, view: unknown) => void,
 ): Promise<void> {
   const relations = new Map<TouchRecognizer, Map<TouchRecognizer, RelationAnswers>>()
-  const notifications: Participant[] = []
+  const notifications: Notification[] = []
 
   for (const participant of participants) participant.recognizer.numberOfTouches = 1
   try {
@@ -125,14 +132,19 @@ export async function runTouch(
       const { role, phase } = participant
       if (role === 'press' && phase === 'began') {
         setPhase(participant, 'ended')
-        notifications.push(participant)
+        queue(participant)
       } else if (role === 'tap' && phase === 'possible') {
         attempt(participant)
+      } else if (role === 'press' && phase === 'waiting') {
+        // Decided once the recognizers it waits for are.
       } else if (role !== 'fails-later' && isUndecided(participant)) {
         fail(participant)
       }
     }
 
+    // Presses that began after their turn in the loop, once the recognizers
+    // they waited for failed.
+    endPresses()
     await runNotifications()
 
     // The double-tap timeout passes. Touch-up handlers can have changed the
@@ -147,6 +159,7 @@ export async function runTouch(
       if (isUndecided(participant)) setPhase(participant, 'failed')
     }
 
+    endPresses()
     await runNotifications()
   } finally {
     for (const { recognizer } of participants) {
@@ -157,8 +170,28 @@ export async function runTouch(
 
   function cancelChanged() {
     for (const participant of participants) {
-      if (isCancelled(participant)) fail(participant)
+      if (!isCancelled(participant)) continue
+      if (participant.phase === 'began' && isMounted(participant.host)) {
+        setPhase(participant, 'cancelled')
+        queue(participant)
+        retryWaiting()
+      } else {
+        fail(participant)
+      }
     }
+  }
+
+  function endPresses() {
+    for (const participant of participants) {
+      if (participant.role === 'press' && participant.phase === 'began') {
+        setPhase(participant, 'ended')
+        queue(participant)
+      }
+    }
+  }
+
+  function queue(participant: Participant) {
+    notifications.push({ participant, state: participant.recognizer.state })
   }
 
   /** A recognizer is ready to leave `possible`. */
@@ -181,14 +214,14 @@ export async function runTouch(
     }
 
     setPhase(participant, participant.role === 'press' ? 'began' : 'ended')
-    notifications.push(participant)
+    queue(participant)
     recognized(participant)
   }
 
   function decide(candidate: Participant): 'begin' | 'wait' | 'fail' {
     let waits = false
     for (const other of participants) {
-      if (other === candidate || other.phase === 'failed' || !other.recognizer.isEnabled) continue
+      if (other === candidate || isFinished(other) || !other.recognizer.isEnabled) continue
       if (requiresFailure(candidate, other)) {
         if (isUndecided(other)) waits = true
         else return 'fail'
@@ -253,14 +286,20 @@ export async function runTouch(
   }
 
   async function runNotifications() {
-    for (const participant of notifications.splice(0)) {
+    for (const { participant, state } of notifications.splice(0)) {
       if (!participant.notifies) continue
-      // Native code ignores what handlers return. Passing a returned promise
-      // to `act()` would wait for it, deadlocking when it settles only after
-      // the gesture, e.g. an async submit the test resolves later.
-      await act(() => {
-        notify(participant.recognizer, participant.view)
-      })
+      const { recognizer, view } = participant
+      recognizer.state = state
+      try {
+        // Native code ignores what handlers return. Passing a returned promise
+        // to `act()` would wait for it, deadlocking when it settles only after
+        // the gesture, e.g. an async submit the test resolves later.
+        await act(() => {
+          notify(recognizer, view)
+        })
+      } finally {
+        recognizer.state = STATE_BY_PHASE[participant.phase]
+      }
     }
   }
 }
@@ -337,8 +376,13 @@ function setPhase(participant: Participant, phase: Phase) {
  */
 function isCancelled(participant: Participant): boolean {
   const { phase, recognizer, host } = participant
-  if (phase === 'failed' || phase === 'ended') return false
+  if (isFinished(participant) || phase === 'ended') return false
   return !recognizer.isEnabled || recognizer.testOnly_isDisposed === true || !isMounted(host)
+}
+
+/** A recognizer that failed or was cancelled, so it takes no more part. */
+function isFinished(participant: Participant): boolean {
+  return participant.phase === 'failed' || participant.phase === 'cancelled'
 }
 
 function isUndecided(participant: Participant): boolean {

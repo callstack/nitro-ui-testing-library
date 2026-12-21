@@ -1,8 +1,8 @@
 // Plain JS stand-ins for NitroUI's native gesture recognizers. Unlike native
 // stubs, they keep the properties apps assign (`onTap`, `isEnabled`, ...), so
 // events can find and call the handlers. They also keep the gesture relations
-// (`shouldRecognizeSimultaneouslyWith`, ...), but `tap` doesn't consult them:
-// it runs the deepest accepting recognizer alone.
+// (`shouldRecognizeSimultaneouslyWith`, ...), which `tap` asks
+// (`user-event/touch-arbiter.ts`).
 
 // Mirrors `GestureRecognizerState` in nitro-ui-renderer. Kept local so this
 // module loads before NitroUI does.

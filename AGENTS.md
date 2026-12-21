@@ -293,12 +293,23 @@ path. There's
 no `userEvent.setup()` either, since there's no state or option to keep.
 
 - `tap` runs the recognizers a touch
-  would reach (`dispatch-gesture.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
+  would reach (`touch-arbiter.ts`, with hit testing in `hit-test.ts`): from the `gestureRecognizers` prop, or attached
   with `setGestureRecognizers()` through a ref (`helpers/native-view.ts`
-  records them). The deepest accepting recognizer wins, and gesture relations
-  (`shouldRecognizeSimultaneouslyWith`, ...) aren't consulted. Disposed ones count as
+  records them). Every enabled recognizer on the element and its ancestors,
+  plus each enclosing `ScrollView`'s `panGestureRecognizer`, takes part, and
+  `runTouch` decides between them with UIKit's rules, which NitroUI's Android
+  `TouchArbiter` copies: gestures are exclusive, a long press with no hold
+  begins on touch down and taps recognize on touch up, innermost first, and
+  the gesture relations (`shouldRecognizeSimultaneouslyWith`,
+  `shouldRequireFailureOf`, `shouldBeRequiredToFailBy`) let two run together
+  or make one wait for another to fail. Recognizers that a quick tap can't
+  complete (pans, double taps, held long presses) fail when the touch ends,
+  so relations can name them. A tap waiting for a double tap recognizes
+  right away, not after the double-tap timeout. NitroUI's
+  `GestureRelationsTest.kt` is the reference for the expected outcomes.
+  Disposed ones count as
   detached, as on a device (`dispose()` detaches them). Disabled ones and ones
-  whose `gestureRecognizerShouldBegin` returns `false` are skipped, and
+  whose `gestureRecognizerShouldBegin` returns `false` take no part, and
   `isUserInteractionEnabled={false}` sends the touch to the view below. It
   throws when no recognizer for the gesture exists at all, since that's almost
   always a test mistake, but does nothing when one exists and can't run.

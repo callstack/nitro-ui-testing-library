@@ -44,7 +44,7 @@ Only the latest NitroUI release is supported, currently `nitro-ui-renderer` 0.7.
 
 - [Introduction](https://oss.callstack.com/nitro-ui-testing-library/docs/start/intro): how it compares to end-to-end tests
 - [API reference](https://oss.callstack.com/nitro-ui-testing-library/docs/api): [`render`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/render), [queries](https://oss.callstack.com/nitro-ui-testing-library/docs/api/queries), [matchers](https://oss.callstack.com/nitro-ui-testing-library/docs/api/matchers), [`userEvent`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/user-event) and [`device`](https://oss.callstack.com/nitro-ui-testing-library/docs/api/device)
-- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Testing lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
+- [How to query](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/how-to-query), [Testing lists](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-lists), [Limitations](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/limitations), [Troubleshooting](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/troubleshooting) and [FAQ](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/faq)
 - [Testing environment](https://oss.callstack.com/nitro-ui-testing-library/docs/advanced/testing-env) and [Understanding act](https://oss.callstack.com/nitro-ui-testing-library/docs/advanced/understanding-act): what's simulated and how updates are flushed
 - [Cookbook](https://oss.callstack.com/nitro-ui-testing-library/cookbook/): recipes for async events, custom render, keyboard, safe area and dark mode
 
@@ -59,7 +59,7 @@ bun run validate   # format, lint, typecheck, tests, the example app and the doc
 bun run docs:dev   # the documentation site, from website/
 ```
 
-See [`AGENTS.md`](https://github.com/callstack/nitro-ui-testing-library/blob/main/AGENTS.md) for more on the repo's setup.
+See [`AGENTS.md`](https://github.com/callstack/nitro-ui-testing-library/blob/main/AGENTS.md) for more on the repo's setup, and the [roadmap](https://github.com/callstack/nitro-ui-testing-library/blob/main/ROADMAP.md) for what's planned.
 
 ## License
 

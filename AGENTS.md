@@ -45,6 +45,11 @@ This repository is being ported, step by step, from the proof of concept at
 Treat the POC as read-only reference: port code here deliberately, in small
 reviewed steps, rather than copying it wholesale.
 
+`ROADMAP.md` lists what's done, planned, blocked and left out on purpose, and
+the website's Limitations page (`website/docs/docs/guides/limitations.mdx`)
+lists how tests differ from a device. Update both in the same change whenever
+a feature lands, a gap is found or a decision is made.
+
 ## Supported versions
 
 - **NitroUI:** only the latest `nitro-ui-renderer` release is tested and
@@ -342,8 +347,8 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   them after each test. A `safeAreaInsets` value replaces the default insets,
   so unset edges are 0.
 - Not simulated yet: hardware key presses (`addOnKeyPressedListener`),
-  presenting view controllers, opening URLs and scene or application state
-  changes (`WindowScene`, `Application.state`).
+  presenting view controllers, opening URLs and scene activation state
+  changes (`WindowScene`). NitroUI has no app-wide activation state.
 
 ## Conventions
 

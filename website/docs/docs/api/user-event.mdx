@@ -28,10 +28,12 @@ All `userEvent` methods are async and run their updates inside [`act()`](/docs/a
 tap(element: TestInstance): Promise<void>
 ```
 
-Taps `element` once with one finger. It runs the recognizer a real tap would: the closest one on `element` or an ancestor that's either:
+Taps `element` once with one finger. It runs the recognizers a real tap would, on `element` and its ancestors:
 
-- a `TapGestureRecognizer` that needs one tap and one touch, or
-- a `LongPressGestureRecognizer` with `minimumPressDuration = 0`, NitroUI's documented pressable pattern. It gets the `Began` and then the `Ended` state.
+- a `TapGestureRecognizer` that needs one tap and one touch gets the `Ended` state,
+- a `LongPressGestureRecognizer` with `minimumPressDuration = 0`, NitroUI's documented pressable pattern, gets the `Began` and then the `Ended` state.
+
+When several could run, `tap()` decides like NitroUI does on iOS and Android. Gestures are exclusive: the innermost one wins, except that a long press with no hold begins on touch down, before any tap recognizes on touch up, so it wins over taps inside it. [Gesture relations](#gesture-relations) change that.
 
 Recognizers can come from the `gestureRecognizers` prop or from `setGestureRecognizers()` on a view's ref.
 
@@ -65,12 +67,23 @@ test('calls onPress when tapped', async () => {
 
 Like on a device, a tap does nothing when the recognizer can't run:
 
-- disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`,
+- disabled recognizers are skipped, and so are ones whose `gestureRecognizerShouldBegin` returns `false`, which lets the next one win,
+- a recognizer that loses to another one, as described above, doesn't run,
 - `isUserInteractionEnabled={false}` on the element or an ancestor blocks the touch, which goes to the view below instead.
 
 `tap()` throws when `element` and its ancestors have no recognizer a tap could trigger at all. That's almost always a mistake in the test, like querying the wrong element. Disposed recognizers count as detached, as on a device, so `tap()` ignores them.
 
-`tap()` doesn't trigger double taps, or long presses that need a hold. It runs only the deepest recognizer that accepts the tap and ignores gesture relations (`shouldRecognizeSimultaneouslyWith`, `shouldRequireFailureOf` and `shouldBeRequiredToFailBy`).
+`tap()` doesn't trigger double taps, or long presses that need a hold.
+
+### Gesture relations {#gesture-relations}
+
+`tap()` asks the relations NitroUI's recognizers have, as a device does:
+
+- **`shouldRecognizeSimultaneouslyWith`**: when either recognizer returns `true`, both run, innermost first. For example, a card's tap that also runs when a button inside it is tapped.
+- **`shouldRequireFailureOf`**: a recognizer that returns `true` for another one waits for it to fail. If the other one recognizes, the waiting one fails. A button's tap that requires its card's tap to fail loses to it.
+- **`shouldBeRequiredToFailBy`**: the same, set from the other recognizer.
+
+The `other` recognizer can be one that a tap never completes, such as a double tap, a pan or a `ScrollView`'s `panGestureRecognizer`. Those fail when the tap ends, so a recognizer waiting for them runs. A single tap that waits for a double tap runs right after `tap()`, not after the double-tap timeout as on a device. Each relation is asked once per pair in a tap.
 
 ## `type()` {#type}
 

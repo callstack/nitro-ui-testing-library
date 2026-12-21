@@ -21,7 +21,7 @@ Check what your components pass to `layout` and `style`, and check how it looks 
 
 ## Gestures
 
-- **Taps run one recognizer.** [`tap`](/docs/api/user-event#tap) runs the deepest recognizer that accepts the touch, and ignores gesture relations (`shouldRecognizeSimultaneouslyWith`, `shouldRequireFailureOf` and `shouldBeRequiredToFailBy`). A tap that a relation would cancel or share on a device still runs here.
+- **No double-tap timeout.** [`tap`](/docs/api/user-event#tap) follows [gesture relations](/docs/api/user-event#gesture-relations), but a single tap that waits for a double tap to fail runs right away instead of after the timeout.
 - **No long press with a hold.** A `LongPressGestureRecognizer` runs on `tap` only when `minimumPressDuration` is 0.
 - **No pans or drags.** `PanGestureRecognizer` can be created and attached, but nothing runs it. [`scrollTo`](/docs/api/user-event#scrollto) and [`pullToRefresh`](/docs/api/user-event#pulltorefresh) scroll by calling the scroll handlers directly.
 - **The `gestureRecognizers` prop isn't checked.** Attaching a `ScrollView`'s `panGestureRecognizer` to another view throws through `setGestureRecognizers()`, as on a device, but not through the prop.

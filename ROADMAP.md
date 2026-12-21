@@ -159,7 +159,7 @@ wait for `testID`?
 | [More `type` keys](#more-type-keys)               | 🟡     |                                            |
 | [Long press with a hold](#long-press-with-a-hold) | 🔧     |                                            |
 | [Pan](#pan)                                       | 🔧     |                                            |
-| [Gesture relations](#gesture-relations)           | 🔧     | `tap` runs the deepest recognizer alone    |
+| [Gesture relations](#gesture-relations)           | ✅     | `tap` follows them; pan doesn't exist yet  |
 | [Hardware key presses](#hardware-key-presses)     | 🔧     |                                            |
 | `userEvent.setup()`                               | ➖     |                                            |
 | `press`                                           | ➖     | Use `tap`                                  |
@@ -182,7 +182,9 @@ wait for `testID`?
 
 - **Sketch:** `await userEvent.longPress(el, { duration: 600 })`.
 - **Needs:** run `LongPressGestureRecognizer` through its states (Began, then
-  Ended) after `minimumPressDuration`, using `dispatchGesture` for hit testing.
+  Ended) after `minimumPressDuration`, through `collectTouch` and `runTouch`
+  (`touch-arbiter.ts`), which already resolve relations for a held touch's
+  phases.
 - **Open:** wait in real time, or advance fake timers like `waitFor`? Should a
   hold shorter than `minimumPressDuration` fall through to a tap?
 
@@ -193,20 +195,21 @@ wait for `testID`?
   `translation()` and `velocity()` on `FakePanGestureRecognizer` reporting the
   simulated finger.
 - **Open:** how to set the release velocity. Whether a pan inside a
-  `ScrollView` scrolls it, which needs [gesture relations](#gesture-relations)
-  first.
+  `ScrollView` scrolls it. [Gesture relations](#gesture-relations) decide
+  that: `runTouch` would need a moving phase where the scroll view's pan can
+  begin.
 
 ### Gesture relations
 
 Apps can set `shouldRecognizeSimultaneouslyWith`, `shouldRequireFailureOf` and
 `shouldBeRequiredToFailBy` on recognizers, often comparing `other` with a
-`ScrollView`'s `panGestureRecognizer`. The fakes keep them, but `tap` ignores
-them and runs only the deepest accepting recognizer.
+`ScrollView`'s `panGestureRecognizer`. `tap` follows them (`touch-arbiter.ts`),
+with UIKit's rules as NitroUI's Android `TouchArbiter` copies them, and its
+expected outcomes come from NitroUI's `GestureRelationsTest.kt`.
 
-- **Needs:** a model of which recognizers compete for one touch, and in what
-  order UIKit and Android resolve them.
-- **Open:** is it worth it before pan exists? A tap rarely competes with
-  another recognizer in a way relations decide.
+- **Left:** a single tap waiting for a double tap runs without the double-tap
+  timeout. Relations that only matter while the finger moves wait for
+  [pan](#pan).
 
 ### Hardware key presses
 

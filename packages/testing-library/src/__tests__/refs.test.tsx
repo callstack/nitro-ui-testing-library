@@ -70,6 +70,24 @@ test('ScrollView refs keep one pan gesture recognizer, for gesture relations', a
   expect(pan.isEnabled).toBe(false)
 })
 
+test("a ScrollView's pan gesture recognizer can't be attached to a view", async () => {
+  const scrollRef = createRef<ScrollViewRef>()
+  const viewRef = createRef<ViewRef>()
+  await render(
+    <ScrollView ref={scrollRef}>
+      <View ref={viewRef} />
+    </ScrollView>,
+  )
+  const pan = scrollRef.current!.panGestureRecognizer
+
+  expect(() => viewRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
+  expect(() => scrollRef.current!.setGestureRecognizers([pan])).toThrow(
+    "A scroll view's panGestureRecognizer cannot be attached to a view.",
+  )
+})
+
 test("NitroUI's own TextInput checks run", async () => {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   await render(<TextInput placeholder="Note" />)

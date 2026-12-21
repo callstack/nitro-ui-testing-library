@@ -71,9 +71,19 @@ export async function moveScrollOffset(
     return (
       isMounted(element) &&
       element.refValue === view &&
-      (!requiresTouch || !isTouchBlocked(element))
+      (!requiresTouch || (!isTouchBlocked(element) && isDragEnabled(view)))
     )
   }
+}
+
+/**
+ * A `ScrollView` scrolls by its `panGestureRecognizer`. With it disabled,
+ * drags don't scroll it, on iOS and Android alike. `ListView` has no such
+ * recognizer.
+ */
+function isDragEnabled(view: ScrollEvents): boolean {
+  if (!('panGestureRecognizer' in view)) return true
+  return (view.panGestureRecognizer as { isEnabled: boolean }).isEnabled
 }
 
 function getScrollView(element: TestInstance): ScrollEvents {

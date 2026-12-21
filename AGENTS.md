@@ -219,6 +219,9 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   get a native view (`helpers/native-view.ts`) that keeps assigned values and
   gesture recognizers. `ScrollView` refs keep one fake
   `panGestureRecognizer`, so apps can compare it in gesture relations.
+  Passing it to `setGestureRecognizers()` throws, as on a device. The
+  `gestureRecognizers` prop can't be checked, since test-renderer never runs
+  NitroUI's prop setters.
 - It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`), which
   renders NitroUI's own `RootProviders` from `nitro-ui-renderer/testing`, the
   entry point NitroUI keeps for test renderers. It passes a view controller
@@ -303,7 +306,9 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   `steps` scroll events (`helpers/scroll-events.ts` keeps the offset and the
   `onScroll` callback). A `List` accepts only the axis its `horizontal` prop
   sets. Offsets aren't clamped, since there's no layout, and every list row
-  stays rendered whatever the offset.
+  stays rendered whatever the offset. A `ScrollView` whose
+  `panGestureRecognizer` is disabled doesn't scroll, as drags don't on a
+  device.
 - `pullToRefresh` (`pull-to-refresh.ts`) scrolls a vertical `List` back to the
   top, overscrolls it to `-distance`, calls `refreshControl.onRefresh` through
   the fake list (`testOnly_emitRefresh`), then springs back to 0. Unlike

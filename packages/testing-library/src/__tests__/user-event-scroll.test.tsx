@@ -1,5 +1,5 @@
-import { ScrollView, Text, View } from 'nitro-ui-renderer'
-import { useState } from 'react'
+import { ScrollView, type ScrollViewRef, Text, View } from 'nitro-ui-renderer'
+import { createRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
 
@@ -100,6 +100,41 @@ test('does nothing when touches are blocked', async () => {
   await userEvent.scrollTo(screen.getByText('Scroll content').parent!, { y: 10 })
 
   expect(onScroll).not.toHaveBeenCalled()
+})
+
+test('does nothing while the ScrollView pan gesture recognizer is disabled', async () => {
+  const offsets: number[] = []
+  const ref = createRef<ScrollViewRef>()
+  await render(
+    <ScrollView ref={ref} onScroll={({ contentOffset }) => offsets.push(contentOffset.y)} />,
+  )
+  const pan = ref.current!.panGestureRecognizer
+
+  pan.isEnabled = false
+  await userEvent.scrollTo(screen.root!, { y: 120 })
+  expect(offsets).toEqual([])
+
+  pan.isEnabled = true
+  await userEvent.scrollTo(screen.root!, { y: 120 })
+  expect(offsets).toEqual([40, 80, 120])
+})
+
+test('stops scrolling when the pan gesture recognizer is disabled mid-drag', async () => {
+  const offsets: number[] = []
+  const ref = createRef<ScrollViewRef>()
+  await render(
+    <ScrollView
+      ref={ref}
+      onScroll={({ contentOffset }) => {
+        offsets.push(contentOffset.y)
+        ref.current!.panGestureRecognizer.isEnabled = false
+      }}
+    />,
+  )
+
+  await userEvent.scrollTo(screen.root!, { y: 120 })
+
+  expect(offsets).toEqual([40])
 })
 
 test('throws for elements other than List and ScrollView', async () => {

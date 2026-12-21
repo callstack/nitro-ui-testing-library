@@ -103,7 +103,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "nitro-ui-renderer": ">=0.6.0",
+    "nitro-ui-renderer": ">=0.7.0",
     "react": "^19.3.0"
   }
 }

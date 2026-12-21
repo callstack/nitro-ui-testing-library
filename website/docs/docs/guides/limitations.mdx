@@ -50,6 +50,11 @@ See [Testing Lists](/docs/guides/testing-lists).
 - **Presenting view controllers.** `present` and `dismiss` do nothing.
 - **`Screen` values.** `displayScale` and `brightness` aren't backed by the device. Don't compute layout from them in code you test, or mock them.
 
+## Native views
+
+- **Only `ScrollView`'s child rule is checked.** Like a device, `render` throws when a `ScrollView` has a child other than `ScrollViewContent`. Other native views' rules aren't checked yet.
+- **The check runs at the end of each `act()`.** `render`, `rerender`, `userEvent`, `device` and `waitFor` with fake timers run one. An update outside `act()`, such as one after a real-timer promise, fails at the next one instead of when it happens.
+
 ## Native modules
 
 Anything native beyond the parts above is a stub that accepts every call and does nothing:

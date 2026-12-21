@@ -3,6 +3,7 @@ import {
   LongPressGestureRecognizer,
   PanGestureRecognizer,
   ScrollView,
+  ScrollViewContent,
   type ScrollViewRef,
   TapGestureRecognizer,
   Text,
@@ -178,7 +179,9 @@ test("relations are asked with the scroll view's pan, which fails when the tap e
   }
   await render(
     <ScrollView ref={ref}>
-      <Text gestureRecognizers={[tap]}>Tap me</Text>
+      <ScrollViewContent>
+        <Text gestureRecognizers={[tap]}>Tap me</Text>
+      </ScrollViewContent>
     </ScrollView>,
   )
 

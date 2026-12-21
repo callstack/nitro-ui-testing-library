@@ -245,6 +245,16 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   attaches to the list in data order (`attachContainer`), and `List` portals
   the row into it. The fake list passes the container itself as the cell's
   content view, since `List` only hands it on to `createPortal`.
+- It checks the native child rules a device enforces, which test-renderer
+  doesn't: a `ScrollView` accepts only `ScrollViewContent` children, on iOS
+  and Android, and the check throws Android's message. test-renderer has no
+  append hook, so `act()` (`src/act.ts`) scans the mounted trees
+  (`helpers/native-children.ts`) after every update it wraps: `render`,
+  `rerender`, `userEvent`, `device` and fake-timer `waitFor`. Updates outside
+  `act()` are caught at the next one. Like the device, it doesn't count the
+  `ScrollViewContent` children, and an empty `ScrollView` is fine. A tree is
+  reported once, until `rerender()` renders it again, so one mistake doesn't
+  fail every later step of the test.
 - A portal container is a `TestInstance` in the tree, so the tree is
   `ListView > ListCell > row`, in data order, and `within(cell)` scopes
   queries to one row. `ListCell` has no props (React never changes a

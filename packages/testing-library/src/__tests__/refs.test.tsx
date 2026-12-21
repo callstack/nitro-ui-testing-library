@@ -1,6 +1,7 @@
 import {
   AnimationCurve,
   ScrollView,
+  ScrollViewContent,
   type ScrollViewRef,
   TextInput,
   type TextInputRef,
@@ -76,8 +77,10 @@ test("a ScrollView's pan gesture recognizer can't be attached to a view", async 
   const inputRef = createRef<TextInputRef>()
   await render(
     <ScrollView ref={scrollRef}>
-      <View ref={viewRef} />
-      <TextInput ref={inputRef} />
+      <ScrollViewContent>
+        <View ref={viewRef} />
+        <TextInput ref={inputRef} />
+      </ScrollViewContent>
     </ScrollView>,
   )
   const pan = scrollRef.current!.panGestureRecognizer

@@ -64,16 +64,28 @@ In order. Each links to its entry below.
 
 ## Rendering
 
-| Item                                     | Status | Notes                                                |
-| ---------------------------------------- | ------ | ---------------------------------------------------- |
-| `render` (async), `wrapper`, `rerender`  | ✅     |                                                      |
-| `render` option `device`                 | ✅     | Starting keyboard, insets, color scheme and size     |
-| `unmount`, `toJSON`, `container`, `root` | ✅     |                                                      |
-| `screen`, `within`, `act`, `cleanup`     | ✅     |                                                      |
-| Root providers                           | ✅     | Renderer, view controller and window scene stand-ins |
-| [Debugging output](#debugging-output)    | 🟡     |                                                      |
-| [`renderHook`](#renderhook)              | 🟡     |                                                      |
-| `render` option `createNodeMock`         | ➖     | Replaced by NitroUI ref values                       |
+| Item                                                  | Status | Notes                                                |
+| ----------------------------------------------------- | ------ | ---------------------------------------------------- |
+| `render` (async), `wrapper`, `rerender`               | ✅     |                                                      |
+| `render` option `device`                              | ✅     | Starting keyboard, insets, color scheme and size     |
+| `unmount`, `toJSON`, `container`, `root`              | ✅     |                                                      |
+| `screen`, `within`, `act`, `cleanup`                  | ✅     |                                                      |
+| Root providers                                        | ✅     | Renderer, view controller and window scene stand-ins |
+| `ScrollView` child check                              | ✅     | Throws, like a device, for non-`ScrollViewContent`   |
+| [Other native child rules](#other-native-child-rules) | 🟡     |                                                      |
+| [Debugging output](#debugging-output)                 | 🟡     |                                                      |
+| [`renderHook`](#renderhook)                           | 🟡     |                                                      |
+| `render` option `createNodeMock`                      | ➖     | Replaced by NitroUI ref values                       |
+
+### Other native child rules
+
+On iOS, NitroUI's native views also reject children they don't support
+(`AllowedChildrenType` in `View.swift`): `ListView`, `TextInput`, `ImageView`
+and `Label` take none.
+
+- **Needs:** check which of those React can actually produce (NitroUI's own
+  components may never pass children to them), then add the ones that can to
+  `helpers/native-children.ts`, with the device's message.
 
 ### Debugging output
 

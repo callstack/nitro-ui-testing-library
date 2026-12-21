@@ -62,8 +62,8 @@ reviewed steps, rather than copying it wholesale.
   which is fine because it never loads NitroUI.
 - **Bun:** the root `packageManager` pins the version CI and contributors
   use (1.5.0). Users' `bun test` also runs on older Bun: the Bun setup entry
-  skips the JSX snapshot serializers when `expect.addSnapshotSerializer`
-  throws, as it does before 1.5.0, so snapshots print as raw JSON there.
+  registers the JSX snapshot serializers only on Bun 1.5.0 or newer
+  (`Bun.semver`), so snapshots print as raw JSON on older Bun.
 - **test-renderer:** 1.3.3 or newer, for the portal container APIs and
   `flushSync` that `List` needs.
 - **Floor policy:** devDependencies always move to the version we test, and

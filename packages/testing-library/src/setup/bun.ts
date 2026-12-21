@@ -16,15 +16,15 @@ mock.module(nitroUIRuntimePath, () => ({}))
 
 register({ afterEach, expect })
 
-// Prints `toJSON()` snapshots as JSX, like Jest and Vitest. Bun's types
-// declare a narrower printer config than pretty-format's plugins expect, but
-// Bun passes them a full one. Bun before 1.5.0 throws "Not implemented" here,
-// so its snapshots stay raw JSON.
-try {
+// Prints `toJSON()` snapshots as JSX, like Jest and Vitest. Bun before 1.5.0
+// has no working `addSnapshotSerializer`, so its snapshots stay raw JSON.
+if (Bun.semver.satisfies(Bun.version, '>=1.5.0')) {
   for (const plugin of reactPlugins) {
+    // Bun's types declare a narrower printer config than pretty-format's
+    // plugins expect, but Bun passes them a full one.
     expect.addSnapshotSerializer(plugin as Parameters<typeof expect.addSnapshotSerializer>[0])
   }
-} catch {}
+}
 
 // Lets `waitFor` advance this runner's fake timers.
 setFakeTimersApi(jest)

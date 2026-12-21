@@ -1,0 +1,67 @@
+# Limitations
+
+Tests run your components' JavaScript without a device, so some things behave differently from the app on a phone. This page lists those differences, so you know when a passing test can still miss a bug, and what to do instead. For what's planned, see the [roadmap](https://github.com/callstack/nitro-ui-testing-library/blob/main/ROADMAP.md).
+
+## Not supported yet
+
+- **Navigation.** `nitro-ui-navigation` isn't supported, so screens that use a navigator can't be rendered. Test the screens' content as plain components, and navigation on a device or simulator.
+- **Queries by role, label, hint or test ID.** NitroUI has no accessibility props or `testID` yet, so there's no `*ByRole`, `*ByLabelText`, `*ByHintText` or `*ByTestId`, and no matchers like `toBeDisabled` or `toBeChecked`. Query by text, placeholder or display value; see [How to Query](/docs/guides/how-to-query).
+- **Hidden elements.** NitroUI has no way to hide a view from accessibility, so there's no `toBeVisible` and no `includeHiddenElements` option. Every rendered element can be queried.
+- **`screen.debug()`, `renderHook`, `waitForElementToBeRemoved`, `configure`.** To test a hook, render a small component that calls it.
+
+## Layout
+
+No layout is computed. The native layout engine doesn't run, so:
+
+- an element's `layout` prop holds what you passed, not its measured frame, and [`toHaveLayout`](/docs/api/matchers#tohavelayout) checks that prop;
+- content never overflows or gets clipped, and text isn't measured;
+- [`scrollTo`](/docs/api/user-event#scrollto) offsets aren't clamped to the content size.
+
+Check what your components pass to `layout` and `style`, and check how it looks on a device.
+
+## Gestures
+
+- **Taps run one recognizer.** [`tap`](/docs/api/user-event#tap) runs the deepest recognizer that accepts the touch, and ignores gesture relations (`shouldRecognizeSimultaneouslyWith`, `shouldRequireFailureOf` and `shouldBeRequiredToFailBy`). A tap that a relation would cancel or share on a device still runs here.
+- **No long press with a hold.** A `LongPressGestureRecognizer` runs on `tap` only when `minimumPressDuration` is 0.
+- **No pans or drags.** `PanGestureRecognizer` can be created and attached, but nothing runs it. [`scrollTo`](/docs/api/user-event#scrollto) and [`pullToRefresh`](/docs/api/user-event#pulltorefresh) scroll by calling the scroll handlers directly.
+- **The `gestureRecognizers` prop isn't checked.** Attaching a `ScrollView`'s `panGestureRecognizer` to another view throws through `setGestureRecognizers()`, as on a device, but not through the prop.
+- **No double taps.**
+
+## Lists
+
+- `List` renders a row for every item. There's no recycling or viewport, so rows that a device would render later, or never, are always in the tree.
+- `anchorItem`, `estimatedItemSize` and `contentPadding` have no layout effect.
+- The native refresh indicator isn't shown. [`pullToRefresh`](/docs/api/user-event#pulltorefresh) calls `onRefresh`, and checks only that the control exists and isn't already refreshing.
+
+See [Testing Lists](/docs/guides/testing-lists).
+
+## Text input
+
+- Focusing an input doesn't show the keyboard. Call [`device.setKeyboardInset`](/docs/api/device) to test keyboard layouts.
+- [`type`](/docs/api/user-event#type) supports `{Backspace}` and `{Enter}`. There are no arrow keys, select all, `clear` or `paste` yet.
+
+## The device and app lifecycle
+
+[`device`](/docs/api/device) simulates the keyboard inset, safe-area insets, color scheme and screen size. It doesn't simulate:
+
+- **Deep links.** `useWindowScene()` returns a scene that opened with no `initialURLs`, and `addOnOpenURLListener` listeners never run. Test your link handling as a plain function that takes a URL.
+- **Background and foreground.** The scene is always `'foreground-active'`, and `addOnActivationStateChangedListener` listeners never run.
+- **Hardware key presses** (`addOnKeyPressedListener`).
+- **Presenting view controllers.** `present` and `dismiss` do nothing.
+- **`Screen` values.** `displayScale` and `brightness` aren't backed by the device. Don't compute layout from them in code you test, or mock them.
+
+## Native modules
+
+Anything native beyond the parts above is a stub that accepts every call and does nothing:
+
+- **Animations** (`Animator`) don't run.
+- **Images** never load: `ImageLoader` can't resolve or fail, so loading and error states can't be reached through it.
+- **Networking** (`nitro-networking`) isn't faked. Mock it with your runner's module mocks.
+- Drawing, fonts and other native behavior don't run.
+
+A stub returns another stub, not a real value, so code that does math with a native value gets `NaN`. If a test depends on a native value, mock that module.
+
+## Next
+
+- [Testing Environment](/docs/advanced/testing-env): how the library runs NitroUI without a device.
+- [FAQ](/docs/guides/faq): what you can and can't test.

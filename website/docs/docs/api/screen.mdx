@@ -11,7 +11,7 @@ import { render, screen } from 'nitro-ui-testing-library'
 
 test('shows a greeting', async () => {
   await render(<Greeting name="Ada" />)
-  expect(screen.getByText('Hello, Ada')).toBeMounted()
+  expect(screen.getByText('Hello, Ada')).toBeInTheViewTree()
 })
 ```
 
@@ -47,7 +47,7 @@ Unmounts the rendered tree. Use it to test cleanup in effects, such as removed l
 ```tsx
 await render(<Clock />)
 await screen.unmount()
-expect(screen.queryByText(/\d+:\d+/)).not.toBeMounted()
+expect(screen.queryByText(/\d+:\d+/)).not.toBeInTheViewTree()
 ```
 
 :::note

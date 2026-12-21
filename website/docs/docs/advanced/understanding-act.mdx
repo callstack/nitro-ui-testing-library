@@ -25,7 +25,7 @@ test('updates when the store changes', async () => {
 
   await act(() => cartStore.addItem({ id: 1 }))
 
-  expect(screen.getByText('1')).toBeMounted()
+  expect(screen.getByText('1')).toBeInTheViewTree()
 })
 ```
 
@@ -37,7 +37,7 @@ React warns with `An update to X inside a test was not wrapped in act(...)` when
 
 ```tsx
 await userEvent.tap(screen.getByText('Sign in'))
-expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 ```
 
 `waitFor` turns the warning off while it waits, since updates then come from timers and promises, not from the test.

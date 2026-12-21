@@ -72,7 +72,7 @@ test('updates the screen through ScrollView onScroll', async () => {
 
   await userEvent.scrollTo(screen.root!, { y: -12 })
 
-  expect(screen.getByText('0, -12')).toBeMounted()
+  expect(screen.getByText('0, -12')).toBeInTheViewTree()
 })
 
 test('uses the latest scroll handler', async () => {

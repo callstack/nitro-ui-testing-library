@@ -7,7 +7,7 @@ These helpers wait for something asynchronous, such as a network request or a ti
 The [`findBy*` queries](/docs/api/queries#find-by) wait for an element to show up. They combine [`getBy*` queries](/docs/api/queries#get-by) with `waitFor`:
 
 ```tsx
-expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 ```
 
 They take `waitFor`'s options as their last argument:
@@ -53,7 +53,7 @@ afterEach(() => jest.useRealTimers())
 
 test('shows the content after loading', async () => {
   await render(<Loader delay={500} />)
-  expect(await screen.findByText('Loaded')).toBeMounted()
+  expect(await screen.findByText('Loaded')).toBeInTheViewTree()
 })
 ```
 

@@ -11,7 +11,7 @@ import { render, screen } from 'nitro-ui-testing-library'
 
 test('accessing queries', async () => {
   await render(<SignInForm />)
-  expect(screen.getByPlaceholderText('Email')).toBeMounted()
+  expect(screen.getByPlaceholderText('Email')).toBeInTheViewTree()
 })
 ```
 
@@ -57,7 +57,7 @@ queryByX(...): TestInstance | null
 Return the single matching element, or `null` when there are none. They throw when there's more than one match. Use them to check that an element isn't there:
 
 ```tsx
-expect(screen.queryByText('Keyboard shown')).not.toBeMounted()
+expect(screen.queryByText('Keyboard shown')).not.toBeInTheViewTree()
 ```
 
 ### `queryAllBy*` queries {#query-all-by}
@@ -80,7 +80,7 @@ findByX(
 Return a promise that resolves once a single matching element shows up. They retry `getBy*` with [`waitFor`](/docs/api/misc/async#waitfor) until it passes or times out (after 1000 ms by default). Use them for elements that appear after something asynchronous, like a network request:
 
 ```tsx
-expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 ```
 
 They work with real and fake timers.

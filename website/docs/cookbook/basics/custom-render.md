@@ -43,7 +43,7 @@ test('shows the items in the cart', async () => {
   const store = createStore({ cart: [{ id: 1, name: 'Coffee' }] })
   await renderWithProviders(<Cart />, { store })
 
-  expect(screen.getByText('Coffee')).toBeMounted()
+  expect(screen.getByText('Coffee')).toBeInTheViewTree()
 })
 ```
 

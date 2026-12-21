@@ -36,7 +36,7 @@ test('pulling to refresh updates the app', async () => {
 
   await userEvent.pullToRefresh(screen.getByText('Feed row').parent!.parent!)
 
-  expect(screen.getByText('Refreshing')).toBeMounted()
+  expect(screen.getByText('Refreshing')).toBeInTheViewTree()
 })
 
 test('uses the current refresh handler and stops after the control is removed', async () => {

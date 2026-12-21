@@ -10,11 +10,15 @@ import {
 } from './utils'
 
 /**
- * Passes when the element is part of the latest rendered tree. RNTL calls this
- * `toBeOnTheScreen`, but a mounted element may still be off screen.
+ * Passes when the element is part of the view tree of the latest render. RNTL
+ * calls this `toBeOnTheScreen`, but an element in the view tree may still be
+ * off screen, e.g. on a navigation screen that isn't focused.
  */
-export function toBeMounted(this: MatcherContext, element: TestInstance | null): MatcherResult {
-  if (element !== null || !this.isNot) checkTestInstance(this, 'toBeMounted', element)
+export function toBeInTheViewTree(
+  this: MatcherContext,
+  element: TestInstance | null,
+): MatcherResult {
+  if (element !== null || !this.isNot) checkTestInstance(this, 'toBeInTheViewTree', element)
 
   const container = getScreenContainer()
   const pass = element != null && container != null && getRoot(element) === container
@@ -22,10 +26,10 @@ export function toBeMounted(this: MatcherContext, element: TestInstance | null):
   return {
     pass,
     message: () =>
-      `${hint(this, 'toBeMounted')}\n\n` +
+      `${hint(this, 'toBeInTheViewTree')}\n\n` +
       (pass
-        ? `expected element not to be mounted, but found:\n\n${printElement(element)}`
-        : 'element is not mounted'),
+        ? `expected element not to be in the view tree, but found:\n\n${printElement(element)}`
+        : 'element is not in the view tree'),
   }
 }
 

@@ -14,13 +14,13 @@ Use the `All` forms (`getAllBy*`, `queryAllBy*`, `findAllBy*`) when more than on
 
 ```tsx
 // There now.
-expect(screen.getByText('Sign in')).toBeMounted()
+expect(screen.getByText('Sign in')).toBeInTheViewTree()
 
 // Absent.
-expect(screen.queryByText('Password must be at least 8 characters')).not.toBeMounted()
+expect(screen.queryByText('Password must be at least 8 characters')).not.toBeInTheViewTree()
 
 // There once the sign-in request finishes.
-expect(await screen.findByText('Welcome, ada@example.com')).toBeMounted()
+expect(await screen.findByText('Welcome, ada@example.com')).toBeInTheViewTree()
 ```
 
 ## Which predicate should I use?

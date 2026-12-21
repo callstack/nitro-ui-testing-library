@@ -49,7 +49,7 @@ describe('tap', () => {
     await render(<Bookmark />)
 
     await userEvent.tap(screen.getByText('Bookmark note'))
-    expect(screen.getByText('Remove bookmark')).toBeMounted()
+    expect(screen.getByText('Remove bookmark')).toBeInTheViewTree()
   })
 
   test('reaches recognizers on ancestors, deepest first', async () => {

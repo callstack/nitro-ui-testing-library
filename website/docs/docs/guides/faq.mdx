@@ -14,7 +14,7 @@ The API is modeled on [RNTL](https://oss.callstack.com/react-native-testing-libr
 
 - `userEvent.tap()` instead of `press()`, and no `fireEvent`: NitroUI handles touches with gesture recognizers.
 - No `*ByRole`, `*ByLabelText`, `*ByHintText` or `*ByTestId` queries, since NitroUI has no accessibility props or test IDs yet.
-- `toBeMounted()` instead of `toBeOnTheScreen()`, plus NitroUI's `toHaveLayout()`.
+- `toBeInTheViewTree()` instead of `toBeOnTheScreen()`, plus NitroUI's `toHaveLayout()`.
 - A [`device`](/docs/api/device) object that simulates the keyboard, safe areas, color scheme and window size.
 - Jest, Vitest and `bun test` are all supported.
 

@@ -52,8 +52,7 @@ See [Testing Lists](/docs/guides/testing-lists).
 
 ## Native views
 
-- **Only `ScrollView`'s child rule is checked.** Like a device, `render` throws when a `ScrollView` has a child other than `ScrollViewContent`. Other native views' rules aren't checked yet.
-- **Only `render` and `rerender` check.** A wrong child that appears only after a state change, such as after a tap, isn't caught until the next `rerender()`. A device would throw right away.
+- **Only `ScrollView`'s nesting rules are checked.** Like a device, a test throws when a `ScrollView` has a child other than `ScrollViewContent`, or when a `ScrollViewContent` is outside a `ScrollView`. The second rule comes from iOS: Android accepts that tree, but tests reject it anyway. Other native views' rules aren't checked yet.
 
 ## Native modules
 

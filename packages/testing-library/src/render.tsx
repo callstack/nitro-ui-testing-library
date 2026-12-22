@@ -5,9 +5,9 @@ import { act } from './act'
 import { addToCleanupQueue } from './cleanup'
 import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
-import { checkNativeChildren } from './helpers/native-children'
 import { createRefValue } from './helpers/ref-values'
 import { RootProviders } from './helpers/root-providers'
+import { validateElement } from './helpers/validate-element'
 import { setRenderResult } from './screen'
 import { within } from './within'
 
@@ -32,15 +32,17 @@ export async function render(
   const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,
     createRefValue,
+    validateElement,
   })
 
   const wrap = (element: ReactElement) => (
     <RootProviders>{Wrapper ? <Wrapper>{element}</Wrapper> : element}</RootProviders>
   )
 
+  await act(() => renderer.render(wrap(element)))
+
   const rerender = async (element: ReactElement) => {
     await act(() => renderer.render(wrap(element)))
-    checkNativeChildren(renderer.container)
   }
 
   let isUnmounted = false
@@ -49,12 +51,6 @@ export async function render(
     isUnmounted = true
     await act(() => renderer.unmount())
   }
-
-  // Registered before the first render, so a tree that fails the native
-  // children check still unmounts after the test.
-  addToCleanupQueue(unmount)
-  await act(() => renderer.render(wrap(element)))
-  checkNativeChildren(renderer.container)
 
   /**
    * Returns the rendered tree as JSON, for snapshots. A single root element is
@@ -68,6 +64,8 @@ export async function render(
     if (json.children.length === 1 && typeof first !== 'string') return first!
     return json
   }
+
+  addToCleanupQueue(unmount)
 
   const result = {
     ...within(renderer.container),

@@ -9,12 +9,16 @@ shallow clone, so fetch the tags if they're missing, then diff:
 ```bash
 git -C refs/nitro-ui fetch --depth 1 origin tag v0.5.0 tag v0.6.0
 git -C refs/nitro-ui diff v0.5.0 v0.6.0 -- packages/nitro-ui-renderer/src/specs packages/nitro-ui-renderer/src/renderRoot.ts packages/nitro-ui-renderer/src/testing.ts packages/nitro-ui-renderer/src/RootProviders.tsx packages/nitro-ui-renderer/src/index.ts
+git -C refs/nitro-ui diff v0.5.0 v0.6.0 -- '*/HybridScrollView.swift' '*/HybridScrollViewContent.swift' '*/HybridScrollView.kt' '*/HybridScrollViewContent.kt' '*/Components/View.swift'
 ```
 
 - `specs/`: the fakes in `src/setup/` and `helpers/fake-*.ts` mirror them.
 - `RootProviders.tsx`, `testing.ts`, `renderRoot.ts`: what
   `helpers/root-providers.tsx` and `helpers/test-renderer-context.ts` must
   provide.
+- `HybridScrollView`, `HybridScrollViewContent` and `View.swift`: the native
+  nesting rules that `helpers/validate-element.ts` copies. The tests encode
+  the copied rules, so they can't catch a change here.
 - `index.ts`: removed or renamed exports that the tests and the example use.
 
 If the tags aren't named `vX.Y.Z`, list them with

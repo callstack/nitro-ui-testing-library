@@ -94,17 +94,20 @@ test('throws when a state change adds another child, last or before a sibling', 
 
 test('an error boundary catches a wrong child from a state change', async () => {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
-  const { Expandable, expand } = createExpandable()
-  await render(
-    <ErrorBoundary>
-      <Expandable />
-    </ErrorBoundary>,
-  )
+  try {
+    const { Expandable, expand } = createExpandable()
+    await render(
+      <ErrorBoundary>
+        <Expandable />
+      </ErrorBoundary>,
+    )
 
-  await act(expand)
+    await act(expand)
 
-  expect(screen.getByText(/ScrollView only accepts ScrollViewContent/)).toBeInTheViewTree()
-  consoleError.mockRestore()
+    expect(screen.getByText(/ScrollView only accepts ScrollViewContent/)).toBeInTheViewTree()
+  } finally {
+    consoleError.mockRestore()
+  }
 })
 
 test('render throws when ScrollViewContent is outside a ScrollView, like iOS', async () => {

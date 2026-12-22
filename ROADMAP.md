@@ -4,8 +4,7 @@ What `nitro-ui-testing-library` supports, what's next and what's left out on
 purpose. Update it in the same change whenever a feature lands, a gap is found
 or a decision is made.
 
-Status as of 2026-12-21: `nitro-ui-testing-library` 0.1.0 (unreleased),
-NitroUI 0.7.0, Bun 1.5.0.
+Status as of 2026-12-22, with NitroUI 0.7.0 and Bun 1.5.0.
 
 The goal is rough parity with
 [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/)

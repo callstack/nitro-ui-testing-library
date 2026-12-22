@@ -6,7 +6,8 @@ import { HOST_SCROLL_VIEW, HOST_SCROLL_VIEW_CONTENT } from './host-components'
  * Throws the error a device throws when a native view can't go where it's
  * rendered. test-renderer calls it before it creates or updates an element, so
  * it also catches elements that appear after a state change, and error
- * boundaries see the error.
+ * boundaries see the error. On iOS they don't see a misplaced
+ * `ScrollViewContent`, see `checkScrollViewContentParent`.
  */
 export function validateElement(element: ElementValidationInfo) {
   checkScrollViewChild(element)
@@ -29,6 +30,8 @@ function checkScrollViewChild({ type, parent }: ElementValidationInfo) {
 /**
  * On iOS, `ScrollViewContent` throws this message when its parent isn't a
  * `ScrollView`. Android accepts it anywhere, but apps have to work on both.
+ * iOS throws it when it applies the layout, so it's reported as an uncaught
+ * native error and never reaches React's error boundaries. Here it does.
  */
 function checkScrollViewContentParent({ type, parent }: ElementValidationInfo) {
   if (type !== HOST_SCROLL_VIEW_CONTENT || isScrollView(parent)) return

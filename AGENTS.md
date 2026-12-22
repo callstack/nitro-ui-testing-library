@@ -251,7 +251,9 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   a `ScrollViewContent` must be directly inside a `ScrollView` (iOS only;
   Android accepts it anywhere, but the check is the same for both).
   test-renderer calls it before it creates or updates an element, also after
-  state changes, and error boundaries see the error. It gets the element's
+  state changes, and error boundaries see the error. On iOS they don't see the
+  `ScrollViewContent` one: it's thrown while applying the layout and reported
+  as an uncaught native error. `validateElement` gets the element's
   type, props and parent, not its siblings, so it can't check how many
   children a view has. Like the device, it accepts an empty `ScrollView` or
   several `ScrollViewContent` children. It must have no side effects, since

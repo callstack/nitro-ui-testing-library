@@ -22,7 +22,7 @@ function checkScrollViewChild({ type, parent }: ElementValidationInfo) {
   // The first sentence is the device's message (NitroUI's Android `ScrollView`).
   throw new Error(
     `ScrollView only accepts ScrollViewContent. Got <${type}>.\n\n` +
-      'Wrap the children of the ScrollView in a single ScrollViewContent.',
+      `Move <${type}> into the ScrollView's single ScrollViewContent, and add one if it has none.`,
   )
 }
 

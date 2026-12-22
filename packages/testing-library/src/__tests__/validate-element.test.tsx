@@ -41,7 +41,7 @@ test('render throws when a ScrollView gets another child, like a device', async 
   ).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
 })
 
-test('names the type of the rejected child', async () => {
+test('names the rejected child and says where to move it', async () => {
   await expect(
     render(
       <ScrollView>
@@ -49,7 +49,10 @@ test('names the type of the rejected child', async () => {
         <TextInput />
       </ScrollView>,
     ),
-  ).rejects.toThrow('ScrollView only accepts ScrollViewContent. Got <TextInput>.')
+  ).rejects.toThrow(
+    'ScrollView only accepts ScrollViewContent. Got <TextInput>.\n\n' +
+      "Move <TextInput> into the ScrollView's single ScrollViewContent, and add one if it has none.",
+  )
 })
 
 test('checks ScrollViews nested deeper in the tree', async () => {

@@ -50,6 +50,11 @@ See [Testing Lists](/docs/guides/testing-lists).
 - **Presenting view controllers.** `present` and `dismiss` do nothing.
 - **`Screen` values.** `displayScale` and `brightness` aren't backed by the device. Don't compute layout from them in code you test, or mock them.
 
+## Native views
+
+- **Only `ScrollView`'s nesting rules are checked.** Like a device, a test throws when a `ScrollView` has a child other than `ScrollViewContent`, or when a `ScrollViewContent` is outside a `ScrollView`. The second rule comes from iOS: Android accepts that tree, but tests reject it anyway. Other native views' rules aren't checked yet.
+- **Error boundaries catch a misplaced `ScrollViewContent`.** On iOS, that error is thrown while applying the layout, outside React. It's reported as an uncaught error, and an error boundary never shows its fallback.
+
 ## Native modules
 
 Anything native beyond the parts above is a stub that accepts every call and does nothing:

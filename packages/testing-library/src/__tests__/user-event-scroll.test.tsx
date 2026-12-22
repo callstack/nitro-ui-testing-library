@@ -1,4 +1,4 @@
-import { ScrollView, type ScrollViewRef, Text, View } from 'nitro-ui-renderer'
+import { ScrollView, ScrollViewContent, type ScrollViewRef, Text, View } from 'nitro-ui-renderer'
 import { createRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
@@ -63,7 +63,9 @@ test('updates the screen through ScrollView onScroll', async () => {
     const [label, setLabel] = useState('')
     return (
       <ScrollView onScroll={({ contentOffset: { x, y } }) => setLabel(`${x}, ${y}`)}>
-        <Text>{label}</Text>
+        <ScrollViewContent>
+          <Text>{label}</Text>
+        </ScrollViewContent>
       </ScrollView>
     )
   }
@@ -92,12 +94,14 @@ test('does nothing when touches are blocked', async () => {
   await render(
     <View isUserInteractionEnabled={false}>
       <ScrollView onScroll={onScroll}>
-        <Text>Scroll content</Text>
+        <ScrollViewContent>
+          <Text>Scroll content</Text>
+        </ScrollViewContent>
       </ScrollView>
     </View>,
   )
 
-  await userEvent.scrollTo(screen.getByText('Scroll content').parent!, { y: 10 })
+  await userEvent.scrollTo(screen.getByText('Scroll content').parent!.parent!, { y: 10 })
 
   expect(onScroll).not.toHaveBeenCalled()
 })

@@ -1,4 +1,4 @@
-import { ScrollView, Text, TextInput, View } from 'nitro-ui-renderer'
+import { ScrollView, ScrollViewContent, Text, TextInput, View } from 'nitro-ui-renderer'
 
 import { render, screen, within } from '..'
 
@@ -12,8 +12,10 @@ function Profile() {
       <TextInput placeholder="Email" defaultValue="ada@example.com" />
       <TextInput placeholder="Bio" multiline />
       <ScrollView>
-        <Text>Note 1</Text>
-        <Text>Note 2</Text>
+        <ScrollViewContent>
+          <Text>Note 1</Text>
+          <Text>Note 2</Text>
+        </ScrollViewContent>
       </ScrollView>
     </View>
   )
@@ -100,7 +102,7 @@ describe('*ByPlaceholderText and *ByDisplayValue', () => {
 describe('within', () => {
   test('scopes queries to an element', async () => {
     await render(<Profile />)
-    const scrollView = screen.getByText('Note 1').parent!
+    const scrollView = screen.getByText('Note 1').parent!.parent!
     expect(within(scrollView).getAllByText(/Note/)).toHaveLength(2)
     expect(within(scrollView).queryByText('Ada Lovelace')).not.toBeInTheViewTree()
   })

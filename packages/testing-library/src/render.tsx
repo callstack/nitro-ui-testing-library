@@ -7,6 +7,7 @@ import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
 import { RootProviders } from './helpers/root-providers'
+import { validateElement } from './helpers/validate-element'
 import { setRenderResult } from './screen'
 import { within } from './within'
 
@@ -31,6 +32,7 @@ export async function render(
   const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,
     createRefValue,
+    validateElement,
   })
 
   const wrap = (element: ReactElement) => (

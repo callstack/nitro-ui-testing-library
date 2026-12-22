@@ -69,8 +69,8 @@ a feature lands, a gap is found or a decision is made.
   use (1.5.0). Users' `bun test` also runs on older Bun: the Bun setup entry
   registers the JSX snapshot serializers only on Bun 1.5.0 or newer
   (`Bun.semver`), so snapshots print as raw JSON on older Bun.
-- **test-renderer:** 1.3.3 or newer, for the portal container APIs and
-  `flushSync` that `List` needs.
+- **test-renderer:** 1.3.4 or newer, for `validateElement`, which older
+  versions silently ignore.
 - **Floor policy:** devDependencies always move to the version we test, and
   `bun.lock` with them. A `dependencies` or `peerDependencies` floor
   (NitroUI, React, `test-renderer`, `pretty-format`) stays where it is while
@@ -245,6 +245,19 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   attaches to the list in data order (`attachContainer`), and `List` portals
   the row into it. The fake list passes the container itself as the cell's
   content view, since `List` only hands it on to `createPortal`.
+- It passes `validateElement` (`helpers/validate-element.ts`), which throws
+  the device's message when an element can't go where it's rendered. A
+  `ScrollView` accepts only `ScrollViewContent` children (iOS and Android), and
+  a `ScrollViewContent` must be directly inside a `ScrollView` (iOS only;
+  Android accepts it anywhere, but the check is the same for both).
+  test-renderer calls it before it creates or updates an element, also after
+  state changes, and error boundaries see the error. On iOS they don't see the
+  `ScrollViewContent` one: it's thrown while applying the layout and reported
+  as an uncaught native error. `validateElement` gets the element's
+  type, props and parent, not its siblings, so it can't check how many
+  children a view has. Like the device, it accepts an empty `ScrollView` or
+  several `ScrollViewContent` children. It must have no side effects, since
+  React may call it more than once.
 - A portal container is a `TestInstance` in the tree, so the tree is
   `ListView > ListCell > row`, in data order, and `within(cell)` scopes
   queries to one row. `ListCell` has no props (React never changes a

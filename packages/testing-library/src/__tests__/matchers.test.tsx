@@ -3,13 +3,10 @@ import { stripVTControlCharacters } from 'node:util'
 
 import { render, screen } from '..'
 
-/** Runs a failing assertion and returns its message without colors. */
-function failureMessage(assertion: () => void): string {
+function failureMessageWithoutColors(assertion: () => void): string {
   try {
     assertion()
   } catch (error) {
-    // Jest colors messages in a terminal, and each runner prints values its
-    // own way (Bun leaves keys unquoted), so tests check the parts we write.
     return stripVTControlCharacters((error as Error).message)
   }
 
@@ -46,10 +43,12 @@ describe('toBeInTheViewTree', () => {
 
   test('explains failures', async () => {
     await render(<Text>Here</Text>)
-    expect(failureMessage(() => expect(screen.getByText('Here')).not.toBeInTheViewTree())).toMatch(
+    expect(
+      failureMessageWithoutColors(() => expect(screen.getByText('Here')).not.toBeInTheViewTree()),
+    ).toMatch(
       /expect\(element\)\.not\.toBeInTheViewTree\(\)[\s\S]*not to be in the view tree[\s\S]*<Text>/,
     )
-    expect(failureMessage(() => expect(null).toBeInTheViewTree())).toContain(
+    expect(failureMessageWithoutColors(() => expect(null).toBeInTheViewTree())).toContain(
       'received value must be an element returned by a query',
     )
   })
@@ -112,7 +111,7 @@ describe('toHaveTextContent', () => {
   test('explains failures', async () => {
     await render(<Text>Hello</Text>)
     expect(
-      failureMessage(() => expect(screen.getByText('Hello')).toHaveTextContent('Bye')),
+      failureMessageWithoutColors(() => expect(screen.getByText('Hello')).toHaveTextContent('Bye')),
     ).toMatch(
       /expect\(element\)\.toHaveTextContent\(expected\)[\s\S]*have text content:\s+"Bye"\s+Received:\s+"Hello"/,
     )
@@ -131,7 +130,9 @@ describe('toHaveDisplayValue', () => {
   test('throws for other elements', async () => {
     await render(<Text>Not an input</Text>)
     expect(
-      failureMessage(() => expect(screen.getByText('Not an input')).toHaveDisplayValue('x')),
+      failureMessageWithoutColors(() =>
+        expect(screen.getByText('Not an input')).toHaveDisplayValue('x'),
+      ),
     ).toContain('toHaveDisplayValue() works only with TextInput elements, got: Text')
   })
 })
@@ -149,7 +150,9 @@ describe('toHaveProp', () => {
   test('explains failures', async () => {
     await render(<Text numberOfLines={1}>Short</Text>)
     expect(
-      failureMessage(() => expect(screen.getByText('Short')).toHaveProp('numberOfLines', 2)),
+      failureMessageWithoutColors(() =>
+        expect(screen.getByText('Short')).toHaveProp('numberOfLines', 2),
+      ),
     ).toMatch(
       /expect\(element\)\.toHaveProp\(name, value\)[\s\S]*have prop:[\s\S]*"?numberOfLines"?: 2[\s\S]*Received:[\s\S]*"?numberOfLines"?: 1/,
     )
@@ -172,9 +175,9 @@ describe('toHaveStyle and toHaveLayout', () => {
     await render(<View style={style} />)
 
     expect(screen.root).toHaveStyle({ background: 'red' })
-    expect(failureMessage(() => expect(screen.root).toHaveStyle({ background: 'blue' }))).toContain(
-      'red',
-    )
+    expect(
+      failureMessageWithoutColors(() => expect(screen.root).toHaveStyle({ background: 'blue' })),
+    ).toContain('red')
   })
 
   test('match a subset of the prop', async () => {
@@ -199,7 +202,9 @@ describe('toHaveStyle and toHaveLayout', () => {
 
   test('show only the checked entries on failure', async () => {
     await render(<View style={{ background: 'red', cornerRadius: 4 }} />)
-    const message = failureMessage(() => expect(screen.root).toHaveStyle({ background: 'blue' }))
+    const message = failureMessageWithoutColors(() =>
+      expect(screen.root).toHaveStyle({ background: 'blue' }),
+    )
     expect(message).toContain('expect(element).toHaveStyle(style)')
     expect(message).toMatch(/have style:[\s\S]*"?background"?: "blue"/)
     expect(message).toMatch(/Received:[\s\S]*"?background"?: "red"/)

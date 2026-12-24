@@ -1,55 +1,32 @@
-// Reports which tracked dependencies have updates worth taking, for the agent
-// skills in `.agents/skills/`: `update-nitro-ui` (the `nitro-ui` group) and
-// `update-deps` (the others). Reads the repo's manifests, asks the npm registry
-// for each package's `latest` release and compares it with the threshold of
-// the package's group.
-//
-// Usage: bun scripts/check-deps.ts [group]
-//   group: nitro-ui, bun, runners, runtime, build or listed. Limits the output.
-//
-// Exit code: 0 when the check ran, even if updates exist. 1 on a React
-// mismatch in the current state, a registry failure, or a tracked package that
-// is missing from the manifests. The output names which.
-//
-// Plain text only: no packages beyond Bun and `npm`, like
-// `scripts/use-latest-nitro-ui.sh`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 type GroupId = 'nitro-ui' | 'bun' | 'runners' | 'runtime' | 'build' | 'listed'
 
-// Smallest kind of release that triggers an update. `renderer` is for React:
-// never on its own, it must equal the React `nitro-ui-renderer` depends on.
 type Threshold = 'any' | 'patch' | 'minor' | 'renderer' | 'listed'
 
 type Release = 'major' | 'minor' | 'patch'
 
 type Version = [number, number, number]
 
-// Where a tracked package is declared, with its version as `x.y.z`.
 type Occurrence = { where: string; version: Version }
 
-// Packages tracked in `package.json` files, or a `special` source that isn't
-// a dependency entry.
+type ManifestDirectory = '.' | 'packages/testing-library' | 'examples/basic' | 'website'
+
 type Row = {
   group: GroupId
   threshold: Threshold
-  // npm package names, or a prefix like `@babel/*`.
   packages?: string[]
-  // Directories of the manifests that must declare the packages.
-  manifests?: string[]
+  manifests?: ManifestDirectory[]
   special?: 'bun' | 'create-nitro-ui' | 'node'
 }
 
 type Tracked = {
   name: string
-  // The name as shown: says where, when the package is tracked twice.
   label: string
   group: GroupId
   threshold: Threshold
-  // Found in the manifests, empty when missing.
   occurrences: Occurrence[]
-  // The npm package whose `latest` release is compared with the current one.
   npmName: string
   special?: Row['special']
 }
@@ -77,8 +54,6 @@ const GROUPS: Record<GroupId, string> = {
   listed: 'Listed only',
 }
 
-// The tracked packages, in the order groups are processed. Keep in sync with
-// the `update-nitro-ui` skill's package list and the `update-deps` skill's table.
 const TRACKED: Row[] = [
   {
     group: 'nitro-ui',
@@ -163,6 +138,13 @@ const THRESHOLD_LABELS: Record<Threshold, string> = {
   listed: 'listed only',
 }
 
+const USAGE = `Usage: bun scripts/check-deps.ts [group]
+  group: ${Object.keys(GROUPS).join(', ')}. Limits the output.
+
+Exit code: 0 when the check ran, even if updates exist. 1 on a React mismatch
+in the current state, a registry failure, or a tracked package that is missing
+from the manifests. 2 for an unknown group.`
+
 const errors: string[] = []
 
 await main()
@@ -170,7 +152,7 @@ await main()
 async function main() {
   const filter = process.argv[2]
   if (filter && !(filter in GROUPS)) {
-    console.error(`Unknown group "${filter}". Groups: ${Object.keys(GROUPS).join(', ')}`)
+    console.error(`Unknown group "${filter}".\n\n${USAGE}`)
     process.exit(2)
   }
 
@@ -183,7 +165,7 @@ async function main() {
   const rest = findings.filter((item) => !update.includes(item) && !listedOnly.includes(item))
   const react = !filter || filter === 'nitro-ui' ? await checkReact(findings) : null
 
-  const babelNote = describeBabelNote(update, findings)
+  const babelNote = describePackagesMovingWithBabel(update, findings)
   printSection(`Update (${update.length})`, [
     ...update.map(describeUpdate),
     ...(babelNote ? [babelNote] : []),
@@ -223,9 +205,6 @@ function meetsThreshold(item: Finding) {
   }
 }
 
-// React must equal the React `nitro-ui-renderer` depends on, for the renderer
-// pinned now (a mismatch is an error) and for its latest release (a note: the
-// NitroUI commit will move React with it).
 async function checkReact(findings: Finding[]) {
   const lines: string[] = []
 
@@ -280,7 +259,7 @@ async function lookUpLatest(tracked: Tracked[]) {
   const latestVersions = await Promise.all(
     tracked.map(async (item) => {
       if (item.special === 'node') {
-        return nodeLatestLts()
+        return latestNodeLtsMajor()
       }
 
       const latest = await npmView(`${item.npmName}@latest`, 'version')
@@ -303,7 +282,6 @@ async function lookUpLatest(tracked: Tracked[]) {
   return findings
 }
 
-// The packages and sources of every row, with where each is declared now.
 function expandTracked() {
   const result = TRACKED.flatMap((row) =>
     row.special
@@ -335,10 +313,9 @@ function trackSpecial(row: Row, special: NonNullable<Row['special']>): Tracked {
 function trackPattern(row: Row, pattern: string): Tracked[] {
   const manifests = row.manifests ?? []
   const declared = manifests.flatMap((manifest) => {
-    const entries = dependencyEntries(readManifest(manifest))
+    const entries = installedDependencies(readManifest(manifest))
     const names = matchNames(pattern, entries)
 
-    // A package must be declared in every manifest the table lists.
     if (names.length === 0 && !pattern.endsWith('/*')) {
       errors.push(`Tracked package ${pattern} is missing from ${join(manifest, 'package.json')}`)
     }
@@ -417,8 +394,7 @@ function specialLabel(kind: NonNullable<Row['special']>) {
   }
 }
 
-// The latest LTS release of Node, as its major version: CI pins only the major.
-async function nodeLatestLts(): Promise<Version | null> {
+async function latestNodeLtsMajor(): Promise<Version | null> {
   try {
     const response = await fetch('https://nodejs.org/dist/index.json')
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the documented shape of the release list
@@ -436,7 +412,6 @@ async function nodeLatestLts(): Promise<Version | null> {
   }
 }
 
-// Asks npm for one field of a package, e.g. `version` of `jest@latest`.
 async function npmView(spec: string, field: string) {
   const child = Bun.spawn(['npm', 'view', spec, field], {
     stdout: 'pipe',
@@ -460,7 +435,7 @@ async function npmView(spec: string, field: string) {
 
 function readManifestPins(dir: string) {
   return new Map(
-    [...dependencyEntries(readManifest(dir))].flatMap(([name, spec]) => {
+    [...installedDependencies(readManifest(dir))].flatMap(([name, spec]) => {
       const version = tryParseVersion(spec)
 
       return version ? [[name, version] as const] : []
@@ -468,9 +443,7 @@ function readManifestPins(dir: string) {
   )
 }
 
-// `name -> range` for the fields that install a package (not peers, whose
-// floors are kept on purpose).
-function dependencyEntries(manifest: Manifest | null) {
+function installedDependencies(manifest: Manifest | null) {
   const entries = new Map<string, string>()
   for (const field of DEPENDENCY_FIELDS) {
     for (const [name, spec] of Object.entries(manifest?.[field] ?? {})) {
@@ -510,8 +483,6 @@ function readText(file: string) {
   return existsSync(path) ? readFileSync(path, 'utf8') : ''
 }
 
-// Versions are plain `x.y.z`, possibly behind a range prefix (`^`, `~`, `>=`)
-// or `bun@`, and a bare major for Node. Anything else is not a version.
 function tryParseVersion(spec: string): Version | null {
   const match = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(spec)
   if (!match || spec.includes(':') || spec.includes('/')) {
@@ -542,7 +513,6 @@ function compare(a: Version, b: Version) {
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]
 }
 
-// What kind of release `latest` is over `current`, or null when it isn't newer.
 function releaseKind(current: Version, latest: Version): Release | null {
   if (compare(latest, current) <= 0) {
     return null
@@ -556,11 +526,11 @@ function releaseKind(current: Version, latest: Version): Release | null {
 }
 
 function describeUpdate(item: Finding) {
-  return `${row(item)}  [${GROUPS[item.group]}, threshold ${THRESHOLD_LABELS[item.threshold]}] ${item.release ?? ''}${differs(item)}`
+  return `${row(item)}  [${GROUPS[item.group]}, threshold ${THRESHOLD_LABELS[item.threshold]}] ${item.release ?? ''}${describeDifferingVersions(item)}`
 }
 
 function describeListed(item: Finding) {
-  return `${row(item)}  ${item.release ?? ''}${differs(item)}`
+  return `${row(item)}  ${item.release ?? ''}${describeDifferingVersions(item)}`
 }
 
 function describeRest(item: Finding) {
@@ -577,9 +547,7 @@ function describeRest(item: Finding) {
   return `${row(item)}  ${item.release}, below threshold ${THRESHOLD_LABELS[item.threshold]}`
 }
 
-// Jest, babel-jest and the `@babel/*` packages move together: when part of the
-// set is flagged, the rest comes along even if it is below the threshold.
-function describeBabelNote(update: Finding[], findings: Finding[]) {
+function describePackagesMovingWithBabel(update: Finding[], findings: Finding[]) {
   const inSet = (item: Finding) =>
     (item.group === 'runners' && ['jest', 'babel-jest'].includes(item.name)) ||
     item.name.startsWith('@babel/')
@@ -599,8 +567,7 @@ function row(item: Finding) {
   return `${item.label} ${formatVersion(item.current, node)} -> ${formatVersion(item.latest, node)}`
 }
 
-// Occurrences of one package can sit at different versions: say so.
-function differs(item: Finding) {
+function describeDifferingVersions(item: Finding) {
   const short = item.special === 'node'
   const versions = new Set(
     item.occurrences.map((occurrence) => formatVersion(occurrence.version, short)),

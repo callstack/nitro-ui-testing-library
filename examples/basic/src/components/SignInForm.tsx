@@ -37,8 +37,7 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
     <View layout={{ gap: 12 }}>
       <TextInput
         placeholder="Email"
-        // Emails are case-insensitive, so keep them lowercase as the user types.
-        onBeforeTextChange={({ proposedText }) => proposedText.toLowerCase()}
+        onBeforeTextChange={({ proposedText }) => normalizeEmail(proposedText)}
         onTextChanged={({ text }) => setEmail(text)}
       />
       <TextInput placeholder="Password" onTextChanged={({ text }) => setPassword(text)} />
@@ -50,4 +49,8 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
       />
     </View>
   )
+}
+
+function normalizeEmail(email: string) {
+  return email.toLowerCase()
 }

@@ -1,19 +1,25 @@
-// A release-it plugin that releases every public package in `packages/` with
-// one shared version.
-//
-// The root `package.json` holds the version: release-it's npm plugin bumps it
-// and publishes nothing, since the root is private. This plugin copies the new
-// version to each package, updates `bun.lock`, and publishes the packages with
-// `bun publish`, which turns `workspace:` dependency ranges into real versions.
-//
-// Packages are published before the git commit, tag and GitHub release, the
-// same order as the npm plugin, so a failed publish leaves nothing pushed.
 import fs from 'node:fs'
 import path from 'node:path'
 import { Plugin } from 'release-it'
 
 const PACKAGES_DIR = 'packages'
 
+/**
+ * A release-it plugin that releases every public package in `packages/` with
+ * one shared version.
+ *
+ * The root `package.json` holds the version: release-it's npm plugin bumps it
+ * and publishes nothing, since the root is private. This plugin copies the new
+ * version to each package, runs `bun install` to record it in `bun.lock`, and
+ * publishes the packages with `bun publish`, which turns `workspace:`
+ * dependency ranges into real versions.
+ *
+ * Like the npm plugin, it offers `npm login` in a terminal and fails in CI, and
+ * publishes before the git commit, tag and GitHub release, so a failed publish
+ * leaves nothing pushed. Pre-releases go to the npm tag named by their
+ * identifier (`1.0.0-beta.1` to `beta`), or `next` when it's a number, so
+ * `latest` stays stable.
+ */
 export default class ReleasePackages extends Plugin {
   constructor(...args) {
     super(...args)
@@ -36,7 +42,6 @@ export default class ReleasePackages extends Plugin {
       throw new Error(`No public packages found in ${PACKAGES_DIR}/.`)
     }
 
-    // All packages share the root version, so they can't drift apart.
     const rootVersion = readJson('package.json').version
     const mismatched = packages.filter((p) => p.version !== rootVersion)
     if (mismatched.length > 0) {
@@ -52,7 +57,6 @@ export default class ReleasePackages extends Plugin {
     })
   }
 
-  // Like the npm plugin: offer `npm login` in a terminal, fail in CI.
   async checkAuthentication() {
     if (await this.isAuthenticated()) return
     if (this.config.isDryRun) {
@@ -88,8 +92,11 @@ export default class ReleasePackages extends Plugin {
       }
     }
 
-    // `bun.lock` records each workspace package's version.
-    await this.exec('bun install')
+    await this.updateLockfile()
+  }
+
+  updateLockfile() {
+    return this.exec('bun install')
   }
 
   async beforeRelease() {
@@ -107,9 +114,9 @@ export default class ReleasePackages extends Plugin {
   publish({ dir }) {
     const { isDryRun } = this.config
     const args = ['--tag', this.getContext('tag'), isDryRun && '--dry-run']
-    // Inherit stdio, so `bun publish` can ask for a one-time password.
+    const canAskForOneTimePassword = true
     return this.exec(['bun', 'publish', ...args.filter(Boolean)], {
-      options: { cwd: dir, interactive: true, write: !isDryRun },
+      options: { cwd: dir, interactive: canAskForOneTimePassword, write: !isDryRun },
     })
   }
 
@@ -136,8 +143,6 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'))
 }
 
-// Pre-releases go to the tag named by their identifier (`1.0.0-beta.1` to
-// `beta`), or `next` when it's a number, so `latest` stays stable.
 function distTag(version) {
   const dash = version.indexOf('-')
   if (dash === -1) return 'latest'

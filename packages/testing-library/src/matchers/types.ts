@@ -13,7 +13,6 @@ export interface NitroUIMatchers<R> {
   toHaveLayout(layout: Record<string, unknown>): R
 }
 
-// Jest's global `expect` (`@types/jest`).
 declare global {
   namespace jest {
     interface Matchers<R> extends NitroUIMatchers<R> {}

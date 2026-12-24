@@ -2,14 +2,12 @@ import './matchers/types'
 
 import { register, type Runner } from './setup/register'
 
-// Like React Native Testing Library: clean up after each test and add the
-// matchers when the runner provides `afterEach` and `expect` as globals (Jest,
-// or Vitest with `globals: true`). The Vitest and Bun setup entries register
-// without globals. Read from `globalThis` so no runner's global types are
-// required.
-const runner = globalThis as Partial<Runner>
-if (typeof runner.afterEach === 'function' && typeof runner.expect?.extend === 'function') {
-  register({ afterEach: runner.afterEach, expect: runner.expect })
+const globalRunner = globalThis as Partial<Runner>
+if (
+  typeof globalRunner.afterEach === 'function' &&
+  typeof globalRunner.expect?.extend === 'function'
+) {
+  register({ afterEach: globalRunner.afterEach, expect: globalRunner.expect })
 }
 
 export { act } from './act'

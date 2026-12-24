@@ -16,8 +16,8 @@ export function createNativeStub(name: string): NativeStub {
   return new Proxy(target as unknown as NativeStub, {
     get(_target, prop) {
       if (prop === 'toString' || prop === Symbol.toPrimitive) return () => `[NativeStub ${name}]`
-      // Keep stubs from looking like promises or iterables.
-      if (prop === 'then' || typeof prop === 'symbol') return undefined
+      const isPromiseOrIterableCheck = prop === 'then' || typeof prop === 'symbol'
+      if (isPromiseOrIterableCheck) return undefined
       return createNativeStub(`${name}.${prop}`)
     },
     apply: () => createNativeStub(`${name}()`),

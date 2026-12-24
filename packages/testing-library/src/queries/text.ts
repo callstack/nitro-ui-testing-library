@@ -7,11 +7,6 @@ import { makeQueries, type QueryAllByQuery } from './make-queries'
 
 export type ByTextOptions = TextMatchOptions
 
-/**
- * Finds host `Text` elements whose displayed text matches. NitroUI's `Text`
- * only takes string children, so unlike React Native there's no nesting to
- * account for.
- */
 function queryAllByText(container: TestInstance): QueryAllByQuery<TextMatch, ByTextOptions> {
   return (text, options) =>
     container.queryAll(

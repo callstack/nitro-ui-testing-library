@@ -1,6 +1,3 @@
-// Plain JS stand-ins for NitroUI's `Appearance` and `Keyboard` hybrid
-// objects, backed by the simulated device. Loaded before NitroUI, so they
-// must not import it.
 import {
   type ColorSchemeName,
   type ColorSchemeOverride,
@@ -13,7 +10,6 @@ import { getFocusedTextInput } from './mock-text-input-ref'
 
 type KeyboardDismissOptions = { animated?: boolean; keepFocus?: boolean }
 
-/** Mirrors `specs/Appearance.nitro.ts`. */
 class Appearance {
   getColorScheme(): ColorSchemeName {
     return getColorScheme()
@@ -28,9 +24,7 @@ class Appearance {
   }
 }
 
-/** Mirrors `specs/Keyboard.nitro.ts`. */
 class Keyboard {
-  /** Hides the keyboard and, unless `keepFocus` is set, blurs the focused input. */
   static async dismiss({ keepFocus = false }: KeyboardDismissOptions = {}): Promise<void> {
     if (!keepFocus) getFocusedTextInput()?.blur()
     updateDevice({ keyboardInset: 0 })

@@ -20,7 +20,7 @@ export function toBeInTheViewTree(
 ): MatcherResult {
   if (element !== null || !this.isNot) checkTestInstance(this, 'toBeInTheViewTree', element)
 
-  const container = getScreenContainer()
+  const container = getMountedContainer()
   const pass = element != null && container != null && getRoot(element) === container
 
   return {
@@ -39,8 +39,7 @@ function getRoot(element: TestInstance): TestInstance {
   return root
 }
 
-/** The latest render's container, or `null` if it was unmounted. */
-function getScreenContainer(): TestInstance | null {
+function getMountedContainer(): TestInstance | null {
   try {
     return getRenderResult()?.container ?? null
   } catch {

@@ -1,4 +1,3 @@
-// Subset matching for object props, shared by `toHaveStyle` and `toHaveLayout`.
 import type { MatcherContext } from './utils'
 
 export function matchesSubset(

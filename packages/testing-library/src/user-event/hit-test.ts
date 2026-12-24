@@ -1,4 +1,3 @@
-// Where a touch on an element lands, roughly following native hit testing.
 import type { TestInstance } from 'test-renderer'
 
 import type { TouchRecognizer } from './touch-arbiter'

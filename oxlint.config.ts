@@ -1,6 +1,18 @@
 import nitroUi from '@callstack/oxlint-preset/nitro-ui'
 import { defineConfig } from 'oxlint'
 
+const FILES_LOADED_BEFORE_NITRO_UI = [
+  'packages/testing-library/src/setup/native-globals.ts',
+  'packages/testing-library/src/helpers/device-state.ts',
+  'packages/testing-library/src/helpers/fake-device-hybrids.ts',
+  'packages/testing-library/src/helpers/gestures.ts',
+  'packages/testing-library/src/helpers/host-components.ts',
+  'packages/testing-library/src/helpers/mock-text-input-ref.ts',
+  'packages/testing-library/src/helpers/native-stub.ts',
+  'packages/testing-library/src/helpers/native-view.ts',
+  'packages/testing-library/src/helpers/scroll-events.ts',
+]
+
 const FILES_WITH_OLD_COMMENTS = [
   'examples/basic/babel.config.cjs',
   'examples/basic/jest.config.cjs',
@@ -21,44 +33,6 @@ const FILES_WITH_OLD_COMMENTS = [
   'packages/testing-library/src/__tests__/user-event-type.test.tsx',
   'packages/testing-library/src/__tests__/validate-element.test.tsx',
   'packages/testing-library/src/__tests__/wait-for.test.tsx',
-  'packages/testing-library/src/act.ts',
-  'packages/testing-library/src/device.ts',
-  'packages/testing-library/src/helpers/device-state.ts',
-  'packages/testing-library/src/helpers/fake-device-hybrids.ts',
-  'packages/testing-library/src/helpers/fake-list-view.ts',
-  'packages/testing-library/src/helpers/fake-view-controller.ts',
-  'packages/testing-library/src/helpers/format.ts',
-  'packages/testing-library/src/helpers/gestures.ts',
-  'packages/testing-library/src/helpers/mock-text-input-ref.ts',
-  'packages/testing-library/src/helpers/native-stub.ts',
-  'packages/testing-library/src/helpers/native-view.ts',
-  'packages/testing-library/src/helpers/ref-values.ts',
-  'packages/testing-library/src/helpers/timers.ts',
-  'packages/testing-library/src/helpers/validate-element.ts',
-  'packages/testing-library/src/index.ts',
-  'packages/testing-library/src/matchers/bun-types.ts',
-  'packages/testing-library/src/matchers/index.ts',
-  'packages/testing-library/src/matchers/subset.ts',
-  'packages/testing-library/src/matchers/to-be-in-the-view-tree.ts',
-  'packages/testing-library/src/matchers/types.ts',
-  'packages/testing-library/src/matchers/utils.ts',
-  'packages/testing-library/src/matchers/vitest-types.ts',
-  'packages/testing-library/src/matches.ts',
-  'packages/testing-library/src/queries/display-value.ts',
-  'packages/testing-library/src/queries/make-queries.ts',
-  'packages/testing-library/src/queries/placeholder-text.ts',
-  'packages/testing-library/src/queries/text.ts',
-  'packages/testing-library/src/render.tsx',
-  'packages/testing-library/src/setup/bun.ts',
-  'packages/testing-library/src/setup/jest.ts',
-  'packages/testing-library/src/setup/native-globals.ts',
-  'packages/testing-library/src/setup/vitest.ts',
-  'packages/testing-library/src/user-event/hit-test.ts',
-  'packages/testing-library/src/user-event/scroll-to.ts',
-  'packages/testing-library/src/user-event/tap.ts',
-  'packages/testing-library/src/user-event/touch-arbiter.ts',
-  'packages/testing-library/src/user-event/type.ts',
-  'packages/testing-library/src/wait-for.ts',
   'packages/testing-library/test/vitest-jest-compat.ts',
   'packages/testing-library/tsdown.config.ts',
   'packages/testing-library/vitest.config.ts',
@@ -92,6 +66,23 @@ export default defineConfig({
   jsPlugins: spacing.jsPlugins,
   overrides: [
     { files: FILES_WITH_OLD_COMMENTS, rules: { 'no-excuses/no-comments': 'off' } },
+    {
+      files: FILES_LOADED_BEFORE_NITRO_UI,
+      rules: {
+        'typescript/no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['nitro-ui-renderer', 'nitro-core'],
+                allowTypeImports: true,
+                message: 'This file loads before NitroUI, so it can import only its types.',
+              },
+            ],
+          },
+        ],
+      },
+    },
     { files: ['scripts/**', 'examples/basic/src/App.tsx'], rules: { 'no-console': 'off' } },
     {
       files: ['scripts/*.js'],

@@ -82,17 +82,11 @@ export async function moveScrollOffset(
   }
 }
 
-/**
- * A `ScrollView` scrolls by its `panGestureRecognizer`. While it's disabled or
- * disposed, drags don't scroll it, on iOS and Android alike. `ListView` has no
- * such recognizer.
- */
 function isDragEnabled(view: ScrollEvents): boolean {
   const pan = getScrollPan(view)
   return pan == null || (pan.isEnabled && !pan.testOnly_isDisposed)
 }
 
-/** A drag starts only if the pan's `gestureRecognizerShouldBegin` allows it. */
 function canBeginDrag(view: ScrollEvents): boolean {
   const pan = getScrollPan(view)
   return pan?.gestureRecognizerShouldBegin?.(pan, view) !== false

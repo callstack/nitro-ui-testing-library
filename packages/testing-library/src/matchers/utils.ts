@@ -1,4 +1,3 @@
-// Shared by the matchers: the matcher context they use and failure messages.
 import type { TestInstance } from 'test-renderer'
 
 import { formatJson } from '../helpers/format'

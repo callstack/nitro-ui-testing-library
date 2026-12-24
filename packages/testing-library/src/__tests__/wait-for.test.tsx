@@ -95,6 +95,16 @@ describe('with fake timers', () => {
     )
   })
 
+  test('times out while the app keeps scheduling timers', async () => {
+    const reschedule = () => {
+      timer = setTimeout(reschedule, 0)
+    }
+    let timer = setTimeout(reschedule, 0)
+
+    await expect(waitFor(() => screen.getByText('Never'), { timeout: 200 })).rejects.toThrow()
+    clearTimeout(timer)
+  })
+
   test('waitFor advances fake timers', async () => {
     let fired = false
     setTimeout(() => {

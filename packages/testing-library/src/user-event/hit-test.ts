@@ -46,5 +46,10 @@ export function isInteractionDisabled(host: TestInstance): boolean {
 }
 
 export function findLastIndex<T>(items: T[], predicate: (item: T) => boolean): number {
-  return items.map((item) => predicate(item)).lastIndexOf(true)
+  for (let index = items.length - 1; index >= 0; index--) {
+    // oxlint-disable-next-line typescript/no-non-null-assertion -- the loop keeps `index` in bounds
+    if (predicate(items[index]!)) return index
+  }
+
+  return -1
 }

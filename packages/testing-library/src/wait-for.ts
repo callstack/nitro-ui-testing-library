@@ -183,6 +183,6 @@ function waitForInternal<T>(
 }
 
 function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
-  const isObject = (typeof value === 'object' && value !== null) || typeof value === 'function'
-  return isObject && 'then' in value && typeof value.then === 'function'
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads `then` like `await` does
+  return typeof (value as { then?: unknown } | null)?.then === 'function'
 }

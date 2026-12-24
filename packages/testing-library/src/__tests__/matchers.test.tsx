@@ -150,6 +150,26 @@ describe('toHaveProp', () => {
 })
 
 describe('toHaveStyle and toHaveLayout', () => {
+  test('reads inherited entries, and only the expected ones', async () => {
+    class Theme {
+      get background() {
+        return 'red'
+      }
+    }
+    const style = Object.defineProperty(new Theme(), 'unrelated', {
+      enumerable: true,
+      get: () => {
+        throw new Error('should not be read')
+      },
+    })
+    await render(<View style={style} />)
+
+    expect(screen.root).toHaveStyle({ background: 'red' })
+    expect(failureMessage(() => expect(screen.root).toHaveStyle({ background: 'blue' }))).toContain(
+      'red',
+    )
+  })
+
   test('match a subset of the prop', async () => {
     await render(
       <View

@@ -61,7 +61,8 @@ export async function render(
     const json = renderer.container.toJSON()
     if (json == null || json.children.length === 0) return null
     const [first] = json.children
-    if (json.children.length === 1 && typeof first !== 'string') return first!
+    const isSingle = json.children.length === 1
+    if (isSingle && first !== undefined && typeof first !== 'string') return first
     return json
   }
 

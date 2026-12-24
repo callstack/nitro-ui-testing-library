@@ -12,7 +12,7 @@ import { afterEach, expect, jest, mock } from 'bun:test'
 
 // `nitro-ui-runtime` replaces console, timers and microtasks with Hermes
 // bindings. Bun already provides these, so skip it entirely.
-mock.module(nitroUIRuntimePath, () => ({}))
+void mock.module(nitroUIRuntimePath, () => ({}))
 
 register({ afterEach, expect })
 
@@ -20,6 +20,7 @@ register({ afterEach, expect })
 if (Bun.semver.satisfies(Bun.version, '>=1.5.0')) {
   for (const plugin of reactPlugins) {
     // Bun types a narrower printer config, but passes pretty-format's plugins a full one.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- see above
     expect.addSnapshotSerializer(plugin as Parameters<typeof expect.addSnapshotSerializer>[0])
   }
 }

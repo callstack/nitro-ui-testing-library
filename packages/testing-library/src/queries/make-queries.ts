@@ -72,12 +72,13 @@ export function makeQueries<Arg, Options>(
     function getFn(arg, options) {
       const results = queryAllBy(container)(arg, options)
       if (results.length > 1) throw new ErrorWithStack(getMultipleError(arg), getFn)
-      if (results.length === 0) {
+      const [result] = results
+      if (result === undefined) {
         const message = getMissingError(arg)
         throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getFn)
       }
 
-      return results[0]!
+      return result
     }
 
   // `findBy*` retries without the tree, then appends it once on timeout.

@@ -38,7 +38,7 @@ test('rejects invalid step counts before scrolling', async () => {
   const onScroll = jest.fn()
   await render(<ScrollView onScroll={onScroll} />)
 
-  for (const steps of [0, -1, 1.5, Infinity, NaN]) {
+  for (const steps of [0, -1, 1.5, Number.POSITIVE_INFINITY, Number.NaN]) {
     await expect(userEvent.scrollTo(screen.root!, { y: 100, steps })).rejects.toThrow(
       'scrollTo() expects steps to be a positive safe integer.',
     )
@@ -192,9 +192,15 @@ test('requires exactly one finite offset before scrolling', async () => {
   const onScroll = jest.fn()
   await render(<ScrollView onScroll={onScroll} />)
 
-  const invalidOptions = [{}, { x: 1, y: 2 }, { y: NaN }, { x: Infinity }, { y: -Infinity }]
+  const invalidOptions = [
+    {},
+    { x: 1, y: 2 },
+    { y: Number.NaN },
+    { x: Number.POSITIVE_INFINITY },
+    { y: Number.NEGATIVE_INFINITY },
+  ]
   for (const options of invalidOptions) {
-    await expect(userEvent.scrollTo(screen.root!, options as any)).rejects.toThrow(
+    await expect(userEvent.scrollTo(screen.root!, options as never)).rejects.toThrow(
       'scrollTo() expects exactly one finite offset, x or y.',
     )
   }

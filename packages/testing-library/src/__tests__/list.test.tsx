@@ -16,6 +16,7 @@ import { createFakeListView } from '../helpers/fake-list-view'
 import { HOST_LIST_VIEW, TEXT_COMPONENT_TYPES } from '../helpers/host-components'
 import { createRefValue } from '../helpers/ref-values'
 import { RootProviders } from '../helpers/root-providers'
+import { getTextContent } from '../helpers/text-content'
 
 type Types = { message: { text: string } }
 
@@ -39,7 +40,7 @@ function Messages({ source }: { source: ListDataSource<Types> }) {
 }
 
 function getTexts() {
-  return screen.getAllByText(/.*/).map((text) => text.children.join(''))
+  return screen.getAllByText(/.*/).map(getTextContent)
 }
 
 test('renders a row for every item', async () => {
@@ -63,6 +64,7 @@ test('hides the slow row bind warning, but not warnings from rows', async () => 
         // Takes longer than a 120 Hz frame.
       }
 
+      // oxlint-disable-next-line no-console -- the warning under test
       console.warn(`Row warning: ${text}`)
       return <Text>{text}</Text>
     }
@@ -613,12 +615,7 @@ describe('rows follow the data order', () => {
 
       await act(() => source.moveItem(1, 0))
 
-      expect(rows.getAllByText(/.*/).map((text) => text.children.join(''))).toEqual([
-        'b 1',
-        'a 1',
-        'c 1',
-        'd 1',
-      ])
+      expect(rows.getAllByText(/.*/).map(getTextContent)).toEqual(['b 1', 'a 1', 'c 1', 'd 1'])
       expect(attachCell).toHaveBeenCalledTimes(1)
       expect(attachCell.mock.calls[0]?.[0]).toBe(movedCell)
     } finally {

@@ -128,19 +128,7 @@ export async function runTouch(
     // during the touch is cancelled before the others decide.
     cancelChanged()
 
-    for (const participant of participants) {
-      const { role, phase } = participant
-      if (role === 'press' && phase === 'began') {
-        setPhase(participant, 'ended')
-        queue(participant)
-      } else if (role === 'tap' && phase === 'possible') {
-        attempt(participant)
-      } else if (role === 'press' && phase === 'waiting') {
-        // Decided once the recognizers it waits for are.
-      } else if (role !== 'fails-later' && isUndecided(participant)) {
-        fail(participant)
-      }
-    }
+    for (const participant of participants) liftFinger(participant)
 
     // Presses that began after their turn in the loop, once the recognizers
     // they waited for failed.
@@ -181,6 +169,20 @@ export async function runTouch(
     }
   }
 
+  function liftFinger(participant: Participant) {
+    const { role, phase } = participant
+    if (role === 'press' && phase === 'began') {
+      setPhase(participant, 'ended')
+      queue(participant)
+    } else if (role === 'tap' && phase === 'possible') {
+      attempt(participant)
+    } else if (role === 'press' && phase === 'waiting') {
+      // Decided once the recognizers it waits for are.
+    } else if (role !== 'fails-later' && isUndecided(participant)) {
+      fail(participant)
+    }
+  }
+
   function endPresses() {
     for (const participant of participants) {
       if (participant.role === 'press' && participant.phase === 'began') {
@@ -208,6 +210,7 @@ export async function runTouch(
     }
 
     const { recognizer, view } = participant
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each recognizer's callbacks take that recognizer's own class
     if (recognizer.gestureRecognizerShouldBegin?.(recognizer as never, view) === false) {
       fail(participant)
       return
@@ -279,7 +282,7 @@ export async function runTouch(
   /** Each relation is asked once per pair in a touch, like on Android. */
   function relationAnswers(a: TouchRecognizer, b: TouchRecognizer): RelationAnswers {
     let forA = relations.get(a)
-    if (forA === undefined) relations.set(a, (forA = new Map()))
+    if (forA === undefined) relations.set(a, (forA = new Map<TouchRecognizer, RelationAnswers>()))
     let answers = forA.get(b)
     if (answers === undefined) forA.set(b, (answers = {}))
     return answers
@@ -326,7 +329,7 @@ export function collectTouch(
   const seen = new Set<TouchRecognizer>()
 
   for (const host of chain.slice(blockedAt + 1)) {
-    for (const recognizer of getGestureRecognizers(host) as TouchRecognizer[]) {
+    for (const recognizer of getGestureRecognizers(host)) {
       if (recognizer == null || seen.has(recognizer)) continue
       seen.add(recognizer)
       const role = roleOf(recognizer)
@@ -360,7 +363,7 @@ function participant(
 
 function getScrollPan(host: TestInstance): TouchRecognizer | undefined {
   if (host.type !== HOST_SCROLL_VIEW) return undefined
-  const view = host.refValue as { panGestureRecognizer?: TouchRecognizer } | null
+  const view: { panGestureRecognizer?: TouchRecognizer } | null = host.refValue
   return view != null && 'panGestureRecognizer' in view ? view.panGestureRecognizer : undefined
 }
 
@@ -406,5 +409,6 @@ function relate(
     | 'shouldBeRequiredToFailBy',
   other: TouchRecognizer,
 ): boolean {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each recognizer's callbacks take that recognizer's own class
   return recognizer[relation]?.(recognizer as never, other) === true
 }

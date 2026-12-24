@@ -4,13 +4,15 @@ import { act } from '../act'
 import { HOST_LIST_VIEW, HOST_SCROLL_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
-import { isMounted } from './is-mounted'
+import { describeElement, isMounted } from './is-mounted'
 
 export type ScrollToOptions = ({ x: number; y?: never } | { y: number; x?: never }) & {
   steps?: number
 }
 
-type ScrollMovementOptions = {
+type ScrollMovement = {
+  axis: 'x' | 'y'
+  target: number
   steps?: number
   requiresTouch?: boolean
 }
@@ -46,16 +48,14 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
     if (axis !== listAxis) throw new Error(`scrollTo() expects ${listAxis} for this List.`)
   }
 
-  await moveScrollOffset(element, view, axis, target, { steps })
+  await moveScrollOffset(element, view, { axis, target, steps })
 }
 
 /** Moves a view toward an offset and reports whether the movement completed. */
 export async function moveScrollOffset(
   element: TestInstance,
   view: ScrollEvents,
-  axis: 'x' | 'y',
-  target: number,
-  { steps = DEFAULT_SCROLL_STEPS, requiresTouch = true }: ScrollMovementOptions,
+  { axis, target, steps = DEFAULT_SCROLL_STEPS, requiresTouch = true }: ScrollMovement,
 ): Promise<boolean> {
   if (!canMove() || (requiresTouch && !canBeginDrag(view))) return false
 
@@ -98,21 +98,27 @@ function canBeginDrag(view: ScrollEvents): boolean {
   return pan?.gestureRecognizerShouldBegin?.(pan, view) !== false
 }
 
-function getScrollPan(view: ScrollEvents): ScrollPan | undefined {
-  return 'panGestureRecognizer' in view ? (view.panGestureRecognizer as ScrollPan) : undefined
+function getScrollPan(
+  view: ScrollEvents & { panGestureRecognizer?: ScrollPan },
+): ScrollPan | undefined {
+  return 'panGestureRecognizer' in view ? view.panGestureRecognizer : undefined
 }
 
 function getScrollView(element: TestInstance): ScrollEvents {
   if (element?.type !== HOST_LIST_VIEW && element?.type !== HOST_SCROLL_VIEW) {
     throw new Error(
-      `scrollTo() works only with List and ScrollView elements, got: ${element?.type ?? String(element)}`,
+      `scrollTo() works only with List and ScrollView elements, got: ${describeElement(element)}`,
     )
   }
 
-  const view = element.refValue as ScrollEvents | null
-  if (!isMounted(element) || view == null || !('testOnly_emitScroll' in view)) {
+  const view = element.refValue
+  if (!isMounted(element) || !hasScrollEvents(view)) {
     throw new Error('scrollTo() could not find a mounted native ListView or ScrollView.')
   }
 
   return view
+}
+
+function hasScrollEvents(view: object | null): view is ScrollEvents {
+  return view != null && 'testOnly_emitScroll' in view
 }

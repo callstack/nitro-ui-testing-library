@@ -4,6 +4,7 @@ import { act } from '../act'
 import { HOST_TEXT_INPUT } from '../helpers/host-components'
 import { getMockTextInputRef, type MockTextInputRef } from '../helpers/mock-text-input-ref'
 import { isTouchBlocked } from './hit-test'
+import { describeElement } from './is-mounted'
 
 type Edit = { proposedText: string; caret: number }
 
@@ -40,9 +41,7 @@ export async function type(element: TestInstance, text: string): Promise<void> {
 
 function getTextInput(element: TestInstance): MockTextInputRef {
   if (element?.type !== HOST_TEXT_INPUT) {
-    throw new Error(
-      `type() works only with TextInput elements, got: ${element?.type ?? String(element)}`,
-    )
+    throw new Error(`type() works only with TextInput elements, got: ${describeElement(element)}`)
   }
 
   const input = getMockTextInputRef(element)
@@ -71,7 +70,7 @@ function getEdit(input: MockTextInputRef, key: string): Edit | null {
     if (start === end) {
       if (start === 0) return null
       // Delete a whole surrogate pair, e.g. an emoji.
-      const isLowSurrogate = /[\uDC00-\uDFFF]/.test(text[start - 1]!)
+      const isLowSurrogate = /[\uDC00-\uDFFF]/.test(text.charAt(start - 1))
       start -= isLowSurrogate && start > 1 ? 2 : 1
     }
 

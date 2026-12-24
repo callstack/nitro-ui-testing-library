@@ -155,6 +155,7 @@ describe('between tests', () => {
     await device.setKeyboardInset(300)
     await device.setSafeAreaInsets({})
     await act(() => Appearance.setColorScheme('dark'))
+    expect(Appearance.getColorScheme()).toBe('dark')
   })
 
   test('the next one starts from the defaults', async () => {

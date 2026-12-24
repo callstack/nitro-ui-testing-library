@@ -5,7 +5,7 @@ import type { ListRefreshEvents } from '../helpers/fake-list-view'
 import { HOST_LIST_VIEW } from '../helpers/host-components'
 import type { ScrollEvents } from '../helpers/scroll-events'
 import { isTouchBlocked } from './hit-test'
-import { isMounted } from './is-mounted'
+import { describeElement, isMounted } from './is-mounted'
 import { moveScrollOffset } from './scroll-to'
 
 export type PullToRefreshOptions = {
@@ -34,6 +34,27 @@ export async function pullToRefresh(
 ): Promise<void> {
   const view = getRefreshableList(element)
   const { distance = DEFAULT_PULL_DISTANCE, steps } = options
+  checkPullOptions(distance, steps)
+  if (isTouchBlocked(element) || element.props.horizontal === true) return
+
+  if (view.testOnly_getScrollOffset().y > 0) {
+    const reachedTop = await moveScrollOffset(element, view, { axis: 'y', target: 0, steps })
+    if (!reachedTop) return
+  }
+
+  const finishedPull =
+    distance === 0 ||
+    (await moveScrollOffset(element, view, { axis: 'y', target: -distance, steps }))
+  if (finishedPull && isMounted(element) && element.refValue === view && !isTouchBlocked(element)) {
+    await act(() => view.testOnly_emitRefresh())
+  }
+
+  if (distance > 0) {
+    await moveScrollOffset(element, view, { axis: 'y', target: 0, steps, requiresTouch: false })
+  }
+}
+
+function checkPullOptions(distance: number, steps: number | undefined) {
   if (!Number.isFinite(distance) || distance < 0) {
     throw new Error('pullToRefresh() expects distance to be a finite number of 0 or more.')
   }
@@ -41,36 +62,23 @@ export async function pullToRefresh(
   if (steps !== undefined && (!Number.isSafeInteger(steps) || steps < 1)) {
     throw new Error('pullToRefresh() expects steps to be a positive safe integer.')
   }
-
-  if (isTouchBlocked(element) || element.props.horizontal === true) return
-
-  if (view.testOnly_getScrollOffset().y > 0) {
-    const reachedTop = await moveScrollOffset(element, view, 'y', 0, { steps })
-    if (!reachedTop) return
-  }
-
-  const finishedPull =
-    distance === 0 || (await moveScrollOffset(element, view, 'y', -distance, { steps }))
-  if (finishedPull && isMounted(element) && element.refValue === view && !isTouchBlocked(element)) {
-    await act(() => view.testOnly_emitRefresh())
-  }
-
-  if (distance > 0) {
-    await moveScrollOffset(element, view, 'y', 0, { steps, requiresTouch: false })
-  }
 }
 
 function getRefreshableList(element: TestInstance): RefreshableList {
   if (element?.type !== HOST_LIST_VIEW) {
     throw new Error(
-      `pullToRefresh() works only with List elements, got: ${element?.type ?? String(element)}`,
+      `pullToRefresh() works only with List elements, got: ${describeElement(element)}`,
     )
   }
 
-  const view = element.refValue as RefreshableList | null
-  if (!isMounted(element) || view == null || !('testOnly_emitRefresh' in view)) {
+  const view = element.refValue
+  if (!isMounted(element) || !isRefreshableList(view)) {
     throw new Error('pullToRefresh() could not find a mounted native ListView.')
   }
 
   return view
+}
+
+function isRefreshableList(view: object | null): view is RefreshableList {
+  return view != null && 'testOnly_emitRefresh' in view
 }

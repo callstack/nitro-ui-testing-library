@@ -16,7 +16,7 @@ export function toHaveStyle(
   style: Record<string, unknown>,
 ): MatcherResult {
   checkTestInstance(this, 'toHaveStyle', element)
-  const actual = element.props.style
+  const actual: unknown = element.props.style
 
   return {
     pass: matchesSubset(this, actual, style),

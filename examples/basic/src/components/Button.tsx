@@ -13,7 +13,7 @@ export function Button({ title, onPress, disabled = false }: ButtonProps) {
   const onPressRef = useRef(onPress)
   useEffect(() => {
     onPressRef.current = onPress
-  })
+  }, [onPress])
   const tap = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
     recognizer.onTap = () => onPressRef.current()

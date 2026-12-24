@@ -6,3 +6,9 @@ export function isMounted(element: TestInstance): boolean {
   while (root.parent) root = root.parent
   return root.type === ''
 }
+
+/** What a user event got instead of the element it needs, for error messages. */
+export function describeElement(element: unknown): string {
+  const isElement = typeof element === 'object' && element !== null && 'type' in element
+  return isElement && typeof element.type === 'string' ? element.type : String(element)
+}

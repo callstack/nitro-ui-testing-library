@@ -1,7 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { createNativeStub } from './native-stub'
-import { checkAttachableRecognizers } from './native-view'
+import { checkAttachableRecognizers, withMockNativeFallback } from './native-view'
 
 export type TextRange = { start: number; end: number }
 
@@ -131,7 +130,8 @@ export class MockTextInputRef {
       selectedTextRange: this.selectedTextRange,
       markedTextRange: this.markedTextRange,
     }
-    for (const listener of [...listeners]) listener(change)
+    const currentListeners = [...listeners]
+    for (const listener of currentListeners) listener(change)
   }
 }
 
@@ -141,15 +141,7 @@ export class MockTextInputRef {
  * so ref code that calls them still runs.
  */
 export function createMockTextInputRef(multiline: boolean, text: string): MockTextInputRef {
-  return new Proxy(new MockTextInputRef(multiline, text), {
-    get(target, prop, receiver) {
-      if (prop in target || typeof prop === 'symbol' || prop === 'then') {
-        return Reflect.get(target, prop, receiver)
-      }
-
-      return createNativeStub(`TextInput.${prop}`)
-    },
-  })
+  return withMockNativeFallback(new MockTextInputRef(multiline, text), 'TextInput')
 }
 
 /** The focused input, if any: what `Keyboard.dismiss()` blurs. */
@@ -173,7 +165,13 @@ export function getMockTextInputRef(host: TestInstance): MockTextInputRef | unde
  * which starts as `defaultValue` and follows edits and `setText()`.
  */
 export function getTextInputValue(host: TestInstance): string {
-  return getMockTextInputRef(host)?.text ?? host.props.initialText ?? ''
+  return getMockTextInputRef(host)?.text ?? getInitialText(host)
+}
+
+/** The text NitroUI's `TextInput` passes to its host element on mount. */
+export function getInitialText(host: TestInstance): string {
+  const initialText: unknown = host.props.initialText
+  return typeof initialText === 'string' ? initialText : ''
 }
 
 function subscribe<T>(listeners: Set<Listener<T>>, listener: Listener<T>) {

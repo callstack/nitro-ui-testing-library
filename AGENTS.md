@@ -102,7 +102,16 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   (`bun run test:examples` does).
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
-- Lint with Oxlint: `bun run lint` (apply fixes with `bun run lint --fix`).
+- Lint with Oxlint: `bun run lint` (apply fixes with `bun run lint --fix`). It
+  builds first, because the rules use type information and the example app gets
+  its types from `dist/`. `oxlint.config.ts` uses the strict `nitro-ui` preset
+  of [`@callstack/oxlint-preset`](https://github.com/callstack/oxlint-preset),
+  and `website/oxlint.config.ts` the `react` one.
+  - Fix a report in the code. When a rule can't fit, disable it on that line
+    with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
+  - Comments aren't allowed, except JSDoc on exports. Put the information in a
+    name, a type, a test or this file. `FILES_WITH_OLD_COMMENTS` lists the
+    files from before the preset: remove files from it, never add any.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its

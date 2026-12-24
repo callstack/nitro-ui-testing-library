@@ -26,7 +26,7 @@ test('gesture recognizers keep the handlers apps assign', () => {
 test('native stubs accept any chain of calls', () => {
   const view = createNativeStub('View')
 
-  expect(() => view.animate({ opacity: 0 }).startAnimation()).not.toThrow()
-  expect(new view.Child().value.then).toBeUndefined()
+  expect(() => view.animate!({ opacity: 0 }).startAnimation!()).not.toThrow()
+  expect(new view.Child!().value!.then).toBeUndefined()
   expect(String(view.layer)).toBe('[NativeStub View.layer]')
 })

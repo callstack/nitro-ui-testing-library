@@ -54,6 +54,8 @@ type Tracked = {
   special?: Row['special']
 }
 
+type Manifest = Record<string, unknown>
+
 type Finding = Tracked & {
   current: Version
   latest: Version
@@ -104,7 +106,12 @@ const TRACKED: Row[] = [
     manifests: [LIBRARY, EXAMPLE],
   },
   { group: 'bun', threshold: 'patch', special: 'bun' },
-  { group: 'bun', threshold: 'patch', packages: ['@types/bun'], manifests: [LIBRARY, EXAMPLE] },
+  {
+    group: 'bun',
+    threshold: 'patch',
+    packages: ['@types/bun'],
+    manifests: [LIBRARY, EXAMPLE, '.'],
+  },
   {
     group: 'runners',
     threshold: 'minor',
@@ -135,7 +142,14 @@ const TRACKED: Row[] = [
   {
     group: 'listed',
     threshold: 'listed',
-    packages: ['oxfmt', 'oxlint', 'release-it', '@release-it/conventional-changelog'],
+    packages: [
+      'oxfmt',
+      'oxlint',
+      '@callstack/oxlint-preset',
+      'tsrs',
+      'release-it',
+      '@release-it/conventional-changelog',
+    ],
     manifests: ['.'],
   },
   { group: 'listed', threshold: 'listed', special: 'node' },
@@ -203,7 +217,8 @@ function meetsThreshold(item: Finding) {
       return true
     case 'minor':
       return item.release !== 'patch'
-    default:
+    case 'renderer':
+    case 'listed':
       return false
   }
 }
@@ -290,65 +305,11 @@ async function lookUpLatest(tracked: Tracked[]) {
 
 // The packages and sources of every row, with where each is declared now.
 function expandTracked() {
-  const manifests = new Map<string, Record<string, unknown> | null>()
-  const result: Tracked[] = []
-
-  for (const row of TRACKED) {
-    if (row.special) {
-      result.push({
-        name: specialLabel(row.special),
-        label: specialLabel(row.special),
-        npmName: row.special === 'node' ? 'node' : row.special,
-        group: row.group,
-        threshold: row.threshold,
-        occurrences: readSpecial(row.special),
-        special: row.special,
-      })
-      continue
-    }
-
-    for (const pattern of row.packages ?? []) {
-      const found = new Map<string, Occurrence[]>()
-      let missingEverywhere = true
-      for (const manifest of row.manifests ?? []) {
-        if (!manifests.has(manifest)) {
-          manifests.set(manifest, readManifest(manifest))
-        }
-
-        const entries = dependencyEntries(manifests.get(manifest) ?? null)
-        const names = matchNames(pattern, entries)
-        for (const name of names) {
-          missingEverywhere = false
-          const version = tryParseVersion(entries.get(name) ?? '')
-          if (version) {
-            found.set(name, [...(found.get(name) ?? []), { where: manifest, version }])
-          }
-        }
-
-        // A package must be declared in every manifest the table lists.
-        if (names.length === 0 && !pattern.endsWith('/*')) {
-          errors.push(
-            `Tracked package ${pattern} is missing from ${join(manifest, 'package.json')}`,
-          )
-        }
-      }
-
-      if (missingEverywhere && pattern.endsWith('/*')) {
-        errors.push(`No package matching ${pattern} in ${row.manifests?.join(', ')}`)
-      }
-
-      for (const [name, occurrences] of found) {
-        result.push({
-          name,
-          label: name,
-          npmName: name,
-          group: row.group,
-          threshold: row.threshold,
-          occurrences,
-        })
-      }
-    }
-  }
+  const result = TRACKED.flatMap((row) =>
+    row.special
+      ? [trackSpecial(row, row.special)]
+      : (row.packages ?? []).flatMap((pattern) => trackPattern(row, pattern)),
+  )
 
   for (const item of result) {
     if (result.filter((other) => other.name === item.name).length > 1) {
@@ -357,6 +318,54 @@ function expandTracked() {
   }
 
   return result
+}
+
+function trackSpecial(row: Row, special: NonNullable<Row['special']>): Tracked {
+  return {
+    name: specialLabel(special),
+    label: specialLabel(special),
+    npmName: special,
+    group: row.group,
+    threshold: row.threshold,
+    occurrences: readSpecial(special),
+    special,
+  }
+}
+
+function trackPattern(row: Row, pattern: string): Tracked[] {
+  const manifests = row.manifests ?? []
+  const declared = manifests.flatMap((manifest) => {
+    const entries = dependencyEntries(readManifest(manifest))
+    const names = matchNames(pattern, entries)
+
+    // A package must be declared in every manifest the table lists.
+    if (names.length === 0 && !pattern.endsWith('/*')) {
+      errors.push(`Tracked package ${pattern} is missing from ${join(manifest, 'package.json')}`)
+    }
+
+    return names.map((name) => ({ name, manifest, spec: entries.get(name) ?? '' }))
+  })
+
+  if (declared.length === 0 && pattern.endsWith('/*')) {
+    errors.push(`No package matching ${pattern} in ${manifests.join(', ')}`)
+  }
+
+  const found = new Map<string, Occurrence[]>()
+  for (const { name, manifest, spec } of declared) {
+    const version = tryParseVersion(spec)
+    if (version) {
+      found.set(name, [...(found.get(name) ?? []), { where: manifest, version }])
+    }
+  }
+
+  return [...found].map(([name, occurrences]) => ({
+    name,
+    label: name,
+    npmName: name,
+    group: row.group,
+    threshold: row.threshold,
+    occurrences,
+  }))
 }
 
 function reportMissing(tracked: Tracked[]) {
@@ -371,7 +380,7 @@ function readSpecial(kind: NonNullable<Row['special']>): Occurrence[] {
   switch (kind) {
     case 'bun': {
       const manifest = readManifest('.')
-      const match = /^bun@(.+)$/.exec(String(manifest?.packageManager ?? ''))
+      const match = /^bun@(.+)$/.exec(readString(manifest, 'packageManager'))
       const version = match?.[1] ? tryParseVersion(match[1]) : null
 
       return version ? [{ where: 'package.json packageManager', version }] : []
@@ -412,6 +421,7 @@ function specialLabel(kind: NonNullable<Row['special']>) {
 async function nodeLatestLts(): Promise<Version | null> {
   try {
     const response = await fetch('https://nodejs.org/dist/index.json')
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the documented shape of the release list
     const releases = (await response.json()) as { version: string; lts: string | false }[]
     const versions = releases
       .filter((release) => release.lts)
@@ -460,16 +470,21 @@ function readManifestPins(dir: string) {
 
 // `name -> range` for the fields that install a package (not peers, whose
 // floors are kept on purpose).
-function dependencyEntries(manifest: Record<string, unknown> | null) {
+function dependencyEntries(manifest: Manifest | null) {
   const entries = new Map<string, string>()
   for (const field of DEPENDENCY_FIELDS) {
-    const section = (manifest?.[field] ?? {}) as Record<string, string>
-    for (const [name, spec] of Object.entries(section)) {
-      entries.set(name, spec)
+    for (const [name, spec] of Object.entries(manifest?.[field] ?? {})) {
+      entries.set(name, String(spec))
     }
   }
 
   return entries
+}
+
+function readString(manifest: Manifest | null, field: string) {
+  const value = manifest?.[field]
+
+  return typeof value === 'string' ? value : ''
 }
 
 function matchNames(pattern: string, entries: Map<string, string>) {
@@ -482,10 +497,11 @@ function matchNames(pattern: string, entries: Map<string, string>) {
   return entries.has(pattern) ? [pattern] : []
 }
 
-function readManifest(dir: string): Record<string, unknown> | null {
+function readManifest(dir: string): Manifest | null {
   const text = readText(join(dir, 'package.json'))
 
-  return text ? (JSON.parse(text) as Record<string, unknown>) : null
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- package.json files in this repo are objects
+  return text ? (JSON.parse(text) as Manifest) : null
 }
 
 function readText(file: string) {
@@ -540,11 +556,11 @@ function releaseKind(current: Version, latest: Version): Release | null {
 }
 
 function describeUpdate(item: Finding) {
-  return `${row(item)}  [${GROUPS[item.group]}, threshold ${THRESHOLD_LABELS[item.threshold]}] ${item.release}${differs(item)}`
+  return `${row(item)}  [${GROUPS[item.group]}, threshold ${THRESHOLD_LABELS[item.threshold]}] ${item.release ?? ''}${differs(item)}`
 }
 
 function describeListed(item: Finding) {
-  return `${row(item)}  ${item.release}${differs(item)}`
+  return `${row(item)}  ${item.release ?? ''}${differs(item)}`
 }
 
 function describeRest(item: Finding) {

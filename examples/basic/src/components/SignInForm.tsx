@@ -46,7 +46,7 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
       <Button
         title={status === 'submitting' ? 'Signing in…' : 'Sign in'}
         disabled={status === 'submitting'}
-        onPress={submit}
+        onPress={() => void submit()}
       />
     </View>
   )

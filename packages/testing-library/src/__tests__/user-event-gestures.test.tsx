@@ -87,13 +87,13 @@ describe('tap', () => {
   })
 
   test('does nothing when the only recognizer is disabled', async () => {
-    const tap = createTap(() => {
-      throw new Error('should not run')
-    })
+    const log: string[] = []
+    const tap = createTap(() => log.push('disabled'))
     tap.isEnabled = false
     await render(<Text gestureRecognizers={[tap]}>Disabled</Text>)
 
     await userEvent.tap(screen.getByText('Disabled'))
+    expect(log).toEqual([])
   })
 
   test('skips disposed recognizers, which are detached from their view', async () => {
@@ -189,7 +189,7 @@ describe('tap', () => {
     await render(<Text gestureRecognizers={[tap]}>Submit</Text>)
 
     // Would never resolve if `tap()` waited for the handler's promise.
-    await userEvent.tap(screen.getByText('Submit'))
+    await expect(userEvent.tap(screen.getByText('Submit'))).resolves.toBeUndefined()
     finish()
   })
 

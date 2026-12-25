@@ -84,6 +84,8 @@ jobs:
       - run: bun run build
         working-directory: .
       - run: bun run typecheck
+      - run: bun run typecheck
+        working-directory: examples/device
       - run: bun run test:jest
       - run: bun run test:vitest
       - run: bun run test:bun

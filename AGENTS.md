@@ -402,9 +402,13 @@ never load it.
   error. They never do nothing.
 - `examples/device` runs shared tests from `examples/basic` and device-only
   tests: `bun run build` at the root, then `bun run test:ios` or
-  `bun run test:android` there. CI only typechecks it. Snapshot tests are in
+  `bun run test:android` there. `device-tests.yml` runs Android in CI. iOS runs only
+  locally. Snapshot tests are in
   their own `*.snapshot.test.tsx` files in `examples/basic`, because the
   harness has no snapshots.
+- Releases leave the device entries out of the npm package, because the driver
+  isn't published: `files` excludes `dist/on-device`, and
+  `scripts/release-packages.js` removes the two exports.
 - Run both platforms after changing `src/on-device/`, `packages/device-driver`
   or the NitroUI version.
 

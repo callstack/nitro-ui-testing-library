@@ -91,13 +91,9 @@
         "vitest": "^5.1.2",
       },
       "peerDependencies": {
-        "nitro-ui-harness": ">=0.7.0",
         "nitro-ui-renderer": ">=0.7.0",
         "react": "^19.3.0",
       },
-      "optionalPeers": [
-        "nitro-ui-harness",
-      ],
     },
     "website": {
       "name": "nitro-ui-testing-library-website",

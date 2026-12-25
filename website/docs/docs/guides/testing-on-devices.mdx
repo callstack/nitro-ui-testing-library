@@ -48,6 +48,22 @@ Then run `nitro-ui test --platform ios` or `nitro-ui test --platform android`. S
 | Other `device` functions                                  | No: they throw, since the device is real |
 | Snapshots, module mocks, fake timers                      | No: `nitro-ui-harness` has none          |
 
+## What shared tests can rely on
+
+These behave the same in the simulation and on a device:
+
+- queries, matchers, `screen` and `within`
+- `tap` on a visible element that nothing covers, and `type`
+- `findBy*` and `waitFor`, with real timers
+- `device.setColorScheme`
+
+Don't rely on these in a shared test:
+
+- exact sizes, insets or keyboard height
+- list rows outside the screen
+- work that takes longer than two frames being done after `act`, `tap` or `type`: wait for its result with `findBy*` or `waitFor`
+- anything that [throws on a device](#what-works)
+
 ## What's different
 
 - **`tap` touches the center of the element**, so something else can get the touch. On iOS, a view on top takes it. On Android, a view without gesture recognizers lets it through. An element outside the screen can't be tapped.

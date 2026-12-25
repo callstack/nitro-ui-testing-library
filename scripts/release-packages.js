@@ -104,13 +104,15 @@ export default class ReleasePackages extends Plugin {
     for (const pkg of this.getContext('packages')) await this.publish(pkg)
   }
 
-  publish({ dir }) {
+  async publish({ dir }) {
     const { isDryRun } = this.config
     const args = ['--tag', this.getContext('tag'), isDryRun && '--dry-run']
-    // Inherit stdio, so `bun publish` can ask for a one-time password.
-    return this.exec(['bun', 'publish', ...args.filter(Boolean)], {
-      options: { cwd: dir, interactive: true, write: !isDryRun },
-    })
+    await withoutDeviceEntries(dir, () =>
+      // Inherit stdio, so `bun publish` can ask for a one-time password.
+      this.exec(['bun', 'publish', ...args.filter(Boolean)], {
+        options: { cwd: dir, interactive: true, write: !isDryRun },
+      }),
+    )
   }
 
   afterRelease() {
@@ -118,6 +120,25 @@ export default class ReleasePackages extends Plugin {
     for (const { name } of this.getContext('packages')) {
       this.log.log(`🔗 https://www.npmjs.com/package/${name}`)
     }
+  }
+}
+
+/**
+ * Runs `publish` with the device test entries removed from `package.json`,
+ * then restores it. They need `packages/device-driver`, which isn't published.
+ */
+export async function withoutDeviceEntries(dir, publish) {
+  const file = path.join(dir, 'package.json')
+  const original = fs.readFileSync(file, 'utf8')
+  const manifest = JSON.parse(original)
+  delete manifest.exports?.['./harness-setup']
+  delete manifest.exports?.['.']?.['nitro-ui']
+
+  try {
+    fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`)
+    return await publish()
+  } finally {
+    fs.writeFileSync(file, original)
   }
 }
 

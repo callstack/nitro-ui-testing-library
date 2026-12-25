@@ -26,7 +26,8 @@
     "directory": "packages/testing-library"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/on-device"
   ],
   "type": "module",
   "exports": {
@@ -113,13 +114,7 @@
     "vitest": "^5.1.2"
   },
   "peerDependencies": {
-    "nitro-ui-harness": ">=0.7.0",
     "nitro-ui-renderer": ">=0.7.0",
     "react": "^19.3.0"
-  },
-  "peerDependenciesMeta": {
-    "nitro-ui-harness": {
-      "optional": true
-    }
   }
 }

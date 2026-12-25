@@ -303,10 +303,12 @@ Experimental: the same tests run on an iOS simulator or Android emulator with
 ### Publish the device driver
 
 `packages/device-driver` sends touches and text. It's private, so device tests
-work only in this repo. On iOS it uses private UIKit API.
+work only in this repo, and releases leave the device entries out of the npm
+package. On iOS it uses private UIKit API.
 
-- **Open:** publish it as a separate test-only package, or wait for touch and
-  text input in `nitro-ui-harness`?
+- **Direction:** wait for touch and text input in `nitro-ui-harness`, then
+  remove the driver. Publishing it would make this library responsible for
+  native input on every OS release.
 
 ## NitroUI components and modules
 

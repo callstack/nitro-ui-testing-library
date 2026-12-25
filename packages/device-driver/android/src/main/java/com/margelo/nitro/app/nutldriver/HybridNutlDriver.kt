@@ -68,8 +68,11 @@ class HybridNutlDriver : HybridNutlDriverSpec() {
     return keyboard?.takeIf { it.root === root } ?: KeyboardTransitions(root).also { keyboard = it }
   }
 
-  private fun focusedRoot(): View =
-    WindowInspector.getGlobalWindowViews().last { it.hasWindowFocus() }
+  /** The app's focused window, or its top one while a system dialog has the focus. */
+  private fun focusedRoot(): View {
+    val windows = WindowInspector.getGlobalWindowViews()
+    return windows.lastOrNull { it.hasWindowFocus() } ?: windows.last()
+  }
 
   private fun connection() =
     (focusedRoot().findFocus() as? EditText)?.onCreateInputConnection(EditorInfo()) ?: error("No focused text input")

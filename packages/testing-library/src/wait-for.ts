@@ -100,6 +100,10 @@ function waitForInternal<T>(
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
+        /**
+         * Not to the next timer: recursive timers in app code could then keep
+         * this loop from reaching the timeout.
+         */
         await act(() => advanceFakeTimers(interval))
         check()
         await flushMicroTasks()

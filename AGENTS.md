@@ -109,9 +109,12 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   and `website/oxlint.config.ts` the `react` one.
   - Fix a report in the code. When a rule can't fit, disable it on that line
     with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
-  - Comments aren't allowed, except JSDoc on exports. Put the information in a
-    name, a type, a test or this file. `FILES_WITH_OLD_COMMENTS` lists the
-    files from before the preset: remove files from it, never add any.
+  - `//` comments aren't allowed. Put the information in a name, a type, a test
+    or this file. When none of them can say why the code is as it is, explain it
+    next to the code in a short `/** ... */` comment. Don't describe what the
+    code does, and keep long reasons out of lint directives.
+    `FILES_WITH_OLD_COMMENTS` lists the files from before the preset: remove
+    files from it, never add any.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its

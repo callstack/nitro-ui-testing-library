@@ -99,6 +99,7 @@ export default defineConfig({
     },
   ],
   rules: {
+    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
     'quality/no-unsafe-dictionary-type': 'off',
     ...spacing.rules,
   },

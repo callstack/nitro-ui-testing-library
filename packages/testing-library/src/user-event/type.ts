@@ -75,6 +75,7 @@ function getEdit(input: MockTextInputRef, key: string): Edit | null {
   }
 
   const inserted = key === '{Enter}' ? '\n' : key
+  /** NitroUI has no submit event, so Enter does nothing here. */
   const isNewlineInSingleLineInput = inserted === '\n' && !input.multiline
   if (isNewlineInSingleLineInput) return null
 

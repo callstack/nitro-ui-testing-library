@@ -104,9 +104,7 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  * when the handler was queued.
  * Handlers run in order at the end of each phase, inside `act()`. A tap that
  * waits for a double tap recognizes right after the touch, not after the
- * double-tap timeout. Like native code, it ignores what handlers return:
- * waiting for a returned promise would deadlock when it settles only after the
- * gesture, e.g. an async submit the test resolves later.
+ * double-tap timeout.
  */
 export async function runTouch(
   { participants }: Touch,
@@ -294,6 +292,11 @@ export async function runTouch(
       const { recognizer, view } = participant
       recognizer.state = stateWhenQueued
       try {
+        /**
+         * Native code ignores what handlers return. Passing a returned promise
+         * to `act()` would wait for it, deadlocking when it settles only after
+         * the gesture, e.g. an async submit the test resolves later.
+         */
         await act(() => {
           notify(recognizer, view)
         })
@@ -369,6 +372,10 @@ function setPhase(participant: Participant, phase: Phase) {
   participant.recognizer.state = STATE_BY_PHASE[phase]
 }
 
+/**
+ * A device cancels these: a detached view's gestures are cancelled, and
+ * `dispose()` detaches a recognizer.
+ */
 function isDisabledOrDetached(participant: Participant): boolean {
   const { phase, recognizer, host } = participant
   if (hasFailedOrCancelled(participant) || phase === 'ended') return false

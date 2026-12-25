@@ -82,6 +82,7 @@ export async function moveScrollOffset(
   }
 }
 
+/** A `ScrollView` scrolls by this recognizer, on iOS and Android alike. `ListView` has none. */
 function isDragEnabled(view: ScrollEvents): boolean {
   const pan = getScrollPan(view)
   return pan == null || (pan.isEnabled && !pan.testOnly_isDisposed)

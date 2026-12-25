@@ -38,6 +38,10 @@ export async function advanceFakeTimers(ms: number) {
   }
 }
 
+/**
+ * Captured before any test can install fake timers. Jest and Vitest replace the
+ * global functions, so this one stays real there.
+ */
 const realSetImmediate = globalThis.setImmediate
 
 /** Lets pending promise callbacks run. */

@@ -16,7 +16,7 @@ export function toHaveLayout(
   layout: Record<string, unknown>,
 ): MatcherResult {
   checkTestInstance(this, 'toHaveLayout', element)
-  const actual = element.props.layout
+  const actual: unknown = element.props.layout
 
   return {
     pass: matchesSubset(this, actual, layout),

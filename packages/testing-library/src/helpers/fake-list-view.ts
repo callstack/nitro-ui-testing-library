@@ -14,6 +14,8 @@ export type ListRefreshEvents = {
   testOnly_emitRefresh(): void
 }
 
+type RefreshProps = { horizontal?: boolean; refreshControl?: RefreshControl }
+
 type Cell = {
   id: number
   container: TestInstance
@@ -21,7 +23,7 @@ type Cell = {
   index: number
 }
 
-const cellContainers = new WeakSet<object>()
+const cellContainers = new WeakSet()
 
 const BIND_TIMING_WARNING_PREFIX = '[List] Binding row type '
 
@@ -64,8 +66,7 @@ export function createFakeListView(
   const view = withMockNativeFallback(list, 'View(ListView)')
 
   function getRefreshHandler(): (() => void) | undefined {
-    const { horizontal } = listInstance.props
-    const refreshControl: RefreshControl | undefined = listInstance.props.refreshControl
+    const { horizontal, refreshControl }: RefreshProps = listInstance.props
     const isScrolledDown = scrollEvents.testOnly_getScrollOffset().y > 0
     if (horizontal === true || refreshControl == null || refreshControl.refreshing) return
     if (isScrolledDown) return
@@ -112,6 +113,7 @@ export function createFakeListView(
       if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
         cell.index = index
+        // oxlint-disable-next-line typescript/no-unsafe-type-assertion, quality/no-chained-type-assertions -- `List` only hands the cell's content view on to `createPortal`, which needs the container
         const cellContentView = cell.container as unknown as ViewRef
         bindCellWithoutTimingWarning(bindCell, cell.id, cellContentView, item.id, index)
         if (wasClearedSince(snapshotGeneration)) return
@@ -128,6 +130,7 @@ export function createFakeListView(
 // frame. Under test, rows render on a cold JS engine (and through Babel on
 // Jest), so the timing says nothing about the device. Drop only that warning,
 // and only while a cell binds.
+/* oxlint-disable no-console -- the filter has to replace `console.warn` itself */
 function bindCellWithoutTimingWarning(bindCell: BindCell, ...args: Parameters<BindCell>): void {
   const originalWarn = console.warn
   console.warn = (...data: unknown[]) => {
@@ -142,6 +145,7 @@ function bindCellWithoutTimingWarning(bindCell: BindCell, ...args: Parameters<Bi
     console.warn = originalWarn
   }
 }
+/* oxlint-enable no-console */
 
 function queueMicrotaskEvenUnderFakeTimers(callback: () => void): void {
   void Promise.resolve().then(callback)

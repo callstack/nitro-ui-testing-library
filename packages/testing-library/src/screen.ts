@@ -18,9 +18,11 @@ export function clearRenderResult() {
 }
 
 /** The result of the latest `render()` call. */
+// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the target stays empty, the handler reads the latest result
 export const screen = new Proxy({} as RenderResult, {
   get(_target, prop) {
     if (current == null) throw new Error(`${NOT_RENDERED}, cannot access screen.${String(prop)}`)
+    // oxlint-disable-next-line typescript/no-unsafe-return, quality/no-reflect-get -- a proxy forwards any member unchanged
     return Reflect.get(current, prop)
   },
 })

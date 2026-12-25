@@ -158,7 +158,12 @@ describe('automatic cleanup', () => {
 
   test('renders', async () => {
     function Tracked() {
-      useEffect(() => () => void unmounts++, [])
+      useEffect(
+        () => () => {
+          unmounts++
+        },
+        [],
+      )
       return <View />
     }
 

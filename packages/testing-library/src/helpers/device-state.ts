@@ -97,7 +97,8 @@ export function resetDevice() {
 }
 
 function emit<T>(set: Set<(value: T) => void>, value: T) {
-  for (const listener of [...set]) listener(value)
+  const currentListeners = [...set]
+  for (const listener of currentListeners) listener(value)
 }
 
 function sameInsets(a: EdgeInsets, b: EdgeInsets): boolean {

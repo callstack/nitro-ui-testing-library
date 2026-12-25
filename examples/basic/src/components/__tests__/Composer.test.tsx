@@ -23,7 +23,7 @@ test('moves above the keyboard', async () => {
 })
 
 test('drops back down when the keyboard is dismissed', async () => {
-  await render(<Composer onSend={() => Keyboard.dismiss()} />)
+  await render(<Composer onSend={() => void Keyboard.dismiss()} />)
   await device.setKeyboardInset(336)
 
   await userEvent.tap(screen.getByText('Send'))

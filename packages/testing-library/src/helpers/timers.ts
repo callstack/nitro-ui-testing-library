@@ -5,7 +5,8 @@
 
 /** The part of a runner's fake timer API that `waitFor` needs. */
 export type FakeTimersApi = {
-  advanceTimersByTime(ms: number): unknown
+  advanceTimersByTime(ms: number): void
+  // oxlint-disable-next-line quality/no-unknown-returns -- runners resolve with different values, and nothing reads them
   advanceTimersByTimeAsync?(ms: number): Promise<unknown>
 }
 
@@ -22,7 +23,7 @@ export function setFakeTimersApi(api: FakeTimersApi) {
  * Bun's compatible shim). Jest's legacy fake timers aren't supported.
  */
 export function fakeTimersAreEnabled(): boolean {
-  return Object.prototype.hasOwnProperty.call(globalThis.setTimeout, 'clock')
+  return Object.hasOwn(globalThis.setTimeout, 'clock')
 }
 
 /** Advances fake timers through the registered runner API. */

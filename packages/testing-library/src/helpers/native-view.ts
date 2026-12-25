@@ -4,7 +4,7 @@ import { createNativeStub } from './native-stub'
 import { createScrollEvents } from './scroll-events'
 
 /** Each `ScrollView`'s own `panGestureRecognizer`, which no other view can take. */
-const scrollPanRecognizers = new WeakSet<object>()
+const scrollPanRecognizers = new WeakSet()
 
 /**
  * A stand-in for a native view with shared gesture handling.
@@ -48,9 +48,15 @@ function createViewTarget(): Record<string, unknown> {
  * isn't checked: test-renderer never runs NitroUI's prop setters.
  */
 export function checkAttachableRecognizers(recognizers: unknown[] | undefined): void {
-  if (recognizers?.some((recognizer) => scrollPanRecognizers.has(recognizer as object))) {
+  if (recognizers?.some(isScrollPanRecognizer)) {
     throw new Error("A scroll view's panGestureRecognizer cannot be attached to a view.")
   }
+}
+
+function isScrollPanRecognizer(recognizer: unknown): boolean {
+  return (
+    typeof recognizer === 'object' && recognizer !== null && scrollPanRecognizers.has(recognizer)
+  )
 }
 
 /**
@@ -61,6 +67,7 @@ export function withMockNativeFallback<T extends object>(target: T, name: string
   return new Proxy(target, {
     get(target, prop, receiver) {
       if (prop in target || typeof prop === 'symbol' || prop === 'then') {
+        // oxlint-disable-next-line quality/no-reflect-get -- a proxy forwards any member unchanged
         return Reflect.get(target, prop, receiver)
       }
 

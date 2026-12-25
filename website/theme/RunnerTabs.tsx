@@ -1,5 +1,5 @@
 import { IconBun, SvgWrapper, Tab, Tabs, type SvgWrapperProps } from '@rspress/core/theme'
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { Children, isValidElement, type ReactNode } from 'react'
 
 export type Runner = 'vitest' | 'bun' | 'jest'
 
@@ -22,7 +22,7 @@ const runners = {
  * on the site and persists in local storage.
  */
 export function RunnerTabs({ children }: { children: ReactNode }) {
-  const tabs = Children.toArray(children).filter(isValidElement) as ReactElement<RunnerTabProps>[]
+  const tabs = Children.toArray(children).filter((child) => isValidElement<RunnerTabProps>(child))
 
   return (
     <Tabs groupId="runner">

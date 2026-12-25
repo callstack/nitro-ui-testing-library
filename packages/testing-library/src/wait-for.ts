@@ -152,7 +152,8 @@ function waitForInternal<T>(
       const error =
         lastError instanceof Error
           ? lastError
-          : new Error(lastError == null ? 'Timed out in waitFor.' : String(lastError))
+          : // oxlint-disable-next-line typescript/no-base-to-string -- the best that's left of a thrown value that isn't an error
+            new Error(lastError == null ? 'Timed out in waitFor.' : String(lastError))
       copyStackTrace(error, stackTraceError)
 
       let rejection: unknown = error
@@ -174,6 +175,7 @@ function waitForInternal<T>(
       if (timeoutId != null) clearTimeout(timeoutId)
       if (intervalId != null) clearInterval(intervalId)
 
+      // oxlint-disable-next-line typescript/prefer-promise-reject-errors -- `onTimeout` can throw anything, and it's passed on as is
       if ('error' in outcome) reject(outcome.error)
       else resolve(outcome.result)
     }
@@ -181,5 +183,6 @@ function waitForInternal<T>(
 }
 
 function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads `then` like `await` does
   return typeof (value as { then?: unknown } | null)?.then === 'function'
 }

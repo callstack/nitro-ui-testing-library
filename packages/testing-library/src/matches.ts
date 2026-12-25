@@ -23,14 +23,14 @@ export function getDefaultNormalizer({
   return (text) => {
     let result = text
     if (trim) result = result.trim()
-    if (collapseWhitespace) result = result.replace(/\s+/g, ' ')
+    if (collapseWhitespace) result = result.replaceAll(/\s+/g, ' ')
     return result
   }
 }
 
 export function matches(
   matcher: TextMatch,
-  text: string | undefined,
+  text: unknown,
   { exact = true, normalizer = getDefaultNormalizer() }: TextMatchOptions = {},
 ): boolean {
   if (typeof text !== 'string') return false

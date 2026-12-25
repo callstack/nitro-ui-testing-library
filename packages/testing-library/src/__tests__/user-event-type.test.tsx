@@ -1,7 +1,7 @@
 import { Text, TextInput, type TextInputRef, View } from 'nitro-ui-renderer'
 import { createRef, useState } from 'react'
 
-import type { MockTextInputRef } from '../helpers/mock-text-input-ref'
+import { getMockTextInputRef } from '../helpers/mock-text-input-ref'
 import { render, screen, userEvent } from '..'
 
 test('types one character at a time', async () => {
@@ -45,11 +45,10 @@ test('appends to the existing text and keeps the input focused', async () => {
 })
 
 test('replaces the selected text of a focused input', async () => {
-  const ref = createRef<TextInputRef>()
-  await render(<TextInput ref={ref} placeholder="Name" defaultValue="Ada Lovelace" />)
+  await render(<TextInput placeholder="Name" defaultValue="Ada Lovelace" />)
   // NitroUI apps can't set the selection, so select through the mock, as a
   // user dragging over the text would.
-  const input = ref.current as unknown as MockTextInputRef
+  const input = getMockTextInputRef(screen.getByPlaceholderText('Name'))!
   input.focus()
   input.testOnly_select({ start: 0, end: 3 })
 

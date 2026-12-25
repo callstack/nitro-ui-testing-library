@@ -26,16 +26,19 @@
     "refs:update": "bash scripts/update-refs.sh",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "lint": "oxlint",
+    "lint": "bun run build && oxlint",
     "validate": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run test:examples && bun run docs:build",
     "release": "release-it"
   },
   "devDependencies": {
+    "@callstack/oxlint-preset": "0.1.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "@stylistic/eslint-plugin": "^6.1.0",
+    "@types/bun": "^1.5.0",
     "oxfmt": "^0.81.0",
-    "oxlint": "^1.97.0",
-    "release-it": "^21.1.3"
+    "oxlint": "^1.99.0",
+    "release-it": "^21.1.3",
+    "tsrs": "^7.1.0"
   },
   "packageManager": "bun@1.5.0"
 }

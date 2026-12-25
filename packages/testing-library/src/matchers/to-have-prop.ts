@@ -18,7 +18,7 @@ export function toHaveProp(
   checkTestInstance(this, 'toHaveProp', element)
   const hasValue = value !== undefined
   const hasProp = name in element.props
-  const actual = element.props[name]
+  const actual: unknown = element.props[name]
   const pass = hasValue ? hasProp && this.equals(actual, value) : hasProp
 
   return {

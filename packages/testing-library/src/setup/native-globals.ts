@@ -16,6 +16,7 @@ globals.__DEV__ ??= true
 // `nitro-core` reads its JSI proxy at import time: it throws without one and
 // warns if the proxy's version differs from its own.
 globals.NitroModulesProxy ??= {
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- `require` returns `any`
   version: (requireFromRenderer('nitro-core/package.json') as { version: string }).version,
   getHybridClass: (name: string) =>
     fakeGestureClasses[name] ?? fakeDeviceClasses[name] ?? createNativeStub(name),

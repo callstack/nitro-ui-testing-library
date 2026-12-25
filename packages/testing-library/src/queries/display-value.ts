@@ -1,7 +1,7 @@
 import type { TestInstance } from 'test-renderer'
 
 import { HOST_TEXT_INPUT } from '../helpers/host-components'
-import { getTextInputValue } from '../helpers/mock-text-input-ref'
+import { getTextInputValue } from '../helpers/text-input-value'
 import { matches, type TextMatch, type TextMatchOptions } from '../matches'
 import { makeQueries, type QueryAllByQuery } from './make-queries'
 

@@ -1,6 +1,6 @@
 # Limitations
 
-Tests run your components' JavaScript without a device, so some things behave differently from the app on a phone. This page lists those differences, so you know when a passing test can still miss a bug, and what to do instead. For what's planned, see the [roadmap](https://github.com/callstack/nitro-ui-testing-library/blob/main/ROADMAP.md).
+Tests run your components' JavaScript without a device, so some things behave differently from the app on a phone. This page lists those differences, so you know when a passing test can still miss a bug, and what to do instead. To run the same tests on a simulator or emulator, see [Testing on Devices](/docs/guides/testing-on-devices). For what's planned, see the [roadmap](https://github.com/callstack/nitro-ui-testing-library/blob/main/ROADMAP.md).
 
 ## Not supported yet
 
@@ -26,6 +26,7 @@ Check what your components pass to `layout` and `style`, and check how it looks 
 - **No pans or drags.** `PanGestureRecognizer` can be created and attached, but nothing runs it. [`scrollTo`](/docs/api/user-event#scrollto) and [`pullToRefresh`](/docs/api/user-event#pulltorefresh) scroll by calling the scroll handlers directly.
 - **The `gestureRecognizers` prop isn't checked.** Attaching a `ScrollView`'s `panGestureRecognizer` to another view throws through `setGestureRecognizers()`, as on a device, but not through the prop.
 - **No double taps.**
+- **Covering views aren't checked.** [`tap`](/docs/api/user-event#tap) reaches an element even when another view is drawn over it. A device sends the touch to the view on top on iOS. On Android, the view below still gets it when the top one has no gesture recognizers.
 
 ## Lists
 

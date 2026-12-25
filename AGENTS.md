@@ -25,6 +25,10 @@ The repo is a Bun workspace monorepo. More packages are coming.
     use absolute GitHub URLs for links to repo files, since relative links
     break on npm. A new package writes its own short README and copies only
     `LICENSE`.
+  - `packages/device-driver`: a private native module (Swift and Kotlin) that
+    sends real touches and text for tests on a device. It has no build:
+    NitroUI generates its bindings when it builds an app. `index.d.ts` is
+    handwritten, so keep it in sync with `src/NutlDriver.nitro.ts`.
 - `examples/*`: private apps that use the built packages like an app would.
 - `website`: the private documentation site, built with
   [Rspress](https://rspress.rs) and the Callstack theme
@@ -167,6 +171,9 @@ NitroUI.
   the versions are the same. `scripts/use-latest-nitro-ui.sh` updates both.
 - The template's `App` isn't tested, because `nitro-ui-navigation` isn't
   supported yet.
+
+`examples/device` runs tests on an iOS simulator or Android emulator. See
+[Tests on a device](#tests-on-a-device).
 
 ## Tests
 
@@ -373,6 +380,33 @@ no `userEvent.setup()` either, since there's no state or option to keep.
 - Not simulated yet: hardware key presses (`addOnKeyPressedListener`),
   presenting view controllers, opening URLs and scene activation state
   changes (`WindowScene`). NitroUI has no app-wide activation state.
+
+## Tests on a device
+
+`src/on-device/` is a second backend for the same public API. It runs in the
+app, in `nitro-ui-harness`. `package.json` selects it with the `nitro-ui`
+export condition, which only NitroUI's bundler sets, so Jest, Vitest and Bun
+never load it.
+
+- `on-device/index.ts` must export the same names as `src/index.ts`, typed as
+  the simulated ones. TypeScript always gets the simulated types.
+- Queries, matchers, `screen`, `within` and `waitFor` are shared. Code they
+  import must not load the simulation (`helpers/device-state.ts`,
+  `helpers/mock-text-input-ref.ts`, `src/setup/`) or need Node.
+- `mounted-tree.ts` reads React's fibers, since NitroUI has no public API for
+  its view tree. It has a test that runs on all three runners. Check it when
+  raising React.
+- `add-matchers.ts` patches the harness's `Assertion` class, since the harness
+  has no `expect.extend()`.
+- `userEvent` and `device` functions that a device can't do reject with a clear
+  error. They never do nothing.
+- `examples/device` runs shared tests from `examples/basic` and device-only
+  tests: `bun run build` at the root, then `bun run test:ios` or
+  `bun run test:android` there. CI only typechecks it. Snapshot tests are in
+  their own `*.snapshot.test.tsx` files in `examples/basic`, because the
+  harness has no snapshots.
+- Run both platforms after changing `src/on-device/`, `packages/device-driver`
+  or the NitroUI version.
 
 ## Conventions
 

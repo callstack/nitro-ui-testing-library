@@ -2,7 +2,7 @@ import type { ComponentType, ReactElement } from 'react'
 import { createRoot, type JsonElement, type TestInstance } from 'test-renderer'
 
 import { act } from './act'
-import { addToCleanupQueue } from './cleanup'
+import { addToCleanupQueue } from './cleanup-queue'
 import { applyDeviceOptions, type DeviceOptions } from './device'
 import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'

@@ -1,0 +1,56 @@
+# Testing on Devices
+
+:::warning Experimental
+Tests on a device use a native driver that isn't published yet, so for now they run only in this library's repository. The API can change.
+:::
+
+The same tests can run inside a real NitroUI app, on an iOS simulator or Android emulator. Views are native, layout is computed, and [`userEvent`](/docs/api/user-event) sends real touches and text input. Tests run with `nitro-ui-harness`, NitroUI's on-device test runner.
+
+Keep most tests on Jest, Vitest or Bun, where they're fast. Use a device for what the simulation can't show: layout, touches on covered views, native text input and list virtualization.
+
+## Write a device test
+
+Files that end with `.harness.tsx` run on the device. Import the setup entry first. It adds the globals (`test`, `expect`, `jest.fn()`, `jest.spyOn()`), the [matchers](/docs/api/matchers) and automatic cleanup:
+
+```tsx title="Counter.harness.tsx"
+import 'nitro-ui-testing-library/harness-setup'
+import { render, screen, userEvent } from 'nitro-ui-testing-library'
+
+import { Counter } from '../Counter'
+
+test('counts taps', async () => {
+  await render(<Counter />)
+
+  await userEvent.tap(screen.getByText('Increment'))
+
+  expect(screen.getByText('Count: 1')).toBeInTheViewTree()
+})
+```
+
+To run an existing test file on both, import it:
+
+```tsx title="shared.harness.tsx"
+import 'nitro-ui-testing-library/harness-setup'
+import './Counter.test'
+```
+
+Then run `nitro-ui test --platform ios` or `nitro-ui test --platform android`. See [`examples/device`](https://github.com/callstack/nitro-ui-testing-library/tree/main/examples/device) for a complete app.
+
+## What works
+
+| API                                                       | On a device                              |
+| --------------------------------------------------------- | ---------------------------------------- |
+| `render`, `screen`, `within`, `waitFor`, `act`, `cleanup` | Yes                                      |
+| Queries and matchers                                      | Yes, all of them                         |
+| `userEvent.tap`, `userEvent.type`                         | Yes, with real touches and text input    |
+| `userEvent.scrollTo`, `userEvent.pullToRefresh`           | Not yet: they throw                      |
+| `device.setColorScheme`                                   | Yes, through the app's override          |
+| Other `device` functions                                  | No: they throw, since the device is real |
+| Snapshots, module mocks, fake timers                      | No: `nitro-ui-harness` has none          |
+
+## What's different
+
+- **`tap` touches the center of the element**, so something else can get the touch. On iOS, a view on top takes it. On Android, a view without gesture recognizers lets it through. An element outside the screen can't be tapped.
+- **`List` mounts only the rows near the screen.** Queries can't find the other rows.
+- **Insets and sizes are the device's own.** Don't write exact values in tests that you share.
+- **`act` waits for two frames.** It isn't React's `act()`, because updates commit on their own on a device.

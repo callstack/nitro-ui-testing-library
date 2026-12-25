@@ -44,7 +44,10 @@ export async function advanceFakeTimers(ms: number) {
 
 // Captured before any test can install fake timers. Jest and Vitest replace
 // the global functions, so these stay real there.
-const realSetImmediate = globalThis.setImmediate
+// Hermes has no `setImmediate`.
+const realSetTimeout = globalThis.setTimeout
+const realSetImmediate =
+  globalThis.setImmediate ?? ((callback: () => void) => realSetTimeout(callback, 0))
 
 /** Lets pending promise callbacks run. */
 export function flushMicroTasks(): Promise<void> {

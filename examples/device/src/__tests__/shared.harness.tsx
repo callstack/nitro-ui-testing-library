@@ -1,0 +1,6 @@
+import 'nitro-ui-testing-library/harness-setup'
+import '../../../basic/src/components/__tests__/Button.test'
+import '../../../basic/src/components/__tests__/Counter.test'
+import '../../../basic/src/components/__tests__/MessageList.test'
+import '../../../basic/src/components/__tests__/SignInForm.test'
+import '../../../basic/src/components/__tests__/ThemedCard.test'

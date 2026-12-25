@@ -10,7 +10,7 @@ enable auto-merge. First read [AGENTS.md](../../../AGENTS.md): "Supported
 versions", "Example app", "How NitroUI runs under test" and "Conventions".
 
 The `nitro-ui` group of `bun scripts/check-deps.ts` lists what moves:
-`nitro-ui-renderer`, the SDK in `examples/basic`, `create-nitro-ui`, and
+`nitro-ui-renderer`, `nitro-ui-harness`, the SDK in `examples/basic`, `create-nitro-ui`, and
 `react` and `@types/react`, which follow the renderer's React and are never
 chosen on their own.
 
@@ -23,8 +23,8 @@ chosen on their own.
    `nitro-ui-renderer`. If the repo is already on it, report that and stop
    without a branch.
 3. Run `npm view <pkg>@<version> version` for `nitro-ui-core`,
-   `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-links`, `nitro-ui-cli` and
-   `create-nitro-ui`. If one has no release at the target, report it and stop
+   `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-links`, `nitro-ui-cli`,
+   `nitro-ui-harness` and `create-nitro-ui`. If one has no release at the target, report it and stop
    without a branch.
 4. Branch from `main`: `chore/update-nitro-ui-<version>`.
 5. Diff NitroUI between the two release tags, see
@@ -32,12 +32,13 @@ chosen on their own.
 6. Run `NITRO_UI_VERSION=<version> ./scripts/use-latest-nitro-ui.sh`. It moves
    the renderer, the SDK and `react`, and checks for one React copy. Then run
    `bun add --dev --exact @types/react@<react>` in `packages/testing-library`
-   and `examples/basic`. Leave `peerDependencies` to step 9.
+   and both examples. Leave `peerDependencies` to step 9.
 7. Run `bun install`, then fix what the update breaks: fakes out of sync with
    the specs, removed or renamed APIs, root provider changes, types. Update
    tests and docs with the fix.
 8. Bring `examples/basic` up to the new template, see
-   [Example app](reference.md#example-app).
+   [Example app](reference.md#example-app). In `examples/device`, replace
+   `ios/` and `android/` with a new app's, see its README.
 9. Decide the `nitro-ui-renderer` and `react` peer floors, see
    [Floor check](reference.md#floor-check).
 10. Update the version mentions, see [Docs](reference.md#docs).

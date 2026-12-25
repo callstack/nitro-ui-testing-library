@@ -10,17 +10,3 @@ test('counts taps', async () => {
 
   expect(screen.getByText('Count: 2')).toBeInTheViewTree()
 })
-
-test('shows the count after taps', async () => {
-  await render(<Counter />)
-
-  await userEvent.tap(screen.getByText('Increment'))
-
-  expect(screen.getByText('Count: 1').toJSON()).toMatchInlineSnapshot(`
-    <Text
-      fontSize={28}
-    >
-      Count: 1
-    </Text>
-  `)
-})

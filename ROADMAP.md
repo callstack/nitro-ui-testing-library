@@ -282,6 +282,35 @@ exposes activation state only per scene, not app-wide.
 - **Needs:** navigation support first. Then a `device.goBack()` or
   `userEvent` gesture that triggers the navigator's back handling.
 
+## Tests on a device
+
+Experimental: the same tests run on an iOS simulator or Android emulator with
+`nitro-ui-harness`. See
+[Testing on Devices](https://oss.callstack.com/nitro-ui-testing-library/docs/guides/testing-on-devices).
+
+| Item                                                      | Status | Notes                                                  |
+| --------------------------------------------------------- | ------ | ------------------------------------------------------ |
+| `render`, `screen`, `within`, `waitFor`, `act`, `cleanup` | ✅     | Real views, read from React's fibers                   |
+| `Env.runner`                                              | ✅     | Runs a step or test in only one place                  |
+| All queries and matchers                                  | ✅     | The same code as in the simulation                     |
+| `tap`, `type`                                             | ✅     | Real touches and text input, through the device driver |
+| `device.setColorScheme`                                   | ✅     | The app's override, not the system scheme              |
+| [Publish the device driver](#publish-the-device-driver)   | ❓     |                                                        |
+| `scrollTo`, `pullToRefresh`                               | 🔧     | Needs a drag that ends at an exact offset              |
+| `device.setKeyboardInset`, `setSafeAreaInsets`, `setSize` | ➖     | A device decides these itself                          |
+| Snapshots, module mocks and fake timers                   | ⛔     | `nitro-ui-harness` has none                            |
+| A public API for mounted views and custom matchers        | ⛔     | Replaces reading fibers and patching `Assertion`       |
+
+### Publish the device driver
+
+`packages/device-driver` sends touches and text. It's private, so device tests
+work only in this repo, and releases leave the device entries out of the npm
+package. On iOS it uses private UIKit API.
+
+- **Direction:** wait for touch and text input in `nitro-ui-harness`, then
+  remove the driver. Publishing it would make this library responsible for
+  native input on every OS release.
+
 ## NitroUI components and modules
 
 | Item                                          | Status | Notes                                                      |
@@ -346,6 +375,9 @@ Today it's a no-op stub: animations don't run.
 | margelo/nitro-ui#865: accessibility state             | `toBeDisabled`, `toBeChecked` and the other state matchers |
 | margelo/nitro-ui#866: hiding views                    | `includeHiddenElements`, `toBeVisible`                     |
 | margelo/nitro-ui#872: accessibility values            | `toHaveAccessibilityValue`                                 |
+| Touch and text input in `nitro-ui-harness`            | Device tests without our own native driver                 |
+| `expect.extend()` in `nitro-ui-harness`               | Device matchers without patching `Assertion`               |
+| A mounted view tree API in `nitro-ui-renderer`        | Device queries without reading React's fibers              |
 | Layout engine in JS or WASM                           | Computed layout and frames                                 |
 | `focused` prop on screen hosts ([`SPEC.md`](SPEC.md)) | Reliable queries with `nitro-ui-navigation`                |
 

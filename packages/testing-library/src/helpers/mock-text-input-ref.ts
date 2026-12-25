@@ -168,14 +168,6 @@ export function getMockTextInputRef(host: TestInstance): MockTextInputRef | unde
   return input instanceof MockTextInputRef ? input : undefined
 }
 
-/**
- * The text a host `TextInput` currently shows: the mock native input's text,
- * which starts as `defaultValue` and follows edits and `setText()`.
- */
-export function getTextInputValue(host: TestInstance): string {
-  return getMockTextInputRef(host)?.text ?? host.props.initialText ?? ''
-}
-
 function subscribe<T>(listeners: Set<Listener<T>>, listener: Listener<T>) {
   listeners.add(listener)
   return { remove: () => void listeners.delete(listener) }

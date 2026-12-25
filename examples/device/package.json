@@ -1,0 +1,24 @@
+{
+  "name": "nitro-ui-testing-library-example-device",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:ios": "nitro-ui test --platform ios",
+    "test:android": "nitro-ui test --platform android"
+  },
+  "dependencies": {
+    "nitro-ui-cli": "0.7.0",
+    "nitro-ui-core": "0.7.0",
+    "nitro-ui-renderer": "0.7.0",
+    "nitro-ui-testing-library-device-driver": "workspace:*",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/react": "19.3.0",
+    "nitro-ui-harness": "0.7.0",
+    "nitro-ui-testing-library": "workspace:*",
+    "typescript": "7.0.2"
+  }
+}

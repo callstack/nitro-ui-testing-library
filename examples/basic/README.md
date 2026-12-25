@@ -7,7 +7,7 @@ latest NitroUI.
 
 `src/components/MessageList.tsx` and its test show how to render a `List`
 and update its rows through a data source.
-The `ThemedCard` and `Counter` tests show inline snapshots of
+The `ThemedCard` and `Counter` snapshot tests show inline snapshots of
 `screen.toJSON()` and of one element, which print the same on all three
 runners.
 

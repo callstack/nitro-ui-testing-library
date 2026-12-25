@@ -12,4 +12,4 @@ NitroUI Testing Library consists of the following APIs:
 - [Device](/docs/api/device): simulate changes around the app: the keyboard, safe areas, the color scheme and the window size.
 - Miscellaneous:
   - [Async utilities](/docs/api/misc/async): `findBy*` queries and `waitFor`.
-  - [Other helpers](/docs/api/misc/other): `within`, `act`, `cleanup`.
+  - [Other helpers](/docs/api/misc/other): `within`, `act`, `cleanup`, `Env`.

@@ -63,6 +63,7 @@ type Finding = Tracked & {
 const ROOT = resolve(import.meta.dirname, '..')
 const LIBRARY = 'packages/testing-library'
 const EXAMPLE = 'examples/basic'
+const DEVICE_EXAMPLE = 'examples/device'
 const WEBSITE = 'website'
 const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'optionalDependencies']
 
@@ -82,7 +83,13 @@ const TRACKED: Row[] = [
     group: 'nitro-ui',
     threshold: 'any',
     packages: ['nitro-ui-renderer'],
-    manifests: [LIBRARY, EXAMPLE],
+    manifests: [LIBRARY, EXAMPLE, DEVICE_EXAMPLE],
+  },
+  {
+    group: 'nitro-ui',
+    threshold: 'any',
+    packages: ['nitro-ui-harness'],
+    manifests: [LIBRARY, DEVICE_EXAMPLE],
   },
   {
     group: 'nitro-ui',

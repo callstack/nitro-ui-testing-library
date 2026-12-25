@@ -26,11 +26,16 @@
     "directory": "packages/testing-library"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/on-device"
   ],
   "type": "module",
   "exports": {
     ".": {
+      "nitro-ui": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/on-device/index.js"
+      },
       "import": {
         "types": "./dist/index.d.mts",
         "default": "./dist/index.mjs"
@@ -69,6 +74,10 @@
         "types": "./dist/bun-setup.d.cts",
         "default": "./dist/bun-setup.cjs"
       }
+    },
+    "./harness-setup": {
+      "types": "./dist/on-device/setup.d.ts",
+      "default": "./dist/on-device/setup.js"
     }
   },
   "scripts": {
@@ -96,7 +105,9 @@
     "@types/react": "19.3.0",
     "babel-jest": "^30.5.2",
     "jest": "^30.5.2",
+    "nitro-ui-harness": "0.7.0",
     "nitro-ui-renderer": "0.7.0",
+    "nitro-ui-testing-library-device-driver": "workspace:*",
     "react": "19.3.0",
     "tsdown": "0.23.10",
     "typescript": "7.0.2",

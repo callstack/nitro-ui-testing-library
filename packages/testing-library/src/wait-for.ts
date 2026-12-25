@@ -1,7 +1,7 @@
 // Adapted from React Native Testing Library's and DOM Testing Library's
 // `waitFor`.
 import { act, getIsReactActEnvironment, setReactActEnvironment } from './act'
-import { addToCleanupQueue, removeFromCleanupQueue } from './cleanup'
+import { addToCleanupQueue, removeFromCleanupQueue } from './cleanup-queue'
 import { copyStackTrace, ErrorWithStack } from './helpers/errors'
 import { advanceFakeTimers, fakeTimersAreEnabled, flushMicroTasks } from './helpers/timers'
 

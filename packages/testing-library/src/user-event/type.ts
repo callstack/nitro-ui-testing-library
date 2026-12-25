@@ -4,10 +4,9 @@ import { act } from '../act'
 import { HOST_TEXT_INPUT } from '../helpers/host-components'
 import { getMockTextInputRef, type MockTextInputRef } from '../helpers/mock-text-input-ref'
 import { isTouchBlocked } from './hit-test'
+import { splitKeys } from './split-keys'
 
 type Edit = { proposedText: string; caret: number }
-
-const SPECIAL_KEYS = /(\{Backspace\}|\{Enter\})/
 
 /**
  * Types `text` into a `TextInput` like a user on a keyboard:
@@ -51,13 +50,6 @@ function getTextInput(element: TestInstance): MockTextInputRef {
   }
 
   return input
-}
-
-/** Splits text into keys: characters (whole emoji included) and special keys. */
-function splitKeys(text: string): string[] {
-  return text
-    .split(SPECIAL_KEYS)
-    .flatMap((part) => (SPECIAL_KEYS.test(part) ? [part] : Array.from(part)))
 }
 
 /** The edit `key` makes at the current selection, or `null` if it changes nothing. */

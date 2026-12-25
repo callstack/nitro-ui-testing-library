@@ -4,6 +4,8 @@
 // (`shouldRecognizeSimultaneouslyWith`, ...), which `tap` asks
 // (`user-event/touch-arbiter.ts`).
 
+import { getTouchLocation, type Point } from './device-state'
+
 // Mirrors `GestureRecognizerState` in nitro-ui-renderer. Kept local so this
 // module loads before NitroUI does.
 export const GestureState = {
@@ -15,7 +17,6 @@ export const GestureState = {
   Failed: 5,
 } as const
 
-type Point = { x: number; y: number }
 type Handler<Recognizer> = (recognizer: Recognizer, view: unknown) => void
 type ShouldBegin<Recognizer> = (recognizer: Recognizer, view: unknown) => boolean
 type Relation<Recognizer> = (recognizer: Recognizer, other: GestureRecognizer) => boolean
@@ -32,6 +33,11 @@ class GestureRecognizer {
    */
   get testOnly_isDisposed(): boolean {
     return this.#disposed
+  }
+
+  /** Every view fills the window, so the touch is at the same point in each. */
+  location(_inView: unknown): Point {
+    return getTouchLocation()
   }
 
   dispose() {

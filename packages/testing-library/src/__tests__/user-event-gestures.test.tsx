@@ -6,7 +6,7 @@ import {
   View,
   type ViewRef,
 } from 'nitro-ui-renderer'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createRef, useEffect, useMemo, useRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
 
@@ -37,6 +37,41 @@ describe('tap', () => {
 
     expect(calls).toEqual([[tap, GestureRecognizerState.Ended, text.refValue]])
     expect(tap.state).toBe(GestureRecognizerState.Possible)
+  })
+
+  test('touches the center of the window, which is inside every view', async () => {
+    const locations: unknown[] = []
+    const outer = createRef<ViewRef>()
+    const tap = createTap((recognizer, view) => {
+      locations.push(recognizer.location(view), recognizer.location(outer.current!))
+    })
+    await render(
+      <View ref={outer}>
+        <Text gestureRecognizers={[tap]}>Seek</Text>
+      </View>,
+    )
+
+    await userEvent.tap(screen.getByText('Seek'))
+
+    expect(locations).toEqual([
+      { x: 201, y: 437 },
+      { x: 201, y: 437 },
+    ])
+  })
+
+  test("runs a press that checks it's released inside its view, as NitroUI's docs suggest", async () => {
+    const onPress = jest.fn()
+    const press = createLongPress(0, (recognizer, view) => {
+      if (recognizer.state !== GestureRecognizerState.Ended) return
+      const { x, y } = recognizer.location(view)
+      const { width, height } = view.getFrame()
+      if (x >= 0 && x < width && y >= 0 && y < height) onPress()
+    })
+    await render(<Text gestureRecognizers={[press]}>Save</Text>)
+
+    await userEvent.tap(screen.getByText('Save'))
+
+    expect(onPress).toHaveBeenCalledTimes(1)
   })
 
   test('updates the screen', async () => {

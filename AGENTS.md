@@ -53,7 +53,7 @@ a feature lands, a gap is found or a decision is made.
 ## Supported versions
 
 - **NitroUI:** only the latest `nitro-ui-renderer` release is tested and
-  supported (currently 0.7.0). NitroUI and this library are both 0.x and
+  supported (currently 0.8.0). NitroUI and this library are both 0.x and
   change quickly, so update the exact devDependency whenever we move to a
   newer NitroUI, and re-create `examples/basic` from the new template. The
   `peerDependencies` floor follows the floor policy below: most NitroUI
@@ -215,7 +215,7 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 - `native-globals.ts` installs a fake `NitroModulesProxy` and `nitroLayout`.
   Hybrid classes are no-op native stubs (`helpers/native-stub.ts`), except:
   the gesture recognizers, which are plain classes that keep their handlers
-  (`helpers/gestures.ts`), and `Appearance` and `Keyboard`, backed by the
+  (`helpers/gestures.ts`), and `Appearance`, `Keyboard` and `ViewSizeObserver`, backed by the
   simulated device (`helpers/fake-device-hybrids.ts`). Keep the fakes in sync
   with their specs in `nitro-ui-renderer/src/specs/` when raising the NitroUI
   version. These modules load before NitroUI, so they must not import it.
@@ -236,6 +236,12 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Passing it to `setGestureRecognizers()` throws, as on a device. The
   `gestureRecognizers` prop can't be checked, since test-renderer never runs
   NitroUI's prop setters.
+- Every host ref's `getFrame()` and `getFrameInWindow()` give the whole window
+  (`getViewFrame` in `helpers/device-state.ts`), `useViewSize()` follows
+  `device.setSize()`, and a recognizer's `location()` is the window's center.
+  Keep the touch inside the frame: NitroUI's docs tell buttons to check that a
+  press ends inside its view, so a 0 × 0 frame would stop `tap` from pressing
+  them.
 - It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`), which
   renders NitroUI's own `RootProviders` from `nitro-ui-renderer/testing`, the
   entry point NitroUI keeps for test renderers. It passes a view controller

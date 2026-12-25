@@ -6,6 +6,8 @@ export type ColorSchemeName = 'light' | 'dark'
 export type ColorSchemeOverride = ColorSchemeName | 'auto'
 export type EdgeInsets = { top: number; right: number; bottom: number; left: number }
 export type Size = { width: number; height: number }
+export type Point = { x: number; y: number }
+export type Frame = Point & Size
 
 export type DeviceState = {
   /** The docked keyboard's height above the safe area, in points. */
@@ -43,6 +45,19 @@ const listeners: Listeners = {
 
 export function getDeviceState(): Readonly<DeviceState> {
   return state
+}
+
+/**
+ * The frame every view reports. No layout runs under test, so each view fills
+ * the window: its size is a real number, and follows `device.setSize()`.
+ */
+export function getViewFrame(): Frame {
+  return { x: 0, y: 0, ...state.size }
+}
+
+/** Where every simulated touch is: the center of the window, so inside every view. */
+export function getTouchLocation(): Point {
+  return { x: state.size.width / 2, y: state.size.height / 2 }
 }
 
 /** The scheme the app uses: its override, or the system scheme with `'auto'`. */

@@ -3,6 +3,7 @@ import {
   type ColorSchemeOverride,
   getColorScheme,
   setColorSchemeOverride,
+  type Size,
   subscribeToDevice,
   updateDevice,
 } from './device-state'
@@ -32,7 +33,15 @@ class Keyboard {
   }
 }
 
+// oxlint-disable-next-line unicorn/no-static-only-class -- NitroUI's `ViewSizeObserver` is a class with only a static method
+class ViewSizeObserver {
+  static subscribe(_view: unknown, listener: (size: Size) => void) {
+    return subscribeToDevice('size', listener)
+  }
+}
+
 export const fakeDeviceClasses: Record<string, unknown> = {
   'renderer.Appearance': Appearance,
   'renderer.Keyboard': Keyboard,
+  'renderer.ViewSizeObserver': ViewSizeObserver,
 }

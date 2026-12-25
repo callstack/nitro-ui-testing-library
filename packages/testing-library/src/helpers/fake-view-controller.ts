@@ -1,6 +1,6 @@
 import type { ViewController, ViewRef } from 'nitro-ui-renderer'
 
-import { getDeviceState, subscribeToDevice } from './device-state'
+import { getDeviceState, getWindowFrame, subscribeToDevice } from './device-state'
 import { withMockNativeFallback } from './native-view'
 
 type DeviceViewController = Pick<
@@ -19,8 +19,8 @@ const rootView: DeviceViewController['view'] = withMockNativeFallback(
     get safeAreaInsets() {
       return getDeviceState().safeAreaInsets
     },
-    getFrame: () => getWindowFrame(),
-    getFrameInWindow: () => getWindowFrame(),
+    getFrame: getWindowFrame,
+    getFrameInWindow: getWindowFrame,
   } satisfies DeviceViewController['view'],
   'ViewController.view',
 )
@@ -38,7 +38,3 @@ export const testViewController: DeviceViewController = withMockNativeFallback(
   } satisfies DeviceViewController,
   'ViewController',
 )
-
-function getWindowFrame() {
-  return { x: 0, y: 0, ...getDeviceState().size }
-}

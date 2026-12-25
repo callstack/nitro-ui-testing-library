@@ -70,7 +70,7 @@ Sets the system color scheme. An override the app sets with `Appearance.setColor
 setSize(size: { width: number; height: number }): Promise<void>
 ```
 
-Resizes the window, for example to simulate rotation or split view.
+Resizes the window, for example to simulate rotation or split view. No layout runs, so every view is as large as the window: `useViewSize()` and `getFrame()` give this size too.
 
 ```tsx
 await device.setSize({ width: 874, height: 402 })

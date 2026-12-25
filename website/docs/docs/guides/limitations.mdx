@@ -14,6 +14,7 @@ Tests run your components' JavaScript without a device, so some things behave di
 No layout is computed. The native layout engine doesn't run, so:
 
 - an element's `layout` prop holds what you passed, not its measured frame, and [`toHaveLayout`](/docs/api/matchers#tohavelayout) checks that prop;
+- every view's frame is the whole window, at 0, 0. `getFrame()`, `getFrameInWindow()` and `useViewSize()` give the [device's size](/docs/api/device#setsize), whatever the `layout` prop says, and update when `device.setSize()` changes it;
 - content never overflows or gets clipped, and text isn't measured;
 - [`scrollTo`](/docs/api/user-event#scrollto) offsets aren't clamped to the content size.
 
@@ -22,6 +23,7 @@ Check what your components pass to `layout` and `style`, and check how it looks 
 ## Gestures
 
 - **No double-tap timeout.** [`tap`](/docs/api/user-event#tap) follows [gesture relations](/docs/api/user-event#gesture-relations), but a single tap that waits for a double tap to fail runs right away instead of after the timeout.
+- **Touches have no position.** `location()` always gives the center of the window, which is inside every view. You can't tap a chosen point, or release a press outside its view.
 - **No long press with a hold.** A `LongPressGestureRecognizer` runs on `tap` only when `minimumPressDuration` is 0.
 - **No pans or drags.** `PanGestureRecognizer` can be created and attached, but nothing runs it. [`scrollTo`](/docs/api/user-event#scrollto) and [`pullToRefresh`](/docs/api/user-event#pulltorefresh) scroll by calling the scroll handlers directly.
 - **The `gestureRecognizers` prop isn't checked.** Attaching a `ScrollView`'s `panGestureRecognizer` to another view throws through `setGestureRecognizers()`, as on a device, but not through the prop.

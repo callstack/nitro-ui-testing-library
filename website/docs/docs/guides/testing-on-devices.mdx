@@ -64,6 +64,36 @@ Don't rely on these in a shared test:
 - work that takes longer than two frames being done after `act`, `tap` or `type`: wait for its result with `findBy*` or `waitFor`
 - anything that [throws on a device](#what-works)
 
+## Run a step in only one place
+
+Check `Env.runner`, which is `'js'` or `'device'`:
+
+```tsx
+import { device, Env, render, screen } from 'nitro-ui-testing-library'
+
+test('keeps the send button above the keyboard', async () => {
+  await render(<Composer />)
+
+  if (Env.runner === 'js') {
+    await device.setKeyboardInset(300)
+  }
+
+  expect(screen.getByText('Send')).toBeInTheViewTree()
+})
+```
+
+To skip a whole test in one place, pick `test` or `test.skip`:
+
+```tsx
+const jsTest = Env.runner === 'js' ? test : test.skip
+
+jsTest('matches the snapshot', async () => {
+  // ...
+})
+```
+
+Keep the checks outside the `if` when you can, so both runs check the same behavior. When iOS and Android differ, use `Platform.OS` from `nitro-ui-core`.
+
 ## What's different
 
 - **`tap` touches the center of the element**, so something else can get the touch. On iOS, a view on top takes it. On Android, a view without gesture recognizers lets it through. An element outside the screen can't be tapped.

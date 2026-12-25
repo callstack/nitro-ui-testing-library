@@ -390,6 +390,8 @@ never load it.
 
 - `on-device/index.ts` must export the same names as `src/index.ts`, typed as
   the simulated ones. TypeScript always gets the simulated types.
+- `Env.runner` tells tests where they run. Library code doesn't need it: each
+  backend has its own files.
 - Queries, matchers, `screen`, `within` and `waitFor` are shared. Code they
   import must not load the simulation (`helpers/device-state.ts`,
   `helpers/mock-text-input-ref.ts`, `src/setup/`) or need Node.

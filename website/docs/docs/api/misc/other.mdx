@@ -45,6 +45,20 @@ Unmounts everything rendered with `render`, aborts pending `waitFor` calls, blur
 
 It runs after each test, so you don't need to call it yourself. On Vitest and Bun, the setup entry registers it. On Jest, importing `nitro-ui-testing-library` in your test file registers it, since Jest adds `afterEach` only after the setup files run.
 
+## `Env` {#env}
+
+```ts
+const Env: { readonly runner: 'js' | 'device' }
+```
+
+Tells where the test runs: `'js'` on Jest, Vitest and Bun, `'device'` in a real app. Use it for steps that make sense in only one place, when you [run the same tests on a device](/docs/guides/testing-on-devices):
+
+```tsx
+if (Env.runner === 'js') {
+  await device.setKeyboardInset(300)
+}
+```
+
 ## Next
 
 - [Understanding Act](/docs/advanced/understanding-act): when to use `act` yourself.

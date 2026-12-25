@@ -291,6 +291,7 @@ Experimental: the same tests run on an iOS simulator or Android emulator with
 | Item                                                      | Status | Notes                                                  |
 | --------------------------------------------------------- | ------ | ------------------------------------------------------ |
 | `render`, `screen`, `within`, `waitFor`, `act`, `cleanup` | ✅     | Real views, read from React's fibers                   |
+| `Env.runner`                                              | ✅     | Runs a step or test in only one place                  |
 | All queries and matchers                                  | ✅     | The same code as in the simulation                     |
 | `tap`, `type`                                             | ✅     | Real touches and text input, through the device driver |
 | `device.setColorScheme`                                   | ✅     | The app's override, not the system scheme              |

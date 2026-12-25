@@ -1,6 +1,7 @@
 export { act } from './act'
 export { cleanup } from './cleanup'
 export { device } from './device'
+export { Env } from './env'
 export { render } from './render'
 export { userEvent } from './user-event'
 export {

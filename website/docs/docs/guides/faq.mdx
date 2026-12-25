@@ -6,7 +6,7 @@ Answers to common questions about what the library can test and how it relates t
 
 No. The library simulates the NitroUI runtime in JavaScript, so tests run without a device. It renders your components and runs their JavaScript, but no native code runs: native views and modules are stubs.
 
-The simulation covers what NitroUI apps rely on most: gesture recognizers, the native `TextInput`, the keyboard inset, safe areas, the color scheme and the window size. Layout isn't computed: the `layout` and `style` props keep the values you passed, so you can check them with matchers. For native behavior, use end-to-end tests on a device or simulator.
+The simulation covers what NitroUI apps rely on most: gesture recognizers, the native `TextInput`, the keyboard inset, safe areas, the color scheme and the window size. Layout isn't computed: every view measures as large as the window, and the `layout` and `style` props keep the values you passed, so you can check them with matchers. For native behavior, use end-to-end tests on a device or simulator.
 
 ## How is it different from React Native Testing Library?
 
@@ -20,7 +20,7 @@ The API is modeled on [RNTL](https://oss.callstack.com/react-native-testing-libr
 
 ## Which NitroUI versions are supported?
 
-Only the latest NitroUI release, currently `nitro-ui-renderer` 0.7.0. NitroUI and this library are both 0.x and change quickly, so the library doesn't keep compatibility code for older versions.
+Only the latest NitroUI release, currently `nitro-ui-renderer` 0.8.0. NitroUI and this library are both 0.x and change quickly, so the library doesn't keep compatibility code for older versions.
 
 ## Can I test lists?
 

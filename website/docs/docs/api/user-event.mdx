@@ -75,6 +75,8 @@ Like on a device, a tap does nothing when the recognizer can't run:
 
 A long press that a handler disables or disposes after it began gets the `Cancelled` state instead of `Ended`, as on a device. If its view is unmounted, its handler isn't called again.
 
+The recognizer's `location()` gives the center of the window. No layout runs, and every view's frame is the whole window, so a handler that checks the touch is inside its view runs.
+
 `tap()` doesn't trigger double taps, or long presses that need a hold.
 
 ### Gesture relations {#gesture-relations}

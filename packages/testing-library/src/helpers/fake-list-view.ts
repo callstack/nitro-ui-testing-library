@@ -1,6 +1,7 @@
 import type { RefreshControl, ViewDefinitionMap, ViewRef } from 'nitro-ui-renderer'
 import { attachContainer, createContainer, detachContainer, type TestInstance } from 'test-renderer'
 
+import { getViewFrame } from './device-state'
 import { HOST_LIST_CELL } from './host-components'
 import { withMockNativeFallback } from './native-view'
 import { createScrollEvents } from './scroll-events'
@@ -43,6 +44,8 @@ export function createFakeListView(
   const scrollEvents = createScrollEvents()
   const list = {
     ...scrollEvents,
+    getFrame: getViewFrame,
+    getFrameInWindow: getViewFrame,
     testOnly_emitRefresh() {
       const onRefresh = getRefreshHandler()
       onRefresh?.()
@@ -61,7 +64,10 @@ export function createFakeListView(
       cells.clear()
       itemOrder = []
     },
-  } satisfies Pick<ListView, 'applySnapshot' | 'clearDataSource' | 'setOnScroll'> &
+  } satisfies Pick<
+    ListView,
+    'applySnapshot' | 'clearDataSource' | 'setOnScroll' | 'getFrame' | 'getFrameInWindow'
+  > &
     ListRefreshEvents
   const view = withMockNativeFallback(list, 'View(ListView)')
 

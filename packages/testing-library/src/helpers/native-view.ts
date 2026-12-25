@@ -1,3 +1,4 @@
+import { getViewFrame } from './device-state'
 import { FakePanGestureRecognizer } from './gestures'
 import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
@@ -10,7 +11,7 @@ const scrollPanRecognizers = new WeakSet()
  * A stand-in for a native view with shared gesture handling.
  * Unlike a plain native stub, it keeps what's assigned to it and the
  * recognizers passed to `setGestureRecognizers()`, so `userEvent` sees
- * gestures attached through a ref.
+ * gestures attached through a ref. Its frame fills the window.
  * Anything else falls back to no-op stubs.
  */
 export function createMockViewRef(type: string): object {
@@ -32,6 +33,8 @@ export function createMockScrollViewRef(): object {
 
 function createViewTarget(): Record<string, unknown> {
   const view: Record<string, unknown> = {
+    getFrame: getViewFrame,
+    getFrameInWindow: getViewFrame,
     setGestureRecognizers(recognizers?: unknown[]) {
       checkAttachableRecognizers(recognizers)
       view.testOnly_attachedGestureRecognizers = recognizers

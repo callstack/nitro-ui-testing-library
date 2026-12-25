@@ -11,7 +11,7 @@ import {
 import { createRef, useEffect, useRef } from 'react'
 
 import { MockTextInputRef } from '../helpers/mock-text-input-ref'
-import { render, screen } from '..'
+import { device, render, screen } from '..'
 
 test('View refs accept native calls, as on a device', async () => {
   const ref = createRef<ViewRef>()
@@ -58,6 +58,28 @@ test('the ref value is stable across rerenders', async () => {
   expect(screen.getByPlaceholderText('A').refValue).toBe(before)
   // `defaultValue` only applies on mount.
   expect(screen.queryByDisplayValue('ignored')).not.toBeInTheViewTree()
+})
+
+test('every view reports the window as its frame, since no layout runs', async () => {
+  const viewRef = createRef<ViewRef>()
+  const inputRef = createRef<TextInputRef>()
+  const scrollRef = createRef<ScrollViewRef>()
+  await render(
+    <View ref={viewRef} layout={{ width: 100 }}>
+      <TextInput ref={inputRef} />
+      <ScrollView ref={scrollRef} />
+    </View>,
+  )
+  const views = [viewRef.current!, inputRef.current!, scrollRef.current!]
+
+  for (const view of views) {
+    expect(view.getFrame()).toEqual({ x: 0, y: 0, width: 402, height: 874 })
+  }
+
+  await device.setSize({ width: 874, height: 402 })
+  for (const view of views) {
+    expect(view.getFrameInWindow()).toEqual({ x: 0, y: 0, width: 874, height: 402 })
+  }
 })
 
 test('ScrollView refs keep one pan gesture recognizer, for gesture relations', async () => {

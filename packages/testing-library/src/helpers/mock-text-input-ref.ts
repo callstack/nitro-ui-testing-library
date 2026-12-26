@@ -14,8 +14,6 @@ export type TextInputEdit = { text: string; proposedText: string }
 
 type Listener<T> = (value: T) => void
 
-const noSubscription = { remove() {} }
-
 let focusedInput: MockTextInputRef | undefined
 
 /**
@@ -95,8 +93,9 @@ export class MockTextInputRef {
     return subscribe(this.selectionListeners, listener)
   }
 
+  /** Never calls the listener: layout never runs under test-renderer. */
   addOnLayoutInvalidatedListener(_listener: () => void) {
-    return noSubscription
+    return { remove() {} }
   }
 
   /**

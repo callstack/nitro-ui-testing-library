@@ -31,14 +31,6 @@ export function waitFor<T>(
   return waitForWithStack(expectation, { ...options, stackTraceError })
 }
 
-/**
- * `waitFor` with a caller-supplied stack trace, for `findBy*` queries: a useful
- * one has to be captured before anything async happens.
- *
- * It turns React's act environment off, since updates that happen while waiting
- * come from timers or promises, not from the test, and flushes the updates the
- * last attempt triggered before turning it back on.
- */
 export async function waitForWithStack<T>(
   expectation: () => T | Promise<T>,
   options: InternalOptions,
@@ -100,10 +92,6 @@ function waitForInternal<T>(
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
-        /**
-         * Not to the next timer: recursive timers in app code could then keep
-         * this loop from reaching the timeout.
-         */
         await act(() => advanceFakeTimers(interval))
         check()
         await flushMicroTasks()

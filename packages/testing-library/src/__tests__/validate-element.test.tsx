@@ -85,7 +85,7 @@ test('rerender throws when a ScrollView gets another child', async () => {
 
 test('throws when a state change adds another child, last or before a sibling', async () => {
   for (const sibling of [null, <ScrollViewContent key="content" />]) {
-    const { Expandable, expand } = createExpandable(sibling)
+    const { Expandable, expand } = createScrollViewWithExpandableChild(sibling)
     await render(<Expandable />)
 
     await expect(act(expand)).rejects.toThrow(SCROLL_VIEW_CHILD_ERROR)
@@ -95,7 +95,7 @@ test('throws when a state change adds another child, last or before a sibling', 
 test('an error boundary catches a wrong child from a state change', async () => {
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   try {
-    const { Expandable, expand } = createExpandable()
+    const { Expandable, expand } = createScrollViewWithExpandableChild()
     await render(
       <ErrorBoundary>
         <Expandable />
@@ -123,8 +123,7 @@ test('render throws when ScrollViewContent is outside a ScrollView, like iOS', a
   ).rejects.toThrow(message)
 })
 
-/** A `ScrollView` that gets a `View` child, before `sibling`, when `expand` runs. */
-function createExpandable(sibling: ReactNode = null) {
+function createScrollViewWithExpandableChild(sibling: ReactNode = null) {
   let setExpanded: (expanded: boolean) => void = () => {}
   function Expandable() {
     const [expanded, setState] = useState(false)

@@ -7,11 +7,8 @@ export default defineConfig({
   extends: [react],
   env: react.env,
   jsPlugins: spacing.jsPlugins,
-  overrides: [
-    { files: ['theme/PackageManagerTabs.tsx'], rules: { 'no-excuses/no-comments': 'off' } },
-  ],
   rules: {
-    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'none' }],
     ...spacing.rules,
   },
 })

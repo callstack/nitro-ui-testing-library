@@ -8,7 +8,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when the element has no children, including text. */
 export function toBeEmptyElement(this: MatcherContext, element: TestInstance): MatcherResult {
   checkTestInstance(this, 'toBeEmptyElement', element)
   const pass = element.children.length === 0

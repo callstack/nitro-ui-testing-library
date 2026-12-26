@@ -14,13 +14,6 @@ const runners = {
   jest: { name: 'Jest', icon: IconJest },
 } satisfies Record<Runner, { name: string; icon: SvgWrapperProps['icon'] }>
 
-/**
- * Tabs to pick the test runner, with the runner's logo like the package manager tabs.
- *
- * Every page that uses it must list all three runners in the same order, because Rspress
- * stores the choice per `groupId` as a tab index. The choice is shared by every `RunnerTabs`
- * on the site and persists in local storage.
- */
 export function RunnerTabs({ children }: { children: ReactNode }) {
   const tabs = Children.toArray(children).filter((child) => isValidElement<RunnerTabProps>(child))
 
@@ -35,7 +28,6 @@ export function RunnerTabs({ children }: { children: ReactNode }) {
   )
 }
 
-/** One runner's content inside `RunnerTabs`. */
 export function RunnerTab({ children }: RunnerTabProps) {
   return <>{children}</>
 }

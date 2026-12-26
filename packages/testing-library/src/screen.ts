@@ -1,7 +1,6 @@
 import type { RenderResult } from './render'
 
 type Screen = RenderResult & {
-  /** Set after `unmount()`, when reading `container` throws. */
   readonly isDetached: boolean
 }
 
@@ -13,7 +12,6 @@ export function setScreen(result: Screen) {
   current = result
 }
 
-/** For internal use: `null` before the first `render()` call, when `screen` throws. */
 export function getScreen(): Screen | null {
   return current
 }

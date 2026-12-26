@@ -134,7 +134,6 @@ describe('tap', () => {
       </View>,
     )
 
-    // The touch passes through to the view below the blocked one.
     await userEvent.tap(screen.getByText('Child'))
     expect(log).toEqual(['outer'])
   })
@@ -188,7 +187,6 @@ describe('tap', () => {
     const tap = createTap((() => new Promise<void>((resolve) => (finish = resolve))) as never)
     await render(<Text gestureRecognizers={[tap]}>Submit</Text>)
 
-    // Would never resolve if `tap()` waited for the handler's promise.
     await expect(userEvent.tap(screen.getByText('Submit'))).resolves.toBeUndefined()
     finish()
   })

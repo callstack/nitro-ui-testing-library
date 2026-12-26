@@ -25,12 +25,6 @@ const rootView: DeviceViewController['view'] = withMockNativeFallback(
   'ViewController.view',
 )
 
-/**
- * The view controller `render()` provides, standing in for the one hosting a
- * NitroUI root on a device. Hooks such as `useKeyboardInset()` and
- * `useSafeAreaInsets()` read it. It reports the simulated device's state
- * (`device`), and members it doesn't model, like `present()`, are no-ops.
- */
 export const testViewController: DeviceViewController = withMockNativeFallback(
   {
     view: rootView,

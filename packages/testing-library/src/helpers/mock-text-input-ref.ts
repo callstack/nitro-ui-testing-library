@@ -16,16 +16,6 @@ type Listener<T> = (value: T) => void
 
 let focusedInput: MockTextInputRef | undefined
 
-/**
- * A JS stand-in for NitroUI's native `TextInput` view (see
- * `specs/TextInput/TextInput.nitro.ts`), used as the host element's ref value.
- * It owns the text and selection, like the native view does. NitroUI's real
- * `TextInput` subscribes to it through its host ref, and `userEvent.type()`
- * drives edits through those same listeners.
- *
- * It behaves like the native input rather than recording calls: its methods
- * are not `jest.fn()` spies.
- */
 export class MockTextInputRef {
   readonly multiline: boolean
   text: string
@@ -33,7 +23,6 @@ export class MockTextInputRef {
   markedTextRange?: TextRange
   placeholder?: string
   isFocused = false
-  /** Recognizers attached with `setGestureRecognizers()`, as on any native view. */
   testOnly_attachedGestureRecognizers?: unknown[]
 
   private beforeTextChange?: (edit: TextInputEdit) => string
@@ -45,7 +34,6 @@ export class MockTextInputRef {
     this.text = text
   }
 
-  /** Replaces the text without edit events, keeping the selection in bounds. */
   setText(text: string) {
     if (text === this.text) return
     this.text = text
@@ -93,16 +81,10 @@ export class MockTextInputRef {
     return subscribe(this.selectionListeners, listener)
   }
 
-  /** Never calls the listener: layout never runs under test-renderer. */
   addOnLayoutInvalidatedListener(_listener: () => void) {
     return { remove() {} }
   }
 
-  /**
-   * Applies a user edit: asks `onBeforeTextChange` to accept, reject, or
-   * transform `proposedText`, then reports the change. Returns whether the
-   * text changed.
-   */
   testOnly_edit(proposedText: string, caret: number): boolean {
     const accepted = this.beforeTextChange
       ? this.beforeTextChange({ text: this.text, proposedText })
@@ -135,40 +117,27 @@ export class MockTextInputRef {
   }
 }
 
-/**
- * Creates a `MockTextInputRef`. Methods of NitroUI's base `View` that it
- * doesn't model (`animate`, `setScale`, ...) fall back to no-op native stubs,
- * so ref code that calls them still runs.
- */
 export function createMockTextInputRef(multiline: boolean, text: string): MockTextInputRef {
   return withMockNativeFallback(new MockTextInputRef(multiline, text), 'TextInput')
 }
 
-/** The focused input, if any: what `Keyboard.dismiss()` blurs. */
 export function getFocusedTextInput(): MockTextInputRef | undefined {
   return focusedInput
 }
 
-/** Forgets the focused input, between tests. */
 export function clearFocusedTextInput() {
   focusedInput = undefined
 }
 
-/** The `MockTextInputRef` behind a host `TextInput`: what its ref receives. */
 export function getMockTextInputRef(host: TestInstance): MockTextInputRef | undefined {
   const input = host.refValue
   return input instanceof MockTextInputRef ? input : undefined
 }
 
-/**
- * The text a host `TextInput` currently shows: the mock native input's text,
- * which starts as `defaultValue` and follows edits and `setText()`.
- */
 export function getTextInputValue(host: TestInstance): string {
   return getMockTextInputRef(host)?.text ?? getInitialText(host)
 }
 
-/** The text NitroUI's `TextInput` passes to its host element on mount. */
 export function getInitialText(host: TestInstance): string {
   const initialText: unknown = host.props.initialText
   return typeof initialText === 'string' ? initialText : ''

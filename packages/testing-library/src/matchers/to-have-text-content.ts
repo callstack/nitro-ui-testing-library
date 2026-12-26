@@ -10,7 +10,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when the element's text matches, exactly unless `exact: false`. */
 export function toHaveTextContent(
   this: MatcherContext,
   element: TestInstance,

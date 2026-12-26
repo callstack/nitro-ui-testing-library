@@ -10,22 +10,6 @@ type Edit = { proposedText: string; caret: number }
 
 const SPECIAL_KEYS = /(\{Backspace\}|\{Enter\})/
 
-/**
- * Types `text` into a `TextInput` like a user on a keyboard:
- *
- * 1. Focuses the input. A newly focused input puts the caret at the end of
- *    its text; an already focused one keeps its selection.
- * 2. Enters `text` one character at a time, replacing any selected text.
- *    Each edit goes to `onBeforeTextChange`, which can accept, change or
- *    reject it, and accepted edits reach `onTextChanged` and
- *    `onSelectionChanged`.
- *
- * `{Backspace}` deletes, and `{Enter}` adds a newline in multiline inputs
- * (single-line inputs ignore it). The input stays focused afterwards.
- *
- * Does nothing when `isUserInteractionEnabled={false}` blocks touches to the
- * input. Throws for elements that aren't a `TextInput`.
- */
 export async function type(element: TestInstance, text: string): Promise<void> {
   const input = getTextInput(element)
   if (isTouchBlocked(element)) return
@@ -75,7 +59,6 @@ function getEdit(input: MockTextInputRef, key: string): Edit | null {
   }
 
   const inserted = key === '{Enter}' ? '\n' : key
-  /** NitroUI has no submit event, so Enter does nothing here. */
   const isNewlineInSingleLineInput = inserted === '\n' && !input.multiline
   if (isNewlineInSingleLineInput) return null
 

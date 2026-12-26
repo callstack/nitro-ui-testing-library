@@ -1,6 +1,8 @@
 import nitroUi from '@callstack/oxlint-preset/nitro-ui'
 import { defineConfig } from 'oxlint'
 
+const PACKAGE_ENTRYPOINTS = ['packages/*/src/index.ts', 'packages/*/src/setup/{jest,vitest,bun}.ts']
+
 const FILES_LOADED_BEFORE_NITRO_UI = [
   'packages/testing-library/src/setup/native-globals.ts',
   'packages/testing-library/src/helpers/device-state.ts',
@@ -13,34 +15,6 @@ const FILES_LOADED_BEFORE_NITRO_UI = [
   'packages/testing-library/src/helpers/scroll-events.ts',
 ]
 
-const FILES_WITH_OLD_COMMENTS = [
-  'examples/basic/babel.config.cjs',
-  'examples/basic/jest.config.cjs',
-  'examples/basic/src/App.tsx',
-  'examples/basic/src/components/Button.tsx',
-  'examples/basic/src/components/SignInForm.tsx',
-  'examples/basic/test/vitest-jest-compat.ts',
-  'examples/basic/vitest.config.ts',
-  'packages/testing-library/babel.config.cjs',
-  'packages/testing-library/jest.config.cjs',
-  'packages/testing-library/src/__tests__/device.test.tsx',
-  'packages/testing-library/src/__tests__/matchers.test.tsx',
-  'packages/testing-library/src/__tests__/refs.test.tsx',
-  'packages/testing-library/src/__tests__/render.test.tsx',
-  'packages/testing-library/src/__tests__/setup.test.tsx',
-  'packages/testing-library/src/__tests__/user-event-gesture-relations.test.tsx',
-  'packages/testing-library/src/__tests__/user-event-gestures.test.tsx',
-  'packages/testing-library/src/__tests__/user-event-type.test.tsx',
-  'packages/testing-library/src/__tests__/validate-element.test.tsx',
-  'packages/testing-library/src/__tests__/wait-for.test.tsx',
-  'packages/testing-library/test/vitest-jest-compat.ts',
-  'packages/testing-library/tsdown.config.ts',
-  'packages/testing-library/vitest.config.ts',
-  'scripts/check-deps.ts',
-  'scripts/release-packages.js',
-]
-
-/** Blank lines after multiline blocks. The website's config uses it too. */
 export const spacing = defineConfig({
   jsPlugins: ['@stylistic/eslint-plugin'],
   rules: {
@@ -65,7 +39,6 @@ export default defineConfig({
   ignorePatterns: ['refs/**'],
   jsPlugins: spacing.jsPlugins,
   overrides: [
-    { files: FILES_WITH_OLD_COMMENTS, rules: { 'no-excuses/no-comments': 'off' } },
     {
       files: FILES_LOADED_BEFORE_NITRO_UI,
       rules: {
@@ -99,7 +72,7 @@ export default defineConfig({
     },
   ],
   rules: {
-    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'public', entries: PACKAGE_ENTRYPOINTS }],
     'quality/no-unsafe-dictionary-type': 'off',
     ...spacing.rules,
   },

@@ -54,10 +54,9 @@ test('the ref value is stable across rerenders', async () => {
   await render(<TextInput placeholder="A" />)
   const before = screen.getByPlaceholderText('A').refValue
 
-  await screen.rerender(<TextInput placeholder="A" defaultValue="ignored" />)
+  await screen.rerender(<TextInput placeholder="A" defaultValue="ignored after mount" />)
   expect(screen.getByPlaceholderText('A').refValue).toBe(before)
-  // `defaultValue` only applies on mount.
-  expect(screen.queryByDisplayValue('ignored')).not.toBeInTheViewTree()
+  expect(screen.queryByDisplayValue('ignored after mount')).not.toBeInTheViewTree()
 })
 
 test('ScrollView refs keep one pan gesture recognizer, for gesture relations', async () => {

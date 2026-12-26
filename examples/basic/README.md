@@ -19,6 +19,17 @@ bun run typecheck
 bun run test        # Jest, then Vitest, then bun test
 ```
 
+## Runner setup
+
+- NitroUI packages ship TypeScript sources, so every runner has to compile
+  them: `transformIgnorePatterns` on Jest, `server.deps.inline` on Vitest. Bun
+  does it natively.
+- Only Jest uses Babel. `babel.config.cjs` adds the decorators syntax, which
+  NitroUI's hybrid specs use, and `jest.config.cjs` picks this project's
+  `babel-jest` (Babel 8) over Jest's bundled one.
+- `test/vitest-jest-compat.ts` lets the same tests use `jest.fn()` and
+  `jest.useFakeTimers()` on Vitest, which calls its mock API `vi`.
+
 ## What's from the template
 
 Created with `bunx create-nitro-ui@0.7.0 Basic --no-install`. Changed from the
@@ -34,7 +45,8 @@ generated app:
 - `.agents/` (the template's agent skills) and `src/assets/` are removed.
   `src/App.tsx` drops what used the assets: the logo `Image` and the Android
   tab icons (`android: undefined`). The iOS SF Symbol icons stay.
-- `src/App.tsx` uses NitroUI's default text rendering and line limits.
+- `src/App.tsx` uses NitroUI's default text rendering and line limits, and has
+  no comments, which the lint rules reject.
 - `AGENTS.md`: a note at the top that this is a test fixture.
 - Added: `src/components/` with their tests, the runner configs
   (`jest.config.cjs`, `babel.config.cjs`, `vitest.config.ts`, `bunfig.toml`)

@@ -1,6 +1,8 @@
 import nitroUi from '@callstack/oxlint-preset/nitro-ui'
 import { defineConfig } from 'oxlint'
 
+const PACKAGE_ENTRYPOINTS = ['packages/*/src/index.ts', 'packages/*/src/setup/{jest,vitest,bun}.ts']
+
 const FILES_LOADED_BEFORE_NITRO_UI = [
   'packages/testing-library/src/setup/native-globals.ts',
   'packages/testing-library/src/helpers/device-state.ts',
@@ -13,7 +15,6 @@ const FILES_LOADED_BEFORE_NITRO_UI = [
   'packages/testing-library/src/helpers/scroll-events.ts',
 ]
 
-/** Blank lines after multiline blocks. The website's config uses it too. */
 export const spacing = defineConfig({
   jsPlugins: ['@stylistic/eslint-plugin'],
   rules: {
@@ -71,7 +72,7 @@ export default defineConfig({
     },
   ],
   rules: {
-    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'public', entries: PACKAGE_ENTRYPOINTS }],
     'quality/no-unsafe-dictionary-type': 'off',
     ...spacing.rules,
   },

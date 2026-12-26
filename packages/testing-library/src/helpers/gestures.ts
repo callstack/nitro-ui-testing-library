@@ -18,10 +18,6 @@ class GestureRecognizer {
   state: number = GestureState.Possible
   #disposed = false
 
-  /**
-   * On a device, `dispose()` detaches the recognizer from its view for good.
-   * Not part of NitroUI's API: lets hit testing treat it as detached.
-   */
   get testOnly_isDisposed(): boolean {
     return this.#disposed
   }
@@ -82,7 +78,6 @@ export {
   TapGestureRecognizer as FakeTapGestureRecognizer,
 }
 
-/** Hybrid class names from nitro-ui-renderer's generated bindings. */
 export const fakeGestureClasses: Record<string, unknown> = {
   'renderer.GestureRecognizer': GestureRecognizer,
   'renderer.TapGestureRecognizer': TapGestureRecognizer,

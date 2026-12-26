@@ -31,7 +31,6 @@ class Keyboard {
   }
 }
 
-/** Hybrid class names from nitro-ui-renderer's generated bindings. */
 export const fakeDeviceClasses: Record<string, unknown> = {
   'renderer.Appearance': Appearance,
   'renderer.Keyboard': Keyboard,

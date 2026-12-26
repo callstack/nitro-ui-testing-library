@@ -9,7 +9,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when the element's NitroUI `layout` prop has the given entries. */
 export function toHaveLayout(
   this: MatcherContext,
   element: TestInstance,

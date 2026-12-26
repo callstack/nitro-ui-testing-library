@@ -2,10 +2,6 @@ import type { TestInstance } from 'test-renderer'
 
 import { formatJson } from '../helpers/format'
 
-/**
- * The parts of a matcher's `this` used here. Jest, Vitest and Bun all provide
- * them, so no runner's types are needed.
- */
 export type MatcherContext = {
   isNot: boolean
   equals(a: unknown, b: unknown): boolean
@@ -17,10 +13,6 @@ export type MatcherContext = {
 
 export type MatcherResult = { pass: boolean; message: () => string }
 
-/**
- * The first line of a failure message, e.g. `expect(element).not.toHaveProp(name)`.
- * Written by hand: `utils.matcherHint` takes different arguments on each runner.
- */
 export function hint(context: MatcherContext, matcher: string, args = '', received = 'element') {
   return `expect(${received})${context.isNot ? '.not' : ''}.${matcher}(${args})`
 }

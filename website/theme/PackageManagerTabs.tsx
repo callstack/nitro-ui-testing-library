@@ -18,14 +18,6 @@ const packageManagers: { name: string; icon: SvgWrapperProps['icon'] }[] = [
   { name: 'npm', icon: IconNpm },
 ]
 
-/**
- * Tabs with a command for each package manager, in the order bun, pnpm, yarn, npm.
- *
- * Adapted from Rspress's `PackageManagerTabs`, which lists npm, yarn, pnpm, bun and deno.
- * Changes: the tab order, no deno tab, and only a `command` string that is prefixed with
- * the package manager's name (no `exec`, `dlx`, `additionalTabs` or per-manager commands).
- * Like Rspress's, it highlights the command by hand.
- */
 export function PackageManagerTabs({ command }: { command: string }) {
   const Pre = useMemo(() => getCustomMDXComponent().pre, [])
 

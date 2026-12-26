@@ -31,11 +31,6 @@ export type UnboundQueries<Arg, Options> = {
   findAllBy: Bind<FindAllByQuery<Arg, Options>>
 }
 
-/**
- * Builds every query variant from one `queryAll` implementation, in the spirit
- * of Testing Library's `buildQueries`. `findBy*` retries without printing the
- * element tree, then appends it once on timeout.
- */
 export function makeQueries<Arg, Options>(
   queryAllBy: Bind<QueryAllByQuery<Arg, Options>>,
   getMissingError: (arg: Arg) => string,

@@ -8,7 +8,7 @@ export default defineConfig({
   env: react.env,
   jsPlugins: spacing.jsPlugins,
   rules: {
-    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
+    'no-excuses/no-comments': ['error', { jsdoc: 'none' }],
     ...spacing.rules,
   },
 })

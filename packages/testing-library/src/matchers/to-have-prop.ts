@@ -8,7 +8,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when the element has the `name` prop, equal to `value` if given. */
 export function toHaveProp(
   this: MatcherContext,
   element: TestInstance,

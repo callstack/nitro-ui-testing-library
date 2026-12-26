@@ -25,7 +25,6 @@ type ScrollPan = {
 
 const DEFAULT_SCROLL_STEPS = 3
 
-/** Drags from the current offset to an absolute offset on one axis. */
 export async function scrollTo(element: TestInstance, options: ScrollToOptions): Promise<void> {
   const view = getScrollView(element)
   const axis = options.x === undefined ? 'y' : 'x'
@@ -51,7 +50,6 @@ export async function scrollTo(element: TestInstance, options: ScrollToOptions):
   await moveScrollOffset(element, view, { axis, target, steps })
 }
 
-/** Moves a view toward an offset and reports whether the movement completed. */
 export async function moveScrollOffset(
   element: TestInstance,
   view: ScrollEvents,
@@ -82,7 +80,6 @@ export async function moveScrollOffset(
   }
 }
 
-/** A `ScrollView` scrolls by this recognizer, on iOS and Android alike. `ListView` has none. */
 function isDragEnabled(view: ScrollEvents): boolean {
   const pan = getScrollPan(view)
   return pan == null || (pan.isEnabled && !pan.testOnly_isDisposed)

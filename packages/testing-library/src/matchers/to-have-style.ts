@@ -9,7 +9,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when the element's NitroUI `style` prop has the given entries. */
 export function toHaveStyle(
   this: MatcherContext,
   element: TestInstance,

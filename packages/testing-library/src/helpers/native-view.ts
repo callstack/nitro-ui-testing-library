@@ -5,23 +5,10 @@ import { createScrollEvents } from './scroll-events'
 
 const recognizersOwnedByScrollViews = new WeakSet()
 
-/**
- * A stand-in for a native view with shared gesture handling.
- * Unlike a plain native stub, it keeps what's assigned to it and the
- * recognizers passed to `setGestureRecognizers()`, so `userEvent` sees
- * gestures attached through a ref.
- * Anything else falls back to no-op stubs.
- */
 export function createMockViewRef(type: string): object {
   return withMockNativeFallback(createViewTarget(), `View(${type})`)
 }
 
-/**
- * A native view that also tracks its scroll offset and callback. Its
- * `panGestureRecognizer` is one recognizer for the view's lifetime, so apps
- * can compare it with `===` in gesture relations. Disabling it stops
- * `scrollTo()`, as it stops drags on a device.
- */
 export function createMockScrollViewRef(): object {
   const panGestureRecognizer = new FakePanGestureRecognizer()
   recognizersOwnedByScrollViews.add(panGestureRecognizer)
@@ -40,12 +27,6 @@ function createViewTarget(): Record<string, unknown> {
   return view
 }
 
-/**
- * Throws when `recognizers` holds a scroll view's `panGestureRecognizer`, as
- * `setGestureRecognizers()` does on both platforms, since attaching it would
- * take scrolling away from the scroll view. The `gestureRecognizers` prop
- * isn't checked: test-renderer never runs NitroUI's prop setters.
- */
 export function checkAttachableRecognizers(recognizers: unknown[] | undefined): void {
   if (recognizers?.some(isScrollPanRecognizer)) {
     throw new Error("A scroll view's panGestureRecognizer cannot be attached to a view.")
@@ -60,10 +41,6 @@ function isScrollPanRecognizer(recognizer: unknown): boolean {
   )
 }
 
-/**
- * Wraps `target` so members it doesn't define return no-op native stubs,
- * letting a partial fake stand in for a whole native object.
- */
 export function withMockNativeFallback<T extends object>(target: T, name: string): T {
   return new Proxy(target, {
     get(target, prop, receiver) {

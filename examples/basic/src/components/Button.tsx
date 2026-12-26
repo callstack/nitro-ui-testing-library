@@ -7,7 +7,6 @@ type ButtonProps = {
   disabled?: boolean
 }
 
-/** A tappable label. Disabled buttons ignore taps. */
 export function Button({ title, onPress, disabled = false }: ButtonProps) {
   const latestOnPress = useRef(onPress)
   useEffect(() => {

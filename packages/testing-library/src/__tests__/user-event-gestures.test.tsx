@@ -187,7 +187,6 @@ describe('tap', () => {
     const tap = createTap((() => new Promise<void>((resolve) => (finish = resolve))) as never)
     await render(<Text gestureRecognizers={[tap]}>Submit</Text>)
 
-    /** Would never resolve if `tap()` waited for the handler's promise. */
     await expect(userEvent.tap(screen.getByText('Submit'))).resolves.toBeUndefined()
     finish()
   })

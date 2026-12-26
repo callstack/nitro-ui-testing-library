@@ -4,11 +4,9 @@ import { useState } from 'react'
 import { Button } from './Button'
 
 type SignInFormProps = {
-  /** Resolves once signed in, or rejects with a message to show. */
   onSubmit: (credentials: { email: string; password: string }) => Promise<void>
 }
 
-/** An email and password form that hides the keyboard when submitted. */
 export function SignInForm({ onSubmit }: SignInFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

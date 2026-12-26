@@ -1,4 +1,3 @@
-/** The part of a runner's fake timer API that `waitFor` needs. */
 export type FakeTimersApi = {
   advanceTimersByTime(ms: number): void
   // oxlint-disable-next-line quality/no-unknown-returns -- runners resolve with different values, and nothing reads them
@@ -7,21 +6,14 @@ export type FakeTimersApi = {
 
 let fakeTimersApi: FakeTimersApi | undefined
 
-/** Called by each runner's setup entry. */
 export function setFakeTimersApi(api: FakeTimersApi) {
   fakeTimersApi = api
 }
 
-/**
- * Whether fake timers are on. Jest's (modern) fakes, Vitest's and Bun's all
- * mark `setTimeout` with a `clock` property (from @sinonjs/fake-timers, or
- * Bun's compatible shim). Jest's legacy fake timers aren't supported.
- */
 export function fakeTimersAreEnabled(): boolean {
   return Object.hasOwn(globalThis.setTimeout, 'clock')
 }
 
-/** Advances fake timers through the registered runner API. */
 export async function advanceFakeTimers(ms: number) {
   const api = fakeTimersApi ?? (globalThis as { jest?: FakeTimersApi }).jest
   if (api == null) {
@@ -38,13 +30,8 @@ export async function advanceFakeTimers(ms: number) {
   }
 }
 
-/**
- * Captured before any test can install fake timers. Jest and Vitest replace the
- * global functions, so this one stays real there.
- */
-const realSetImmediate = globalThis.setImmediate
+const setImmediateBeforeFakeTimers = globalThis.setImmediate
 
-/** Lets pending promise callbacks run. */
 export function flushMicroTasks(): Promise<void> {
-  return new Promise((resolve) => realSetImmediate(resolve))
+  return new Promise((resolve) => setImmediateBeforeFakeTimers(resolve))
 }

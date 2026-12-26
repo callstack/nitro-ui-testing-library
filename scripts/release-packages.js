@@ -4,22 +4,6 @@ import { Plugin } from 'release-it'
 
 const PACKAGES_DIR = 'packages'
 
-/**
- * A release-it plugin that releases every public package in `packages/` with
- * one shared version.
- *
- * The root `package.json` holds the version: release-it's npm plugin bumps it
- * and publishes nothing, since the root is private. This plugin copies the new
- * version to each package, runs `bun install` to record it in `bun.lock`, and
- * publishes the packages with `bun publish`, which turns `workspace:`
- * dependency ranges into real versions.
- *
- * Like the npm plugin, it offers `npm login` in a terminal and fails in CI, and
- * publishes before the git commit, tag and GitHub release, so a failed publish
- * leaves nothing pushed. Pre-releases go to the npm tag named by their
- * identifier (`1.0.0-beta.1` to `beta`), or `next` when it's a number, so
- * `latest` stays stable.
- */
 export default class ReleasePackages extends Plugin {
   constructor(...args) {
     super(...args)
@@ -114,9 +98,9 @@ export default class ReleasePackages extends Plugin {
   publish({ dir }) {
     const { isDryRun } = this.config
     const args = ['--tag', this.getContext('tag'), isDryRun && '--dry-run']
+    const canAskForOneTimePassword = true
     return this.exec(['bun', 'publish', ...args.filter(Boolean)], {
-      /** Interactive, so `bun publish` can ask for a one-time password. */
-      options: { cwd: dir, interactive: true, write: !isDryRun },
+      options: { cwd: dir, interactive: canAskForOneTimePassword, write: !isDryRun },
     })
   }
 

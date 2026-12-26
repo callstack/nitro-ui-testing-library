@@ -4,7 +4,6 @@ type ThemedCardProps = {
   title: string
 }
 
-/** A card that follows the system light or dark theme. */
 export function ThemedCard({ title }: ThemedCardProps) {
   const dark = useColorScheme() === 'dark'
   return (

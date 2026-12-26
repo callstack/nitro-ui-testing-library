@@ -81,6 +81,9 @@ export async function render(
     rerender,
     unmount,
     toJSON,
+    get isDetached(): boolean {
+      return isUnmounted
+    },
     get container(): TestInstance {
       return renderer.container
     },
@@ -90,6 +93,6 @@ export async function render(
     },
   }
 
-  setRenderResult(result, () => isUnmounted)
+  setRenderResult(result)
   return result
 }

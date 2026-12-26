@@ -1,26 +1,21 @@
-import type { TestInstance } from 'test-renderer'
-
 import type { RenderResult } from './render'
+
+type Screen = RenderResult & {
+  /** Set after `unmount()`, when reading `container` throws. */
+  readonly isDetached: boolean
+}
 
 const NOT_RENDERED = '`render` function has not been called'
 
-let current: RenderResult | null = null
-let isCurrentUnmounted = () => false
+let current: Screen | null = null
 
-export function setRenderResult(result: RenderResult, isUnmounted: () => boolean) {
+export function setRenderResult(result: Screen) {
   current = result
-  isCurrentUnmounted = isUnmounted
 }
 
 /** The result of the latest `render()` call, or `null` before the first one. */
-export function getRenderResult(): RenderResult | null {
+export function getRenderResult(): Screen | null {
   return current
-}
-
-/** The latest render's container, or `null` when it's unmounted or nothing was rendered. */
-export function getMountedContainer(): TestInstance | null {
-  if (current == null || isCurrentUnmounted()) return null
-  return current.container
 }
 
 export function clearRenderResult() {

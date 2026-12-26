@@ -2,7 +2,7 @@ import type { TestInstance } from 'test-renderer'
 
 import { ErrorWithStack, replaceMessageAndStackHeader } from '../helpers/errors'
 import { formatJson } from '../helpers/format'
-import { getRenderResult } from '../screen'
+import { getScreen } from '../screen'
 import { waitForWithStack, type WaitForOptions } from '../wait-for'
 
 export type GetByQuery<Arg, Options> = (arg: Arg, options?: Options) => TestInstance
@@ -104,7 +104,7 @@ export function makeQueries<Arg, Options>(
 }
 
 function withRenderedTree(message: string): string {
-  const json = getRenderResult()?.toJSON()
+  const json = getScreen()?.toJSON()
   return json == null ? message : `${message}\n\n${formatJson(json)}`
 }
 

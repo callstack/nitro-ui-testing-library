@@ -9,16 +9,16 @@ const NOT_RENDERED = '`render` function has not been called'
 
 let current: Screen | null = null
 
-export function setRenderResult(result: Screen) {
+export function setScreen(result: Screen) {
   current = result
 }
 
-/** The result of the latest `render()` call, or `null` before the first one. */
-export function getRenderResult(): Screen | null {
+/** For internal use: `null` before the first `render()` call, when `screen` throws. */
+export function getScreen(): Screen | null {
   return current
 }
 
-export function clearRenderResult() {
+export function clearScreen() {
   current = null
 }
 

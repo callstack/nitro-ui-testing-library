@@ -8,7 +8,7 @@ import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
 import { RootProviders } from './helpers/root-providers'
 import { validateElement } from './helpers/validate-element'
-import { setRenderResult } from './screen'
+import { setScreen } from './screen'
 import { type BoundQueries, within } from './within'
 
 export type RenderOptions = {
@@ -93,6 +93,6 @@ export async function render(
     },
   }
 
-  setRenderResult(result)
+  setScreen(result)
   return result
 }

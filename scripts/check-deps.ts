@@ -3,6 +3,10 @@ import { join, resolve } from 'node:path'
 
 type GroupId = 'nitro-ui' | 'bun' | 'runners' | 'runtime' | 'build' | 'listed'
 
+/**
+ * `renderer` is for React: it never triggers an update on its own, since it must
+ * equal the React `nitro-ui-renderer` depends on.
+ */
 type Threshold = 'any' | 'patch' | 'minor' | 'renderer' | 'listed'
 
 type Release = 'major' | 'minor' | 'patch'
@@ -54,6 +58,7 @@ const GROUPS: Record<GroupId, string> = {
   listed: 'Listed only',
 }
 
+/** Keep in sync with the `update-nitro-ui` and `update-deps` skills. */
 const TRACKED: Row[] = [
   {
     group: 'nitro-ui',
@@ -205,6 +210,10 @@ function meetsThreshold(item: Finding) {
   }
 }
 
+/**
+ * A mismatch with the pinned renderer is an error. One with its latest release
+ * is only a note, since the NitroUI update moves React too.
+ */
 async function checkReact(findings: Finding[]) {
   const lines: string[] = []
 
@@ -443,6 +452,7 @@ function readManifestPins(dir: string) {
   )
 }
 
+/** Leaves out peers, whose floors are kept on purpose. */
 function installedDependencies(manifest: Manifest | null) {
   const entries = new Map<string, string>()
   for (const field of DEPENDENCY_FIELDS) {
@@ -547,6 +557,10 @@ function describeRest(item: Finding) {
   return `${row(item)}  ${item.release}, below threshold ${THRESHOLD_LABELS[item.threshold]}`
 }
 
+/**
+ * Jest, babel-jest and the `@babel/*` packages move together, even when some of
+ * them are below the threshold.
+ */
 function describePackagesMovingWithBabel(update: Finding[], findings: Finding[]) {
   const inSet = (item: Finding) =>
     (item.group === 'runners' && ['jest', 'babel-jest'].includes(item.name)) ||

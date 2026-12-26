@@ -13,6 +13,12 @@ import { createRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
 
+/**
+ * The relation and tap expectations below follow NitroUI's own
+ * `GestureRelationsTest` on Android, which copies UIKit's rules. That test has
+ * no long-press cases, so the press expectations follow NitroUI's Android
+ * recognizers.
+ */
 function createTap(log: string[], name: string, numberOfTapsRequired = 1) {
   const recognizer = new TapGestureRecognizer()
   recognizer.numberOfTapsRequired = numberOfTapsRequired

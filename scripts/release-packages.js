@@ -114,9 +114,9 @@ export default class ReleasePackages extends Plugin {
   publish({ dir }) {
     const { isDryRun } = this.config
     const args = ['--tag', this.getContext('tag'), isDryRun && '--dry-run']
-    const canAskForOneTimePassword = true
     return this.exec(['bun', 'publish', ...args.filter(Boolean)], {
-      options: { cwd: dir, interactive: canAskForOneTimePassword, write: !isDryRun },
+      /** Interactive, so `bun publish` can ask for a one-time password. */
+      options: { cwd: dir, interactive: true, write: !isDryRun },
     })
   }
 

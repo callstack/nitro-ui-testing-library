@@ -6,7 +6,8 @@ import { Linking } from 'nitro-links'
 import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 
 const Tab = createBottomTabNavigator()
-const backgroundWithoutGlass = 'rgba(120, 120, 128, 0.16)'
+/** Android and iOS before 26 have no glass, so buttons get a plain background there. */
+const buttonBackground = isLiquidGlassSupported ? undefined : 'rgba(120, 120, 128, 0.16)'
 
 function HomeScreen() {
   const colorScheme = useColorScheme()
@@ -36,10 +37,7 @@ function ExploreScreen() {
       <Text color={0x666666ff}>Add screens in src/App.tsx.</Text>
       <LiquidGlassView
         interactive
-        style={{
-          cornerRadius: 22,
-          background: isLiquidGlassSupported ? undefined : backgroundWithoutGlass,
-        }}
+        style={{ cornerRadius: 22, background: buttonBackground }}
         layout={{ marginTop: 16, paddingVertical: 12, paddingHorizontal: 20 }}
         gestureRecognizers={openDocs}
       >

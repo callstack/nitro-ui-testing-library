@@ -99,9 +99,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   [tsdown](https://tsdown.dev) (`tsdown.config.ts`), which writes ESM and
   CommonJS (for Jest) with type declarations to `dist/`. The package exports
   point at `dist/`, so build before running the example app
-  (`bun run test:examples` does). Jest runs the CommonJS files without ESM
-  support, so `import()` becomes `require()` there. Each runner's own API stays
-  external, since the app's test setup provides it.
+  (`bun run test:examples` does).
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
 - Lint with Oxlint: `bun run lint` (apply fixes with `bun run lint --fix`). It
@@ -135,10 +133,8 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   Both skills stop before pushing. To only see what's outdated, run
   `bun scripts/check-deps.ts [group]`: it holds the tracked packages and their
   thresholds, reports updates, packages that are listed only, and whether React
-  matches the one `nitro-ui-renderer` depends on. A mismatch in the pinned
-  versions is an error, one with NitroUI's latest release only a note, since
-  the NitroUI update moves React too. Keep its `TRACKED` table in sync with
-  both skills. It uses only Bun and `npm`, no packages.
+  matches the one `nitro-ui-renderer` depends on. It uses only Bun
+  and `npm`, no packages.
 - Release with `bun run release` ([release-it](https://github.com/release-it/release-it),
   `.release-it.json`): it runs `validate`, bumps the version, builds, writes
   the changelog from Conventional Commits, publishes to npm, tags and creates
@@ -192,12 +188,7 @@ NitroUI.
   `test/vitest-jest-compat.ts` maps `jest` to `vi`.
 - Jest compiles TypeScript and JSX with Babel (`babel.config.cjs`). Vitest and
   Bun compile them natively. NitroUI packages ship TypeScript sources too, so
-  each runner config compiles `nitro-ui-*` packages from `node_modules`. The
-  Jest pattern allows the `.bun/` and `.pnpm/` folders of strict installs.
-- `jest.config.cjs` names our `babel-jest`, since Jest's default transform uses
-  its own with `@babel/core` 7, which doesn't apply our Babel 8 presets
-  correctly. `babel.config.cjs` only parses decorators: NitroUI's specs put them
-  on `declare class` statements, which Babel then strips.
+  each runner config compiles `nitro-ui-*` packages from `node_modules`.
 - Each runner loads the setup entry from `src/setup/`, so the tests and the
   setup share one copy of the library. Loading it through the package exports
   would load `dist/` alongside `src/`. The example app covers the exports.
@@ -216,9 +207,6 @@ NitroUI.
   than the runner's 5 second test timeout.
 - Each runner prints values in matcher messages its own way (Bun leaves keys
   unquoted, Jest adds colors), so tests check only the parts we write.
-- The gesture relation tests follow NitroUI's `GestureRelationsTest` on
-  Android, which copies UIKit's rules. It has no long-press cases, so those
-  follow NitroUI's Android recognizers.
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun

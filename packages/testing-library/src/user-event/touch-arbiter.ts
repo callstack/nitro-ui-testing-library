@@ -58,6 +58,8 @@ const STATE_BY_PHASE: Record<Phase, number> = {
   failed: GestureState.Failed,
 }
 
+// Ref: https://github.com/margelo/nitro-ui/blob/77846d1f76127f5299903b752654e50d94bfb5ad/packages/nitro-ui-renderer/android/src/main/java/com/margelo/nitro/renderer/TouchArbiter.kt
+// NitroUI's Android arbiter copies UIKit's rules, and this function follows it.
 export async function runTouch(
   { participants }: Touch,
   notify: (recognizer: TouchRecognizer, view: unknown) => void,
@@ -312,6 +314,8 @@ function setPhase(participant: Participant, phase: Phase) {
   participant.recognizer.state = STATE_BY_PHASE[phase]
 }
 
+// External fact: a device cancels the gestures of a detached view, and `dispose()` detaches a
+// recognizer from its view.
 function isDisabledOrDetached(participant: Participant): boolean {
   const { phase, recognizer, host } = participant
   if (hasFailedOrCancelled(participant) || phase === 'ended') return false
@@ -326,6 +330,7 @@ function isUndecided(participant: Participant): boolean {
   return participant.phase === 'possible' || participant.phase === 'waiting'
 }
 
+// External fact: in UIKit, a tap doesn't fail a tap that needs more taps.
 function canPrevent(winner: Participant, other: Participant): boolean {
   const winnerTap = winner.recognizer
   const otherTap = other.recognizer

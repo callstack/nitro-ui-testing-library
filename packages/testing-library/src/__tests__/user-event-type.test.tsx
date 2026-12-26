@@ -132,6 +132,7 @@ test('throws for elements other than TextInput', async () => {
   )
 })
 
+// External fact: NitroUI apps can't set the selection, so only the mock can do it.
 function selectLikeUserDraggingOverText(input: MockTextInputRef, range: TextRange) {
   input.focus()
   input.testOnly_select(range)

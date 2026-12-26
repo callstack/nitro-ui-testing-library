@@ -10,6 +10,7 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   platform: 'node',
   dts: true,
+  // External fact: Jest runs CommonJS without ESM support, so `import()` fails there.
   outputOptions: { dynamicImportInCjs: false },
   deps: { neverBundle: ['vitest', /^bun:/] },
 })

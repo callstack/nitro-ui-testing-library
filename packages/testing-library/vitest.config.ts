@@ -5,6 +5,7 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/setup/vitest.ts', './test/vitest-jest-compat.ts'],
     include: ['src/**/__tests__/**/*.test.{ts,tsx}'],
+    // External fact: NitroUI packages ship TypeScript sources, which Node can't load as they are.
     server: { deps: { inline: [/nitro-ui-/] } },
   },
 })

@@ -13,6 +13,7 @@ export type MatcherContext = {
 
 export type MatcherResult = { pass: boolean; message: () => string }
 
+// External fact: `utils.matcherHint` takes different arguments on Jest, Vitest and Bun.
 export function hint(context: MatcherContext, matcher: string, args = '', received = 'element') {
   return `expect(${received})${context.isNot ? '.not' : ''}.${matcher}(${args})`
 }

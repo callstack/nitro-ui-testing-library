@@ -1,6 +1,8 @@
 import type * as PrettyFormat from 'pretty-format'
 import type { JsonElement } from 'test-renderer'
 
+// External fact: `plugins` is undefined in Bun's ESM import, because pretty-format's ESM wrapper
+// re-exports a CommonJS build that sets `__esModule`.
 // oxlint-disable-next-line typescript/no-require-imports, typescript/no-unsafe-type-assertion -- Bun needs the CommonJS build, and `require` returns `any`
 const { format, plugins } = require('pretty-format') as typeof PrettyFormat
 

@@ -13,6 +13,9 @@ import { createRef, useState } from 'react'
 
 import { render, screen, userEvent } from '..'
 
+// Ref: https://github.com/margelo/nitro-ui/blob/77846d1f76127f5299903b752654e50d94bfb5ad/packages/nitro-ui-runtime/android/src/test/java/com/margelo/nitro/renderer/GestureRelationsTest.kt
+// The tap and relation expectations follow this test. It has no long-press cases, so those follow
+// NitroUI's Android recognizers.
 function createTap(log: string[], name: string, numberOfTapsRequired = 1) {
   const recognizer = new TapGestureRecognizer()
   recognizer.numberOfTapsRequired = numberOfTapsRequired

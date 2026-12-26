@@ -153,6 +153,7 @@ test('cleanup unmounts and resets screen', async () => {
 })
 
 describe('automatic cleanup', () => {
+  // External fact: Vitest clears mock calls before each test, so a `jest.fn()` would lose the count.
   let unmounts = 0
 
   test('renders', async () => {

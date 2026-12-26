@@ -14,6 +14,8 @@ const runners = {
   jest: { name: 'Jest', icon: IconJest },
 } satisfies Record<Runner, { name: string; icon: SvgWrapperProps['icon'] }>
 
+// External fact: Rspress stores the selected tab of a `groupId` as an index, so each page must list
+// the runners in the same order.
 export function RunnerTabs({ children }: { children: ReactNode }) {
   const tabs = Children.toArray(children).filter((child) => isValidElement<RunnerTabProps>(child))
 

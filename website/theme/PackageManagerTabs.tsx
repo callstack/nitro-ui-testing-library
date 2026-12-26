@@ -18,6 +18,8 @@ const packageManagers: { name: string; icon: SvgWrapperProps['icon'] }[] = [
   { name: 'npm', icon: IconNpm },
 ]
 
+// Ref: https://github.com/web-infra-dev/rspress/blob/06ac19e675849fde7f20b4b5afa0212b69ed677e/packages/core/src/theme/components/PackageManagerTabs/index.tsx
+// Adapted from this component: bun is first, there is no deno tab, and it takes only a `command`.
 export function PackageManagerTabs({ command }: { command: string }) {
   const Pre = useMemo(() => getCustomMDXComponent().pre, [])
 

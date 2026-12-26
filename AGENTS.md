@@ -34,10 +34,8 @@ The repo is a Bun workspace monorepo. More packages are coming.
   sidebar order, and `_nav.json` the top navigation. It's a separate
   workspace, not part of a package, so its dependencies stay out of the
   library and `--filter './packages/*'` skips it.
-  - `theme/PackageManagerTabs.tsx` is adapted from Rspress's component of the
-    same name: it lists bun first, has no deno tab, and takes only a `command`.
   - Every page that uses `RunnerTabs` must list all three runners in the same
-    order, because Rspress stores the choice as a tab index.
+    order.
 - The root is private. It holds the shared tooling (oxfmt, Oxlint, release-it, CI,
   `scripts/`) and the release version, and its scripts run each task across
   the packages with `bun run --filter`.
@@ -103,9 +101,8 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   [tsdown](https://tsdown.dev) (`tsdown.config.ts`), which writes ESM and
   CommonJS (for Jest) with type declarations to `dist/`. The package exports
   point at `dist/`, so build before running the example app
-  (`bun run test:examples` does). Jest runs the CommonJS files without ESM
-  support, so `import()` becomes `require()` there. Each runner's own API stays
-  external, since the app's test setup provides it.
+  (`bun run test:examples` does). Each runner's own API stays external,
+  since the app's test setup provides it.
 - Format with [oxfmt](https://oxc.rs/docs/guide/usage/formatter): `bun run format`
   (check only: `bun run format:check`). Run it before committing.
 - Lint with Oxlint: `bun run lint` (apply fixes with `bun run lint --fix`). It
@@ -115,12 +112,7 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   and `website/oxlint.config.ts` the `react` one.
   - Fix a report in the code. When a rule can't fit, disable it on that line
     with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
-  - Comments aren't allowed, except JSDoc on the public API: what the package
-    entry points in `oxlint.config.ts` (`PACKAGE_ENTRYPOINTS`) export, and the
-    types it uses. Add new entry points there. Put any other information in a
-    name, a type or a test, and a reason that none of them can carry in this
-    file. Don't export something only to document it, and keep long reasons out
-    of lint directives.
+  - For comments, follow [Comments](#comments).
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its
@@ -173,6 +165,37 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
     the `package.json` files and `bun.lock`. Add new packages that depend on
     NitroUI to the script.
 
+## Comments
+
+The lint rule `no-excuses/no-comments` reports most comments. It permits JSDoc
+only on the public API: what `PACKAGE_ENTRYPOINTS` in `oxlint.config.ts`
+exports, and the types it uses. Add new entry points there. Do not delete a
+comment only to pass lint. Use the first step that fits:
+
+1. **Noise:** it repeats the code, or is stale. Delete it.
+2. **Excuse:** it excuses a hack, or is a `TODO`. Do the work if it is part of
+   your task. Else file an issue, then delete the comment. If you cannot file an
+   issue, list it in the pull request description.
+3. **Description:** it says what the code is. Use a better name, a smaller
+   function or a type.
+4. **Behavior:** it says how our code must behave. Add a test, then delete the
+   comment.
+5. **External fact:** it is a fact from outside our code, and a test cannot show
+   it. Write `// External fact: <text>`, and say what breaks if a person ignores
+   it. For the source of copied code or a value, write `// Ref: <url>`.
+6. **Decision:** it explains our own choice. Refer to the issue, pull request or
+   decision record that has the decision, such as `// Ref: #12`. If you cannot
+   find one, ask. Do not invent a reference.
+
+- If a useful comment already has a reference, put the reference first:
+  `// Safari drops the event (#12)` becomes `// Ref: #12 Safari drops the event`.
+- Do not move the text to a long name, to JSDoc or to a disable comment.
+- Do not export an item only to keep its JSDoc.
+- Do not run `oxlint --suppress-all`, although Oxlint suggests it. It hides new
+  comments.
+- In the pull request description, list each fact that you removed from a
+  comment, and where it is now.
+
 ## Example app
 
 `examples/basic` is a NitroUI app from the default template (`create-nitro-ui`)
@@ -201,12 +224,7 @@ NitroUI.
   `test/vitest-jest-compat.ts` maps `jest` to `vi`.
 - Jest compiles TypeScript and JSX with Babel (`babel.config.cjs`). Vitest and
   Bun compile them natively. NitroUI packages ship TypeScript sources too, so
-  each runner config compiles `nitro-ui-*` packages from `node_modules`. The
-  Jest pattern allows the `.bun/` and `.pnpm/` folders of strict installs.
-- `jest.config.cjs` names our `babel-jest`, since Jest's default transform uses
-  its own with `@babel/core` 7, which doesn't apply our Babel 8 presets
-  correctly. `babel.config.cjs` only parses decorators: NitroUI's specs put them
-  on `declare class` statements, which Babel then strips.
+  each runner config compiles `nitro-ui-*` packages from `node_modules`.
 - Each runner loads the setup entry from `src/setup/`, so the tests and the
   setup share one copy of the library. Loading it through the package exports
   would load `dist/` alongside `src/`. The example app covers the exports.
@@ -225,9 +243,6 @@ NitroUI.
   than the runner's 5 second test timeout.
 - Each runner prints values in matcher messages its own way (Bun leaves keys
   unquoted, Jest adds colors), so tests check only the parts we write.
-- The gesture relation tests follow NitroUI's `GestureRelationsTest` on
-  Android, which copies UIKit's rules. It has no long-press cases, so those
-  follow NitroUI's Android recognizers.
 
 The library must keep working under Jest and Vitest on Node, not just Bun.
 Don't use Bun-only APIs (`Bun.*`, `bun:*`) in library code outside the Bun
@@ -258,9 +273,6 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 - `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
   only resolve them from `nitro-ui-renderer`'s location. Load and mock them
   through `setup/nitro-packages.ts`, by resolved path, never by bare name.
-- `helpers/format.ts` loads `pretty-format` with `require`: its ESM wrapper
-  re-exports a CommonJS build that sets `__esModule`, and Bun's interop then
-  leaves `plugins` undefined.
 
 `render()` replaces what NitroUI's `renderRoot()` does on a device:
 
@@ -277,16 +289,14 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Members the fakes don't model fall back to no-op stubs
   (`withMockNativeFallback`), so ref code that calls them still runs.
 - Host elements have the string names NitroUI registers with `registerView()`
-  (`helpers/host-components.ts`). `TEXT_COMPONENT_TYPES` matches NitroUI's
-  `shouldSetTextContent`.
+  (`helpers/host-components.ts`).
 - It wraps the tree in `RootProviders` (`helpers/root-providers.tsx`), which
   renders NitroUI's own `RootProviders` from `nitro-ui-renderer/testing`, the
   entry point NitroUI keeps for test renderers. It passes a view controller
   stand-in (`helpers/fake-view-controller.ts`) that reports the simulated
   device, and a window scene stand-in (`helpers/fake-window-scene.ts`) for
   `useWindowScene()`: an active foreground scene with no initial URLs, whose
-  listeners never run. Its array properties return a new array on each read,
-  like Nitro's getters, so one test can't change what the next one sees. Both are type-checked against NitroUI's
+  listeners never run. Both are type-checked against NitroUI's
   `ViewController` and `WindowScene`, so spec changes fail the typecheck. That entry point can change between NitroUI
   minor versions, so check `nitro-ui-renderer/src/testing.ts` and
   `RootProviders.tsx` when raising the NitroUI version.
@@ -297,10 +307,7 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   portal container (`createContainer('ListCell')`) that the fake list
   attaches to the list in data order (`attachContainer`), and `List` portals
   the row into it. The fake list passes the container itself as the cell's
-  content view, since `List` only hands it on to `createPortal`. It drops the
-  development warning `List` prints when binding a row takes longer than a
-  120 Hz frame: under test, rows render on a cold JS engine, so the timing says
-  nothing about a device.
+  content view, since `List` only hands it on to `createPortal`.
 - It passes `validateElement` (`helpers/validate-element.ts`), which throws
   the device's message when an element can't go where it's rendered. A
   `ScrollView` accepts only `ScrollViewContent` children (iOS and Android), and
@@ -342,14 +349,10 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   works without a global `jest`.
   - It advances fake timers by `interval`, not to the next timer: recursive
     timers in app code could then keep it from reaching the timeout.
-  - It turns React's act environment off while it waits, since those updates
-    come from timers or promises, not from the test. It flushes the last
+  - It turns React's act environment off while it waits, and flushes the last
     attempt's updates before turning it back on.
-  - `flushMicroTasks()` uses the `setImmediate` captured before any test can
-    install fake timers.
   - Errors keep the stack of the call in the test, captured before anything
-    async happens. Changing an error's message must change its stack too,
-    since Jest prints the stack (`replaceMessageAndStackHeader`).
+    async happens.
 - `getScreen()` is internal and returns `null` before the first `render()`,
   when `screen` throws. After `unmount()`, `isDetached` is set and reading
   `container` throws.
@@ -421,15 +424,13 @@ no `userEvent.setup()` either, since there's no state or option to keep.
     one that began gets `Cancelled`, unless its view is gone, and others fail.
   - Handlers run in order at the end of each phase, inside `act()`, with the
     state from when they were queued. Their return values are ignored, as in
-    native code: passing a returned promise to `act()` would deadlock when it
-    settles only after the gesture.
+    native code: a promise passed to `act()` would block until it settles.
   - A scroll view's pan belongs to the scroll view, so it notifies nobody.
 - `tap` also runs a `LongPressGestureRecognizer` with
   `minimumPressDuration = 0`, NitroUI's documented pressable pattern.
 - `type` edits the `MockTextInputRef`, so each character goes through
   `onBeforeTextChange`, `onTextChanged` and `onSelectionChanged` like on a
-  device. `{Backspace}` and `{Enter}` are special keys. NitroUI has no submit
-  event, so `{Enter}` does nothing in a single-line input.
+  device. `{Backspace}` and `{Enter}` are special keys.
 - `scrollTo` drags a `ListView` or `ScrollView` host to an absolute offset in
   `steps` scroll events (`helpers/scroll-events.ts` keeps the offset and the
   `onScroll` callback). A `List` accepts only the axis its `horizontal` prop
@@ -437,7 +438,7 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   stays rendered whatever the offset. A `ScrollView` whose
   `panGestureRecognizer` is disabled or disposed, or whose
   `gestureRecognizerShouldBegin` returns `false` when the drag starts,
-  doesn't scroll, as drags don't on a device. `ListView` has no such recognizer.
+  doesn't scroll, as drags don't on a device.
 - `pullToRefresh` (`pull-to-refresh.ts`) scrolls a vertical `List` back to the
   top, overscrolls it to `-distance`, calls `refreshControl.onRefresh` through
   the fake list (`testOnly_emitRefresh`), then springs back to 0. Unlike

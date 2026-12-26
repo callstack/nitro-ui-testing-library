@@ -35,6 +35,8 @@ export async function waitForWithStack<T>(
   expectation: () => T | Promise<T>,
   options: InternalOptions,
 ): Promise<T> {
+  // External fact: React warns about updates outside `act()` while its act environment is on.
+  // Updates during a wait come from timers or promises, so they are always outside.
   const previousActEnvironment = getIsReactActEnvironment()
   setReactActEnvironment(false)
   try {

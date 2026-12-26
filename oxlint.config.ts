@@ -72,7 +72,7 @@ export default defineConfig({
     },
   ],
   rules: {
-    'no-excuses/no-comments': ['error', { jsdoc: 'public', entries: PACKAGE_ENTRYPOINTS }],
+    'no-excuses/no-comments': ['error', { entries: PACKAGE_ENTRYPOINTS }],
     'quality/no-unsafe-dictionary-type': 'off',
     ...spacing.rules,
   },

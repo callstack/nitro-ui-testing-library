@@ -10,6 +10,8 @@ export function setFakeTimersApi(api: FakeTimersApi) {
   fakeTimersApi = api
 }
 
+// External fact: the fake timers of Jest, Vitest and Bun put a `clock` property on `setTimeout`.
+// Jest's legacy fake timers don't.
 export function fakeTimersAreEnabled(): boolean {
   return Object.hasOwn(globalThis.setTimeout, 'clock')
 }
@@ -30,8 +32,10 @@ export async function advanceFakeTimers(ms: number) {
   }
 }
 
-const setImmediateBeforeFakeTimers = globalThis.setImmediate
+// External fact: the fake timers of Jest and Vitest replace the global `setImmediate`, so a later
+// read would get one that never runs by itself.
+const realSetImmediate = globalThis.setImmediate
 
 export function flushMicroTasks(): Promise<void> {
-  return new Promise((resolve) => setImmediateBeforeFakeTimers(resolve))
+  return new Promise((resolve) => realSetImmediate(resolve))
 }

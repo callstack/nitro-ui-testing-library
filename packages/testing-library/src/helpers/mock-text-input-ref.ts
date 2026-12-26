@@ -81,6 +81,7 @@ export class MockTextInputRef {
     return subscribe(this.selectionListeners, listener)
   }
 
+  // External fact: layout never runs under test-renderer, so nothing can call the listener.
   addOnLayoutInvalidatedListener(_listener: () => void) {
     return { remove() {} }
   }

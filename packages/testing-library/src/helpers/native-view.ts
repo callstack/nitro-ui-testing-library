@@ -27,6 +27,8 @@ function createViewTarget(): Record<string, unknown> {
   return view
 }
 
+// External fact: `setGestureRecognizers()` throws for this recognizer on iOS and Android, because
+// it would take scrolling away from the scroll view.
 export function checkAttachableRecognizers(recognizers: unknown[] | undefined): void {
   if (recognizers?.some(isScrollPanRecognizer)) {
     throw new Error("A scroll view's panGestureRecognizer cannot be attached to a view.")

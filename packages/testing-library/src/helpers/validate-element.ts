@@ -16,6 +16,8 @@ function checkScrollViewChild({ type, parent }: ElementValidationInfo) {
   )
 }
 
+// External fact: only iOS throws this error. Android accepts `ScrollViewContent` anywhere, but apps
+// have to work on both.
 function checkScrollViewContentParent({ type, parent }: ElementValidationInfo) {
   if (type !== HOST_SCROLL_VIEW_CONTENT || isScrollView(parent)) return
   const iosMessage = '<ScrollViewContent> must be the direct and only child of <ScrollView>!'

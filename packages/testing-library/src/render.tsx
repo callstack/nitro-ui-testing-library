@@ -90,6 +90,6 @@ export async function render(
     },
   }
 
-  setRenderResult(result)
+  setRenderResult(result, () => isUnmounted)
   return result
 }

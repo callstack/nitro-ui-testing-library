@@ -37,6 +37,13 @@ describe('toBeInTheViewTree', () => {
     expect(text).not.toBeInTheViewTree()
   })
 
+  test('passes for the latest render after an earlier one unmounts', async () => {
+    const { unmount } = await render(<Text>Earlier</Text>)
+    await render(<Text>Latest</Text>)
+    await unmount()
+    expect(screen.getByText('Latest')).toBeInTheViewTree()
+  })
+
   test('explains failures', async () => {
     await render(<Text>Here</Text>)
     expect(failureMessage(() => expect(screen.getByText('Here')).not.toBeInTheViewTree())).toMatch(

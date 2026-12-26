@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { getRenderResult } from '../screen'
+import { getMountedContainer } from '../screen'
 import {
   checkTestInstance,
   hint,
@@ -37,12 +37,4 @@ function getRoot(element: TestInstance): TestInstance {
   let root = element
   while (root.parent) root = root.parent
   return root
-}
-
-function getMountedContainer(): TestInstance | null {
-  try {
-    return getRenderResult()?.container ?? null
-  } catch {
-    return null
-  }
 }

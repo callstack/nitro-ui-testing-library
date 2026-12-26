@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { ErrorWithStack } from '../helpers/errors'
+import { ErrorWithStack, replaceMessageAndStackHeader } from '../helpers/errors'
 import { formatJson } from '../helpers/format'
 import { getRenderResult } from '../screen'
 import { waitForWithStack, type WaitForOptions } from '../wait-for'
@@ -111,9 +111,4 @@ function withRenderedTree(message: string): string {
 function appendElementTree(error: Error): Error {
   replaceMessageAndStackHeader(error, withRenderedTree(error.message))
   return error
-}
-
-function replaceMessageAndStackHeader(error: Error, message: string) {
-  error.stack = error.stack?.replace(error.message, message)
-  error.message = message
 }

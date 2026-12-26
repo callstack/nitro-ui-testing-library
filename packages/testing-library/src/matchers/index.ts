@@ -1,5 +1,3 @@
-// Adapted from React Native Testing Library's matchers. Only the ones NitroUI
-// can support are here: the rest need accessibility props NitroUI doesn't have.
 import { toBeInTheViewTree } from './to-be-in-the-view-tree'
 import { toBeEmptyElement } from './to-be-empty-element'
 import { toContainElement } from './to-contain-element'

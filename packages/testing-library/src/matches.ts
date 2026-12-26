@@ -1,5 +1,3 @@
-// Adapted from React Native Testing Library's `matches`.
-
 export type NormalizerFn = (text: string) => string
 
 export type TextMatch = string | RegExp
@@ -43,7 +41,10 @@ export function matches(
       : normalizedText.toLowerCase().includes(normalizedMatcher.toLowerCase())
   }
 
-  // Reset state for global regexes.
-  matcher.lastIndex = 0
-  return matcher.test(normalizedText)
+  return testFromStart(matcher, normalizedText)
+}
+
+function testFromStart(regex: RegExp, text: string): boolean {
+  regex.lastIndex = 0
+  return regex.test(text)
 }

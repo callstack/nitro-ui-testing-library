@@ -19,8 +19,8 @@ const rootView: DeviceViewController['view'] = withMockNativeFallback(
     get safeAreaInsets() {
       return getDeviceState().safeAreaInsets
     },
-    getFrame: () => getRootFrame(),
-    getFrameInWindow: () => getRootFrame(),
+    getFrame: () => getWindowFrame(),
+    getFrameInWindow: () => getWindowFrame(),
   } satisfies DeviceViewController['view'],
   'ViewController.view',
 )
@@ -40,13 +40,11 @@ export const testViewController: DeviceViewController = withMockNativeFallback(
     addOnKeyboardInsetChangedListener: (listener) => subscribeToDevice('keyboardInset', listener),
     addOnSafeAreaInsetsChangedListener: (listener) => subscribeToDevice('safeAreaInsets', listener),
     addOnSizeChangedListener: (listener) => subscribeToDevice('size', listener),
-    // Hardware keyboard shortcuts aren't simulated yet.
     addOnKeyPressedListener: () => noSubscription,
   } satisfies DeviceViewController,
   'ViewController',
 )
 
-/** The root view fills the window. */
-function getRootFrame() {
+function getWindowFrame() {
   return { x: 0, y: 0, ...getDeviceState().size }
 }

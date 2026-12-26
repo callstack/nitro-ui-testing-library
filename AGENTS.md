@@ -109,9 +109,12 @@ scripts (`build`, `typecheck`, `test`, `test:jest`, `test:vitest`,
   and `website/oxlint.config.ts` the `react` one.
   - Fix a report in the code. When a rule can't fit, disable it on that line
     with a reason: `// oxlint-disable-next-line <rule> -- <reason>`.
-  - Comments aren't allowed, except JSDoc on exports. Put the information in a
-    name, a type, a test or this file. `FILES_WITH_OLD_COMMENTS` lists the
-    files from before the preset: remove files from it, never add any.
+  - `//` comments aren't allowed. Put the information in a name, a type, a test
+    or this file. When none of them can say why the code is as it is, explain it
+    next to the code in a short `/** ... */` comment. Don't describe what the
+    code does, and keep long reasons out of lint directives.
+    `FILES_WITH_OLD_COMMENTS` lists the files from before the preset: remove
+    files from it, never add any.
 - Run tests: `bun run test` runs Jest, then Vitest, then `bun test`. To run one
   runner, use `bun run test:jest`, `bun run test:vitest` or `bun run test:bun`.
   Plain `bun test` works only in a package's directory, where its
@@ -218,7 +221,14 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   (`helpers/gestures.ts`), and `Appearance` and `Keyboard`, backed by the
   simulated device (`helpers/fake-device-hybrids.ts`). Keep the fakes in sync
   with their specs in `nitro-ui-renderer/src/specs/` when raising the NitroUI
-  version. These modules load before NitroUI, so they must not import it.
+  version. These modules load before NitroUI, so they must not import it
+  (types are fine), and each setup entry imports `native-globals` first. The
+  fake recognizers are exported as `Fake*`, so library code can't mix them up
+  with NitroUI's, but keep NitroUI's class names, which snapshots print.
+- `nitro-core` reads `NitroModulesProxy` when it's imported: it throws without
+  one, and warns when the proxy's version isn't its own. `nitroLayout` is only
+  used for constant lookups at import, since layout never runs under test.
+  `__DEV__` is set because NitroUI's bundler defines it in app builds.
 - Each runner's entry mocks `nitro-ui-runtime`, which would replace console and
   timers with Hermes bindings.
 - `nitro-core` and `nitro-ui-runtime` aren't our dependencies, so strict installs
@@ -276,12 +286,15 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
 
 ## Queries, matchers and `waitFor`
 
+- `act`, `matches`, `makeQueries`, `waitFor` and the matchers are adapted from
+  React Native Testing Library, and `waitFor` also from DOM Testing Library.
 - Queries follow React Native Testing Library v14 (`src/queries/`): `*ByText`,
   `*ByPlaceholderText` and `*ByDisplayValue`, each in `getBy`, `getAllBy`,
   `queryBy`, `queryAllBy`, `findBy` and `findAllBy` variants, built by
   `makeQueries`. `*ByRole`, `*ByLabelText`, `*ByHintText` and `*ByTestId` need
   accessibility props or a test ID, which NitroUI doesn't have yet. NitroUI
-  also has no way to hide views, so there's no `includeHiddenElements` option.
+  also has no way to hide views, so there's no `includeHiddenElements` option. Its
+  `Text` takes only string children, so text queries don't handle nested text.
 - `waitFor` (`src/wait-for.ts`) is modeled on DOM Testing Library's: it polls
   with real timers, or advances fake timers inside `act()` when they're on.
   Fake timers are detected the same way on every runner (`setTimeout.clock`).
@@ -300,7 +313,8 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Bun share, and write the first message line by hand, because
   `utils.matcherHint` differs between runners. `register()` adds them to
   `expect`: the Vitest and Bun setup entries pass their `expect`, and on Jest
-  the `index.ts` import finds the global one.
+  the `index.ts` import finds the global one. Jest installs `afterEach` after
+  `setupFiles` run, so its automatic cleanup is registered there too.
 - Matcher types: `matchers/types.ts` extends Jest's global `jest.Matchers`
   (imported by `index.ts`). `vitest-types.ts` and `bun-types.ts` extend
   `vitest` and `bun:test`, and are imported only by their setup entries, so

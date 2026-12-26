@@ -1,6 +1,3 @@
-// Decides which recognizers a touch runs, following the rules NitroUI applies
-// on a device: UIKit's on iOS, and the `TouchArbiter` that copies them on
-// Android.
 import type { TestInstance } from 'test-renderer'
 
 import { act } from '../act'
@@ -69,8 +66,7 @@ export type Participant = {
 
 type RelationAnswers = { together?: boolean; waits?: boolean }
 
-/** A handler call, with the state the recognizer had when it was queued. */
-type Notification = { participant: Participant; state: number }
+type Notification = { participant: Participant; stateWhenQueued: number }
 
 const STATE_BY_PHASE: Record<Phase, number> = {
   possible: GestureState.Possible,
@@ -98,9 +94,11 @@ const STATE_BY_PHASE: Record<Phase, number> = {
  *   recognizer tries again whenever another one fails.
  * - When one recognizes, the undecided ones that can't run with it fail. Two
  *   run together when either one's `shouldRecognizeSimultaneouslyWith`
- *   returns `true`.
+ *   returns `true`. A tap never fails a tap that needs more taps, like UIKit.
  * - A requires B to fail when A's `shouldRequireFailureOf(B)` or B's
  *   `shouldBeRequiredToFailBy(A)` returns `true`.
+ * - Each relation is asked once per pair in a touch, like on Android.
+ * - Recognizers that wait for each other never begin.
  *
  * `notify` calls a recognizer's handler, its state set to the one it had
  * when the handler was queued.
@@ -117,37 +115,11 @@ export async function runTouch(
 
   for (const participant of participants) participant.recognizer.numberOfTouches = 1
   try {
-    // Touch down.
-    for (const participant of participants) {
-      if (participant.role === 'press' && participant.phase === 'possible') attempt(participant)
-    }
-
+    touchDown()
     await runNotifications()
-
-    // Touch up. A recognizer that a handler turned off, disposed or unmounted
-    // during the touch is cancelled before the others decide.
-    cancelChanged()
-
-    for (const participant of participants) liftFinger(participant)
-
-    // Presses that began after their turn in the loop, once the recognizers
-    // they waited for failed.
-    endPresses()
+    touchUp()
     await runNotifications()
-
-    // The double-tap timeout passes. Touch-up handlers can have changed the
-    // recognizers that are still waiting.
-    cancelChanged()
-    for (const participant of participants) {
-      if (participant.role === 'fails-later' && isUndecided(participant)) fail(participant)
-    }
-
-    // Recognizers still waiting wait for each other, so none ever begins.
-    for (const participant of participants) {
-      if (isUndecided(participant)) setPhase(participant, 'failed')
-    }
-
-    endPresses()
+    passDoubleTapTimeout()
     await runNotifications()
   } finally {
     for (const { recognizer } of participants) {
@@ -156,9 +128,37 @@ export async function runTouch(
     }
   }
 
-  function cancelChanged() {
+  function touchDown() {
     for (const participant of participants) {
-      if (!isCancelled(participant)) continue
+      if (participant.role === 'press' && participant.phase === 'possible') attempt(participant)
+    }
+  }
+
+  function touchUp() {
+    cancelChangedByHandlers()
+    for (const participant of participants) liftFinger(participant)
+    endPressesThatBeganLate()
+  }
+
+  function passDoubleTapTimeout() {
+    cancelChangedByHandlers()
+    for (const participant of participants) {
+      if (participant.role === 'fails-later' && isUndecided(participant)) fail(participant)
+    }
+
+    failWaitingForEachOther()
+    endPressesThatBeganLate()
+  }
+
+  function failWaitingForEachOther() {
+    for (const participant of participants) {
+      if (isUndecided(participant)) setPhase(participant, 'failed')
+    }
+  }
+
+  function cancelChangedByHandlers() {
+    for (const participant of participants) {
+      if (!isDisabledOrDetached(participant)) continue
       if (participant.phase === 'began' && isMounted(participant.host)) {
         setPhase(participant, 'cancelled')
         queue(participant)
@@ -183,7 +183,7 @@ export async function runTouch(
     }
   }
 
-  function endPresses() {
+  function endPressesThatBeganLate() {
     for (const participant of participants) {
       if (participant.role === 'press' && participant.phase === 'began') {
         setPhase(participant, 'ended')
@@ -193,10 +193,9 @@ export async function runTouch(
   }
 
   function queue(participant: Participant) {
-    notifications.push({ participant, state: participant.recognizer.state })
+    notifications.push({ participant, stateWhenQueued: participant.recognizer.state })
   }
 
-  /** A recognizer is ready to leave `possible`. */
   function attempt(participant: Participant) {
     const decision = decide(participant)
     if (decision === 'wait') {
@@ -218,13 +217,14 @@ export async function runTouch(
 
     setPhase(participant, participant.role === 'press' ? 'began' : 'ended')
     queue(participant)
-    recognized(participant)
+    failPreventedBy(participant)
   }
 
   function decide(candidate: Participant): 'begin' | 'wait' | 'fail' {
     let waits = false
     for (const other of participants) {
-      if (other === candidate || isFinished(other) || !other.recognizer.isEnabled) continue
+      if (other === candidate || hasFailedOrCancelled(other) || !other.recognizer.isEnabled)
+        continue
       if (requiresFailure(candidate, other)) {
         if (isUndecided(other)) waits = true
         else return 'fail'
@@ -236,8 +236,7 @@ export async function runTouch(
     return waits ? 'wait' : 'begin'
   }
 
-  /** Fails the undecided recognizers that can't run with `winner`. */
-  function recognized(winner: Participant) {
+  function failPreventedBy(winner: Participant) {
     const prevented = participants.filter((other) => {
       if (other === winner || !isUndecided(other)) return false
       const waits = requiresFailure(other, winner)
@@ -279,7 +278,6 @@ export async function runTouch(
     return answers.waits
   }
 
-  /** Each relation is asked once per pair in a touch, like on Android. */
   function relationAnswers(a: TouchRecognizer, b: TouchRecognizer): RelationAnswers {
     let forA = relations.get(a)
     if (forA === undefined) relations.set(a, (forA = new Map<TouchRecognizer, RelationAnswers>()))
@@ -289,14 +287,16 @@ export async function runTouch(
   }
 
   async function runNotifications() {
-    for (const { participant, state } of notifications.splice(0)) {
+    for (const { participant, stateWhenQueued } of notifications.splice(0)) {
       if (!participant.notifies) continue
       const { recognizer, view } = participant
-      recognizer.state = state
+      recognizer.state = stateWhenQueued
       try {
-        // Native code ignores what handlers return. Passing a returned promise
-        // to `act()` would wait for it, deadlocking when it settles only after
-        // the gesture, e.g. an async submit the test resolves later.
+        /**
+         * Native code ignores what handlers return. Passing a returned promise
+         * to `act()` would wait for it, deadlocking when it settles only after
+         * the gesture, e.g. an async submit the test resolves later.
+         */
         await act(() => {
           notify(recognizer, view)
         })
@@ -373,18 +373,16 @@ function setPhase(participant: Participant, phase: Phase) {
 }
 
 /**
- * A recognizer that handlers disabled or disposed during the touch, or whose
- * view they unmounted. A device cancels it: a detached view's gestures are
- * cancelled, and `dispose()` detaches a recognizer.
+ * A device cancels these: a detached view's gestures are cancelled, and
+ * `dispose()` detaches a recognizer.
  */
-function isCancelled(participant: Participant): boolean {
+function isDisabledOrDetached(participant: Participant): boolean {
   const { phase, recognizer, host } = participant
-  if (isFinished(participant) || phase === 'ended') return false
+  if (hasFailedOrCancelled(participant) || phase === 'ended') return false
   return !recognizer.isEnabled || recognizer.testOnly_isDisposed === true || !isMounted(host)
 }
 
-/** A recognizer that failed or was cancelled, so it takes no more part. */
-function isFinished(participant: Participant): boolean {
+function hasFailedOrCancelled(participant: Participant): boolean {
   return participant.phase === 'failed' || participant.phase === 'cancelled'
 }
 
@@ -392,7 +390,6 @@ function isUndecided(participant: Participant): boolean {
   return participant.phase === 'possible' || participant.phase === 'waiting'
 }
 
-/** Like UIKit, a tap doesn't fail a tap that needs more taps. */
 function canPrevent(winner: Participant, other: Participant): boolean {
   const winnerTap = winner.recognizer
   const otherTap = other.recognizer

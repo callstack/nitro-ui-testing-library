@@ -10,5 +10,8 @@ export default defineConfig({
   overrides: [
     { files: ['theme/PackageManagerTabs.tsx'], rules: { 'no-excuses/no-comments': 'off' } },
   ],
-  rules: spacing.rules,
+  rules: {
+    'no-excuses/no-comments': ['error', { jsdoc: 'all' }],
+    ...spacing.rules,
+  },
 })

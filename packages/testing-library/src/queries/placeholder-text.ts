@@ -6,7 +6,6 @@ import { makeQueries, type QueryAllByQuery } from './make-queries'
 
 export type ByPlaceholderTextOptions = TextMatchOptions
 
-/** Finds host `TextInput` elements whose `placeholder` matches. */
 function queryAllByPlaceholderText(
   container: TestInstance,
 ): QueryAllByQuery<TextMatch, ByPlaceholderTextOptions> {

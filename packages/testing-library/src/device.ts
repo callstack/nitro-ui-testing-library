@@ -22,6 +22,17 @@ export type DeviceOptions = {
   size?: Size
 }
 
+export type Device = {
+  /** Shows the keyboard at `inset` points above the safe area, or hides it with 0. */
+  setKeyboardInset: (inset: number) => Promise<void>
+  /** Sets the safe-area insets. Unset edges are 0, e.g. `{}` for a device with none. */
+  setSafeAreaInsets: (insets: Partial<EdgeInsets>) => Promise<void>
+  /** Sets the system color scheme. An app override from `Appearance.setColorScheme()` still wins. */
+  setColorScheme: (colorScheme: ColorSchemeName) => Promise<void>
+  /** Resizes the window, e.g. for rotation or split view. */
+  setSize: (size: Size) => Promise<void>
+}
+
 /**
  * Simulates changes around the app: the keyboard, safe areas, the system color
  * scheme and the window size. Each setter updates what NitroUI reports
@@ -30,19 +41,11 @@ export type DeviceOptions = {
  *
  * The device resets to its defaults after each test.
  */
-export const device = {
-  /** Shows the keyboard at `inset` points above the safe area, or hides it with 0. */
-  setKeyboardInset: async (inset: number) => change({ keyboardInset: checkPoints('inset', inset) }),
-
-  /** Sets the safe-area insets. Unset edges are 0, e.g. `{}` for a device with none. */
-  setSafeAreaInsets: async (insets: Partial<EdgeInsets>) =>
-    change({ safeAreaInsets: toInsets(insets) }),
-
-  /** Sets the system color scheme. An app override from `Appearance.setColorScheme()` still wins. */
-  setColorScheme: async (colorScheme: ColorSchemeName) => change({ colorScheme }),
-
-  /** Resizes the window, e.g. for rotation or split view. */
-  setSize: async (size: Size) => change({ size: toSize(size) }),
+export const device: Device = {
+  setKeyboardInset: async (inset) => change({ keyboardInset: checkPoints('inset', inset) }),
+  setSafeAreaInsets: async (insets) => change({ safeAreaInsets: toInsets(insets) }),
+  setColorScheme: async (colorScheme) => change({ colorScheme }),
+  setSize: async (size) => change({ size: toSize(size) }),
 }
 
 /** Applies `render()`'s `device` option before the first render. */

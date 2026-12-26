@@ -52,14 +52,12 @@ function getTextInput(element: TestInstance): MockTextInputRef {
   return input
 }
 
-/** Splits text into keys: characters (whole emoji included) and special keys. */
 function splitKeys(text: string): string[] {
   return text
     .split(SPECIAL_KEYS)
     .flatMap((part) => (SPECIAL_KEYS.test(part) ? [part] : Array.from(part)))
 }
 
-/** The edit `key` makes at the current selection, or `null` if it changes nothing. */
 function getEdit(input: MockTextInputRef, key: string): Edit | null {
   const { text } = input
   const selection = input.selectedTextRange ?? { start: text.length, end: text.length }
@@ -69,17 +67,17 @@ function getEdit(input: MockTextInputRef, key: string): Edit | null {
   if (key === '{Backspace}') {
     if (start === end) {
       if (start === 0) return null
-      // Delete a whole surrogate pair, e.g. an emoji.
-      const isLowSurrogate = /[\uDC00-\uDFFF]/.test(text.charAt(start - 1))
-      start -= isLowSurrogate && start > 1 ? 2 : 1
+      const isEndOfSurrogatePair = start > 1 && /[\uDC00-\uDFFF]/.test(text.charAt(start - 1))
+      start -= isEndOfSurrogatePair ? 2 : 1
     }
 
     return { proposedText: text.slice(0, start) + text.slice(end), caret: start }
   }
 
   const inserted = key === '{Enter}' ? '\n' : key
-  // Single-line inputs don't take newlines, and NitroUI has no submit event.
-  if (inserted === '\n' && !input.multiline) return null
+  /** NitroUI has no submit event, so Enter does nothing here. */
+  const isNewlineInSingleLineInput = inserted === '\n' && !input.multiline
+  if (isNewlineInSingleLineInput) return null
 
   return {
     proposedText: text.slice(0, start) + inserted + text.slice(end),

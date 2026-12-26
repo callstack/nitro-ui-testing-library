@@ -3,8 +3,7 @@ import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
 import { createScrollEvents } from './scroll-events'
 
-/** Each `ScrollView`'s own `panGestureRecognizer`, which no other view can take. */
-const scrollPanRecognizers = new WeakSet()
+const recognizersOwnedByScrollViews = new WeakSet()
 
 /**
  * A stand-in for a native view with shared gesture handling.
@@ -25,7 +24,7 @@ export function createMockViewRef(type: string): object {
  */
 export function createMockScrollViewRef(): object {
   const panGestureRecognizer = new FakePanGestureRecognizer()
-  scrollPanRecognizers.add(panGestureRecognizer)
+  recognizersOwnedByScrollViews.add(panGestureRecognizer)
   const view = Object.assign(createViewTarget(), createScrollEvents(), { panGestureRecognizer })
   return withMockNativeFallback(view, `View(${HOST_SCROLL_VIEW})`)
 }
@@ -55,7 +54,9 @@ export function checkAttachableRecognizers(recognizers: unknown[] | undefined): 
 
 function isScrollPanRecognizer(recognizer: unknown): boolean {
   return (
-    typeof recognizer === 'object' && recognizer !== null && scrollPanRecognizers.has(recognizer)
+    typeof recognizer === 'object' &&
+    recognizer !== null &&
+    recognizersOwnedByScrollViews.has(recognizer)
   )
 }
 

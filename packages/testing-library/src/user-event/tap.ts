@@ -42,13 +42,12 @@ function roleInTap(recognizer: TouchRecognizer): TouchRole {
     return recognizer.numberOfTapsRequired > 1 ? 'fails-later' : 'fails-on-up'
   }
 
-  // A quick tap begins and ends a long press that needs no hold.
-  const isPress =
+  const isPressWithoutHold =
     recognizer instanceof FakeLongPressGestureRecognizer &&
     recognizer.minimumPressDuration === 0 &&
     recognizer.numberOfTapsRequired === 0 &&
     recognizer.numberOfTouchesRequired === 1
-  return isPress ? 'press' : 'fails-on-up'
+  return isPressWithoutHold ? 'press' : 'fails-on-up'
 }
 
 function checkHostElement(element: TestInstance) {

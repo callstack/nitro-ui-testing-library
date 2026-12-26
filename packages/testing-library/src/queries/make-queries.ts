@@ -1,9 +1,8 @@
-// Adapted from React Native Testing Library's `makeQueries`.
 import type { TestInstance } from 'test-renderer'
 
-import { ErrorWithStack } from '../helpers/errors'
+import { ErrorWithStack, replaceMessageAndStackHeader } from '../helpers/errors'
 import { formatJson } from '../helpers/format'
-import { getRenderResult } from '../screen'
+import { getScreen } from '../screen'
 import { waitForWithStack, type WaitForOptions } from '../wait-for'
 
 export type GetByQuery<Arg, Options> = (arg: Arg, options?: Options) => TestInstance
@@ -34,7 +33,8 @@ export type UnboundQueries<Arg, Options> = {
 
 /**
  * Builds every query variant from one `queryAll` implementation, in the spirit
- * of Testing Library's `buildQueries`.
+ * of Testing Library's `buildQueries`. `findBy*` retries without printing the
+ * element tree, then appends it once on timeout.
  */
 export function makeQueries<Arg, Options>(
   queryAllBy: Bind<QueryAllByQuery<Arg, Options>>,
@@ -49,7 +49,7 @@ export function makeQueries<Arg, Options>(
       const results = queryAllBy(container)(arg, options)
       if (results.length === 0) {
         const message = getMissingError(arg)
-        throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getAllFn)
+        throw new ErrorWithStack(printElementTree ? withRenderedTree(message) : message, getAllFn)
       }
 
       return results
@@ -59,7 +59,7 @@ export function makeQueries<Arg, Options>(
     function queryFn(arg, options) {
       const results = queryAllBy(container)(arg, options)
       if (results.length > 1) {
-        throw new ErrorWithStack(withElementTree(getMultipleError(arg)), queryFn)
+        throw new ErrorWithStack(withRenderedTree(getMultipleError(arg)), queryFn)
       }
 
       return results[0] ?? null
@@ -75,13 +75,12 @@ export function makeQueries<Arg, Options>(
       const [result] = results
       if (result === undefined) {
         const message = getMissingError(arg)
-        throw new ErrorWithStack(printElementTree ? withElementTree(message) : message, getFn)
+        throw new ErrorWithStack(printElementTree ? withRenderedTree(message) : message, getFn)
       }
 
       return result
     }
 
-  // `findBy*` retries without the tree, then appends it once on timeout.
   const findAllBy = (container: TestInstance): FindAllByQuery<Arg, Options> =>
     function findAllFn(arg, options, { onTimeout = appendElementTree, ...waitForOptions } = {}) {
       const stackTraceError = new ErrorWithStack('STACK_TRACE_ERROR', findAllFn)
@@ -104,16 +103,12 @@ export function makeQueries<Arg, Options>(
   return { getBy, getAllBy, queryBy, queryAllBy, findBy, findAllBy }
 }
 
-/** Appends the rendered screen, so a failed query shows what was there. */
-function withElementTree(message: string): string {
-  const json = getRenderResult()?.toJSON()
+function withRenderedTree(message: string): string {
+  const json = getScreen()?.toJSON()
   return json == null ? message : `${message}\n\n${formatJson(json)}`
 }
 
 function appendElementTree(error: Error): Error {
-  const message = error.message
-  error.message = withElementTree(message)
-  // Jest prints the stack, which starts with the message.
-  error.stack = error.stack?.replace(message, error.message)
+  replaceMessageAndStackHeader(error, withRenderedTree(error.message))
   return error
 }

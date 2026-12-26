@@ -1,7 +1,7 @@
 // Checks that the setup entries let NitroUI load on every runner.
-import { TapGestureRecognizer } from 'nitro-ui-renderer'
+import { GestureRecognizerState, TapGestureRecognizer } from 'nitro-ui-renderer'
 
-import { FakeTapGestureRecognizer } from '../helpers/gestures'
+import { FakeTapGestureRecognizer, GestureState } from '../helpers/gestures'
 import { createNativeStub } from '../helpers/native-stub'
 import { nitroUIRuntimePath } from '../setup/nitro-packages'
 
@@ -21,6 +21,10 @@ test('gesture recognizers keep the handlers apps assign', () => {
   expect(tap.isEnabled).toBe(true)
   expect(tap.numberOfTapsRequired).toBe(1)
   expect(tap.onTap).toBe(onTap)
+})
+
+test("gesture states match NitroUI's", () => {
+  expect(GestureRecognizerState).toMatchObject(GestureState)
 })
 
 test('native stubs accept any chain of calls', () => {

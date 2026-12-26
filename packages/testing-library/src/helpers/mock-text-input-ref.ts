@@ -14,7 +14,6 @@ export type TextInputEdit = { text: string; proposedText: string }
 
 type Listener<T> = (value: T) => void
 
-// Like on a device, only one input has focus at a time.
 let focusedInput: MockTextInputRef | undefined
 
 /**
@@ -73,8 +72,8 @@ export class MockTextInputRef {
       focusedInput?.blur()
       focusedInput = this
       this.isFocused = true
-      // Native inputs place the caret at the end when they gain focus.
-      this.testOnly_select({ start: this.text.length, end: this.text.length })
+      const caretAtEnd = { start: this.text.length, end: this.text.length }
+      this.testOnly_select(caretAtEnd)
     }
 
     return true
@@ -94,8 +93,8 @@ export class MockTextInputRef {
     return subscribe(this.selectionListeners, listener)
   }
 
+  /** Never calls the listener: layout never runs under test-renderer. */
   addOnLayoutInvalidatedListener(_listener: () => void) {
-    // Layout never runs under test-renderer.
     return { remove() {} }
   }
 
@@ -111,8 +110,9 @@ export class MockTextInputRef {
     if (accepted === this.text) return false
 
     this.text = accepted
-    // A transformed edit has no obvious caret position; put it at the end.
-    const offset = accepted === proposedText ? caret : accepted.length
+    const endOfText = accepted.length
+    const wasTransformed = accepted !== proposedText
+    const offset = wasTransformed ? endOfText : caret
     this.selectedTextRange = { start: offset, end: offset }
     this.emit(this.textListeners)
     this.emit(this.selectionListeners)

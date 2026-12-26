@@ -1,6 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
-import { getRenderResult } from '../screen'
+import { getScreen } from '../screen'
 import {
   checkTestInstance,
   hint,
@@ -20,8 +20,9 @@ export function toBeInTheViewTree(
 ): MatcherResult {
   if (element !== null || !this.isNot) checkTestInstance(this, 'toBeInTheViewTree', element)
 
-  const container = getScreenContainer()
-  const pass = element != null && container != null && getRoot(element) === container
+  const screen = getScreen()
+  const pass =
+    element != null && screen?.isDetached === false && getRoot(element) === screen.container
 
   return {
     pass,
@@ -37,13 +38,4 @@ function getRoot(element: TestInstance): TestInstance {
   let root = element
   while (root.parent) root = root.parent
   return root
-}
-
-/** The latest render's container, or `null` if it was unmounted. */
-function getScreenContainer(): TestInstance | null {
-  try {
-    return getRenderResult()?.container ?? null
-  } catch {
-    return null
-  }
 }

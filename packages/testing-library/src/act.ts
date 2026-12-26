@@ -1,4 +1,3 @@
-// Adapted from React Native Testing Library's `act`.
 import * as React from 'react'
 
 declare global {

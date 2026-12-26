@@ -1,11 +1,3 @@
-// Plain JS stand-ins for NitroUI's native gesture recognizers. Unlike native
-// stubs, they keep the properties apps assign (`onTap`, `isEnabled`, ...), so
-// events can find and call the handlers. They also keep the gesture relations
-// (`shouldRecognizeSimultaneouslyWith`, ...), which `tap` asks
-// (`user-event/touch-arbiter.ts`).
-
-// Mirrors `GestureRecognizerState` in nitro-ui-renderer. Kept local so this
-// module loads before NitroUI does.
 export const GestureState = {
   Possible: 0,
   Began: 1,
@@ -70,19 +62,19 @@ class PanGestureRecognizer extends GestureRecognizer {
   shouldRequireFailureOf?: Relation<PanGestureRecognizer>
   shouldBeRequiredToFailBy?: Relation<PanGestureRecognizer>
 
-  // Nothing simulates pans yet, so the finger never moves.
   translation(_inParent?: unknown): Point {
-    return { x: 0, y: 0 }
+    return noMovement()
   }
 
   velocity(_inParent?: unknown): Point {
-    return { x: 0, y: 0 }
+    return noMovement()
   }
 }
 
-// Exported under `Fake*` names so library code can't mix them up with the real
-// NitroUI types. The class names themselves match NitroUI, which is what
-// snapshots print.
+function noMovement(): Point {
+  return { x: 0, y: 0 }
+}
+
 export {
   GestureRecognizer as FakeGestureRecognizer,
   LongPressGestureRecognizer as FakeLongPressGestureRecognizer,

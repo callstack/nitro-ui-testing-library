@@ -95,6 +95,22 @@ describe('with fake timers', () => {
     )
   })
 
+  test('times out while the app keeps scheduling timers', async () => {
+    await render(<Text>Loading</Text>)
+    let timesRescheduled = 0
+    const reschedule = () => {
+      timesRescheduled++
+      timer = setTimeout(reschedule, 0)
+    }
+    let timer = setTimeout(reschedule, 0)
+
+    await expect(waitFor(() => screen.getByText('Never'), { timeout: 200 })).rejects.toThrow(
+      'Unable to find an element with text: Never',
+    )
+    clearTimeout(timer)
+    expect(timesRescheduled).toBeGreaterThan(1)
+  })
+
   test('waitFor advances fake timers', async () => {
     let fired = false
     setTimeout(() => {

@@ -1,6 +1,6 @@
 import { resetDevice } from './helpers/device-state'
 import { clearFocusedTextInput } from './helpers/mock-text-input-ref'
-import { clearRenderResult } from './screen'
+import { clearScreen } from './screen'
 
 type CleanupFn = () => Promise<void> | void
 
@@ -11,7 +11,7 @@ const cleanupQueue = new Set<CleanupFn>()
  * device. Runs after each test automatically.
  */
 export async function cleanup() {
-  clearRenderResult()
+  clearScreen()
   for (const fn of cleanupQueue) {
     await fn()
   }

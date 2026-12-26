@@ -1,5 +1,3 @@
-// Adapted from React Native Testing Library's and DOM Testing Library's
-// `waitFor`.
 import { act, getIsReactActEnvironment, setReactActEnvironment } from './act'
 import { addToCleanupQueue, removeFromCleanupQueue } from './cleanup'
 import { copyStackTrace, ErrorWithStack } from './helpers/errors'
@@ -22,29 +20,33 @@ type InternalOptions = WaitForOptions & { stackTraceError: Error }
 /**
  * Retries `expectation` until it stops throwing, or until `timeout`. Resolves
  * with its result. Works with real timers and with Jest, Vitest or Bun fake
- * timers: with fake timers, it advances them by `interval` between attempts.
+ * timers: with fake timers, it advances them by `interval` between attempts,
+ * so timers that keep scheduling new ones can't stop it from timing out.
  */
 export function waitFor<T>(
   expectation: () => T | Promise<T>,
   options?: WaitForOptions,
 ): Promise<T> {
-  // A useful stack trace has to be captured before anything async happens.
   const stackTraceError = new ErrorWithStack('STACK_TRACE_ERROR', waitFor)
   return waitForWithStack(expectation, { ...options, stackTraceError })
 }
 
-/** `waitFor` with a caller-supplied stack trace, for `findBy*` queries. */
+/**
+ * `waitFor` with a caller-supplied stack trace, for `findBy*` queries: a useful
+ * one has to be captured before anything async happens.
+ *
+ * It turns React's act environment off, since updates that happen while waiting
+ * come from timers or promises, not from the test, and flushes the updates the
+ * last attempt triggered before turning it back on.
+ */
 export async function waitForWithStack<T>(
   expectation: () => T | Promise<T>,
   options: InternalOptions,
 ): Promise<T> {
-  // Updates that happen while waiting come from timers or promises, not from
-  // the test, so React shouldn't warn about them missing `act()`.
   const previousActEnvironment = getIsReactActEnvironment()
   setReactActEnvironment(false)
   try {
     const result = await waitForInternal(expectation, options)
-    // Let updates triggered by the last attempt settle before `act` returns.
     await flushMicroTasks()
     return result
   } finally {
@@ -66,7 +68,7 @@ function waitForInternal<T>(
   }
 
   return new Promise<T>((resolve, reject) => {
-    let lastError: unknown
+    let latestErrorForTimeout: unknown
     let finished = false
     let pending = false
     let timeoutId: ReturnType<typeof setTimeout> | undefined
@@ -98,8 +100,10 @@ function waitForInternal<T>(
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
-        // Advance by one interval rather than to the next timer, so recursive
-        // timers in app code can't keep this loop from reaching the timeout.
+        /**
+         * Not to the next timer: recursive timers in app code could then keep
+         * this loop from reaching the timeout.
+         */
         await act(() => advanceFakeTimers(interval))
         check()
         await flushMicroTasks()
@@ -130,15 +134,14 @@ function waitForInternal<T>(
             },
             (error: unknown) => {
               pending = false
-              lastError = error
+              latestErrorForTimeout = error
             },
           )
         } else {
           finish({ result })
         }
       } catch (error) {
-        // Try again on the next interval; report this error on timeout.
-        lastError = error
+        latestErrorForTimeout = error
       }
     }
 
@@ -149,11 +152,7 @@ function waitForInternal<T>(
     }
 
     function handleTimeout() {
-      const error =
-        lastError instanceof Error
-          ? lastError
-          : // oxlint-disable-next-line typescript/no-base-to-string -- the best that's left of a thrown value that isn't an error
-            new Error(lastError == null ? 'Timed out in waitFor.' : String(lastError))
+      const error = toError(latestErrorForTimeout ?? 'Timed out in waitFor.')
       copyStackTrace(error, stackTraceError)
 
       let rejection: unknown = error
@@ -185,4 +184,8 @@ function waitForInternal<T>(
 function isPromise<T>(value: T | Promise<T>): value is Promise<T> {
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- reads `then` like `await` does
   return typeof (value as { then?: unknown } | null)?.then === 'function'
+}
+
+function toError(thrown: unknown): Error {
+  return thrown instanceof Error ? thrown : new Error(String(thrown))
 }

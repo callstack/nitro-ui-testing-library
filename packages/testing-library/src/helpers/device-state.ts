@@ -1,7 +1,3 @@
-// The simulated device's state: what `device` changes and the fake view
-// controller, `Appearance` and `Keyboard` report. Loaded before NitroUI (by
-// the fake hybrid classes), so it must not import it.
-
 export type ColorSchemeName = 'light' | 'dark'
 export type ColorSchemeOverride = ColorSchemeName | 'auto'
 export type EdgeInsets = { top: number; right: number; bottom: number; left: number }
@@ -20,18 +16,14 @@ export type DeviceState = {
 type Subscription = { remove(): void }
 type Listeners = { [Key in keyof DeviceState]: Set<(value: DeviceState[Key]) => void> }
 
-/**
- * A portrait iPhone 17 (402 × 874 points), with its Dynamic Island and home indicator
- * insets, no keyboard and a light system theme.
- */
-const DEFAULT_STATE: DeviceState = {
+const PORTRAIT_IPHONE_17: DeviceState = {
   keyboardInset: 0,
   safeAreaInsets: { top: 62, right: 0, bottom: 34, left: 0 },
   size: { width: 402, height: 874 },
   colorScheme: 'light',
 }
 
-let state: DeviceState = { ...DEFAULT_STATE }
+let state: DeviceState = { ...PORTRAIT_IPHONE_17 }
 let colorSchemeOverride: ColorSchemeOverride = 'auto'
 
 const listeners: Listeners = {
@@ -92,7 +84,7 @@ export function subscribeToDevice<Key extends keyof DeviceState>(
 
 /** Restores the defaults without notifying anyone, between tests. */
 export function resetDevice() {
-  state = { ...DEFAULT_STATE }
+  state = { ...PORTRAIT_IPHONE_17 }
   colorSchemeOverride = 'auto'
 }
 

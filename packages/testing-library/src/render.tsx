@@ -8,8 +8,8 @@ import { TEXT_COMPONENT_TYPES } from './helpers/host-components'
 import { createRefValue } from './helpers/ref-values'
 import { RootProviders } from './helpers/root-providers'
 import { validateElement } from './helpers/validate-element'
-import { setRenderResult } from './screen'
-import { within } from './within'
+import { setScreen } from './screen'
+import { type BoundQueries, within } from './within'
 
 export type RenderOptions = {
   /** Renders around the element, e.g. for context providers. */
@@ -18,7 +18,19 @@ export type RenderOptions = {
   device?: DeviceOptions
 }
 
-export type RenderResult = Awaited<ReturnType<typeof render>>
+export type RenderResult = BoundQueries & {
+  rerender: (element: ReactElement) => Promise<void>
+  unmount: () => Promise<void>
+  /**
+   * Returns the rendered tree as JSON, for snapshots. A single root element is
+   * returned on its own; multiple root elements stay wrapped in a fragment.
+   */
+  toJSON: () => JsonElement | null
+  /** The renderer's root container. Its `type` is an empty string. */
+  readonly container: TestInstance
+  /** The first rendered host element. */
+  readonly root: TestInstance | null
+}
 
 /**
  * Renders a NitroUI element with test-renderer instead of native views. The
@@ -27,7 +39,7 @@ export type RenderResult = Awaited<ReturnType<typeof render>>
 export async function render(
   element: ReactElement,
   { wrapper: Wrapper, device }: RenderOptions = {},
-) {
+): Promise<RenderResult> {
   if (device) await applyDeviceOptions(device)
   const renderer = createRoot({
     textComponentTypes: TEXT_COMPONENT_TYPES,
@@ -52,10 +64,6 @@ export async function render(
     await act(() => renderer.unmount())
   }
 
-  /**
-   * Returns the rendered tree as JSON, for snapshots. A single root element is
-   * returned on its own; multiple root elements stay wrapped in a fragment.
-   */
   const toJSON = (): JsonElement | null => {
     if (isUnmounted) return null
     const json = renderer.container.toJSON()
@@ -73,17 +81,18 @@ export async function render(
     rerender,
     unmount,
     toJSON,
-    /** The renderer's root container. Its `type` is an empty string. */
+    get isDetached(): boolean {
+      return isUnmounted
+    },
     get container(): TestInstance {
       return renderer.container
     },
-    /** The first rendered host element. */
     get root(): TestInstance | null {
       const first = renderer.container.children[0]
       return typeof first === 'string' ? null : (first ?? null)
     },
   }
 
-  setRenderResult(result)
+  setScreen(result)
   return result
 }

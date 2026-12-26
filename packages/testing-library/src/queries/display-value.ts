@@ -7,10 +7,6 @@ import { makeQueries, type QueryAllByQuery } from './make-queries'
 
 export type ByDisplayValueOptions = TextMatchOptions
 
-/**
- * Finds host `TextInput` elements whose current text matches: `defaultValue`,
- * plus any edits made through the input's ref.
- */
 function queryAllByDisplayValue(
   container: TestInstance,
 ): QueryAllByQuery<TextMatch, ByDisplayValueOptions> {

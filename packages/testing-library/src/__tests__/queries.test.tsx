@@ -32,6 +32,16 @@ describe('*ByText', () => {
     expect(screen.getByText('Mathematician').type).toBe('Text')
   })
 
+  test('matches every element with a global regex', async () => {
+    await render(
+      <View>
+        <Text>Save</Text>
+        <Text>Save</Text>
+      </View>,
+    )
+    expect(screen.getAllByText(/save/gi)).toHaveLength(2)
+  })
+
   test('supports regex and non-exact matching', async () => {
     await render(<Profile />)
     expect(screen.getAllByText(/^Note \d$/)).toHaveLength(2)

@@ -1,8 +1,3 @@
-// Fake timer support for `waitFor`, modeled on DOM Testing Library's
-// `jestFakeTimersAreEnabled`. Unlike DOM Testing Library, it doesn't rely on a
-// global `jest`: each runner's setup entry registers its own timer API (`jest`
-// on Jest and Bun, `vi` on Vitest), so Vitest works without aliasing `jest`.
-
 /** The part of a runner's fake timer API that `waitFor` needs. */
 export type FakeTimersApi = {
   advanceTimersByTime(ms: number): void
@@ -43,8 +38,10 @@ export async function advanceFakeTimers(ms: number) {
   }
 }
 
-// Captured before any test can install fake timers. Jest and Vitest replace
-// the global functions, so these stay real there.
+/**
+ * Captured before any test can install fake timers. Jest and Vitest replace the
+ * global functions, so this one stays real there.
+ */
 const realSetImmediate = globalThis.setImmediate
 
 /** Lets pending promise callbacks run. */

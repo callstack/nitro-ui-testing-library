@@ -91,12 +91,11 @@ export function createFakeListView(
       cells.delete(id)
     }
 
-    const previousOrder = itemOrder.values()
-    let nextPreviousId = previousOrder.next().value
+    const unplacedIdsInPreviousOrder = itemOrder.values()
+    let nextUnplacedId = unplacedIdsInPreviousOrder.next().value
     for (const [index, item] of items.entries()) {
-      // Cells after the placed prefix still have their previous relative order.
-      while (nextPreviousId !== undefined && !pendingIds.has(nextPreviousId)) {
-        nextPreviousId = previousOrder.next().value
+      while (nextUnplacedId !== undefined && !pendingIds.has(nextUnplacedId)) {
+        nextUnplacedId = unplacedIdsInPreviousOrder.next().value
       }
 
       let cell = cells.get(item.id)
@@ -108,7 +107,7 @@ export function createFakeListView(
         cells.set(item.id, cell)
       }
 
-      if (item.id !== nextPreviousId) attachCell(cell.container, view, index)
+      if (item.id !== nextUnplacedId) attachCell(cell.container, view, index)
       pendingIds.delete(item.id)
       if (isNew || cell.version !== item.version || cell.index !== index) {
         cell.version = item.version
@@ -126,11 +125,12 @@ export function createFakeListView(
   return view
 }
 
-// In development, `List` warns when binding a row takes longer than a 120 Hz
-// frame. Under test, rows render on a cold JS engine (and through Babel on
-// Jest), so the timing says nothing about the device. Drop only that warning,
-// and only while a cell binds.
 /* oxlint-disable no-console -- the filter has to replace `console.warn` itself */
+/**
+ * In development, `List` warns when binding a row takes longer than a 120 Hz
+ * frame. Under test, rows render on a cold JS engine (and through Babel on
+ * Jest), so the timing says nothing about a device.
+ */
 function bindCellWithoutTimingWarning(bindCell: BindCell, ...args: Parameters<BindCell>): void {
   const originalWarn = console.warn
   console.warn = (...data: unknown[]) => {

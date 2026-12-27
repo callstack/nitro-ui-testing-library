@@ -59,16 +59,12 @@ class PanGestureRecognizer extends GestureRecognizer {
   shouldBeRequiredToFailBy?: Relation<PanGestureRecognizer>
 
   translation(_inParent?: unknown): Point {
-    return noMovement()
+    return { x: 0, y: 0 }
   }
 
   velocity(_inParent?: unknown): Point {
-    return noMovement()
+    return { x: 0, y: 0 }
   }
-}
-
-function noMovement(): Point {
-  return { x: 0, y: 0 }
 }
 
 export {

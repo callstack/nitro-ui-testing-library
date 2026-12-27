@@ -43,10 +43,8 @@ export function matches(
       : normalizedText.toLowerCase().includes(normalizedMatcher.toLowerCase())
   }
 
-  return testFromStart(matcher, normalizedText)
-}
-
-function testFromStart(regex: RegExp, text: string): boolean {
-  regex.lastIndex = 0
-  return regex.test(text)
+  // External fact: a global or sticky regex starts at the `lastIndex` of its previous match, so it
+  // can miss a match in the next text.
+  matcher.lastIndex = 0
+  return matcher.test(normalizedText)
 }

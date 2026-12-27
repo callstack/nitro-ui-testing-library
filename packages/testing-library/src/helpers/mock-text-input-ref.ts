@@ -60,8 +60,8 @@ export class MockTextInputRef {
       focusedInput?.blur()
       focusedInput = this
       this.isFocused = true
-      const caretAtEnd = { start: this.text.length, end: this.text.length }
-      this.testOnly_select(caretAtEnd)
+      // External fact: native inputs put the caret at the end of the text when they get focus.
+      this.testOnly_select({ start: this.text.length, end: this.text.length })
     }
 
     return true

@@ -9,19 +9,18 @@ export function validateElement(element: ElementValidationInfo) {
 
 function checkScrollViewChild({ type, parent }: ElementValidationInfo) {
   if (!isScrollView(parent) || type === HOST_SCROLL_VIEW_CONTENT) return
-  const androidMessage = `ScrollView only accepts ScrollViewContent. Got <${type}>.`
+  // External fact: the first sentence is the error of NitroUI's Android `ScrollView`.
   throw new Error(
-    `${androidMessage}\n\n` +
+    `ScrollView only accepts ScrollViewContent. Got <${type}>.\n\n` +
       `Move <${type}> into the ScrollView's single ScrollViewContent, and add one if it has none.`,
   )
 }
 
-// External fact: only iOS throws this error. Android accepts `ScrollViewContent` anywhere, but apps
+// External fact: only iOS throws this error, with this exact message. Android accepts `ScrollViewContent` anywhere, but apps
 // have to work on both.
 function checkScrollViewContentParent({ type, parent }: ElementValidationInfo) {
   if (type !== HOST_SCROLL_VIEW_CONTENT || isScrollView(parent)) return
-  const iosMessage = '<ScrollViewContent> must be the direct and only child of <ScrollView>!'
-  throw new Error(iosMessage)
+  throw new Error('<ScrollViewContent> must be the direct and only child of <ScrollView>!')
 }
 
 function isScrollView(parent: ElementValidationInfo['parent']) {

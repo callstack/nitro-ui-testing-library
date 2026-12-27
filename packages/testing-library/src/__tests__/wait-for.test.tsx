@@ -87,10 +87,10 @@ describe('with fake timers', () => {
 
   test('findBy times out in fake time, not real time', async () => {
     await render(<Loader delay={120_000} />)
-    const longerThanTestTimeout = 60_000
-    await expect(
-      screen.findByText('Loaded', {}, { timeout: longerThanTestTimeout }),
-    ).rejects.toThrow('Unable to find an element with text: Loaded')
+    // External fact: the runners stop a test after 5 seconds, so a wait in real time would fail.
+    await expect(screen.findByText('Loaded', {}, { timeout: 60_000 })).rejects.toThrow(
+      'Unable to find an element with text: Loaded',
+    )
   })
 
   test('times out while the app keeps scheduling timers', async () => {

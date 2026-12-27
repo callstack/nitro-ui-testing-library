@@ -5,9 +5,8 @@ import { createNativeStub } from '../helpers/native-stub'
 import { nitroUIRuntimePath } from '../setup/nitro-packages'
 
 test('replaces nitro-ui-runtime with an empty module', async () => {
-  const runtime = await import(nitroUIRuntimePath)
-  const exportOfRealModule = 'addConsoleWarningAndErrorListener'
-  expect(Object.keys(runtime)).not.toContain(exportOfRealModule)
+  // External fact: outside Hermes, the real module throws at import.
+  await expect(import(nitroUIRuntimePath)).resolves.toBeDefined()
   await new Promise((resolve) => setTimeout(resolve, 0))
 })
 

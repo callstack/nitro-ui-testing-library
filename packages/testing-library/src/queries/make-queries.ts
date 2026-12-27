@@ -31,11 +31,8 @@ export type UnboundQueries<Arg, Options> = {
   findAllBy: Bind<FindAllByQuery<Arg, Options>>
 }
 
-/**
- * Builds every query variant from one `queryAll` implementation, in the spirit
- * of Testing Library's `buildQueries`. `findBy*` retries without printing the
- * element tree, then appends it once on timeout.
- */
+// Ref: https://github.com/callstack/react-native-testing-library/blob/07df7ea96154a04051becb56039db696b31d20b0/src/queries/make-queries.ts
+// Adapted from React Native Testing Library.
 export function makeQueries<Arg, Options>(
   queryAllBy: Bind<QueryAllByQuery<Arg, Options>>,
   getMissingError: (arg: Arg) => string,

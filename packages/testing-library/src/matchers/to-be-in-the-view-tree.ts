@@ -9,11 +9,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/**
- * Passes when the element is part of the view tree of the latest render. RNTL
- * calls this `toBeOnTheScreen`, but an element in the view tree may still be
- * off screen, e.g. on a navigation screen that isn't focused.
- */
 export function toBeInTheViewTree(
   this: MatcherContext,
   element: TestInstance | null,

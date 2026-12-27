@@ -9,7 +9,6 @@ export function matchesSubset(
   return Object.entries(expected).every(([key, value]) => context.equals(record[key], value))
 }
 
-/** Picks the entries of `actual` that `expected` checks, for failure messages. */
 export function pick(actual: unknown, expected: Record<string, unknown>) {
   if (actual == null || typeof actual !== 'object') return actual
   const record = asRecord(actual)

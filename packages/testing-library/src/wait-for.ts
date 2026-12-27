@@ -31,18 +31,12 @@ export function waitFor<T>(
   return waitForWithStack(expectation, { ...options, stackTraceError })
 }
 
-/**
- * `waitFor` with a caller-supplied stack trace, for `findBy*` queries: a useful
- * one has to be captured before anything async happens.
- *
- * It turns React's act environment off, since updates that happen while waiting
- * come from timers or promises, not from the test, and flushes the updates the
- * last attempt triggered before turning it back on.
- */
 export async function waitForWithStack<T>(
   expectation: () => T | Promise<T>,
   options: InternalOptions,
 ): Promise<T> {
+  // External fact: React warns about updates outside `act()` while its act environment is on.
+  // Updates during a wait come from timers or promises, so they are always outside.
   const previousActEnvironment = getIsReactActEnvironment()
   setReactActEnvironment(false)
   try {
@@ -54,6 +48,9 @@ export async function waitForWithStack<T>(
   }
 }
 
+// Ref: https://github.com/callstack/react-native-testing-library/blob/07df7ea96154a04051becb56039db696b31d20b0/src/wait-for.ts
+// Adapted from React Native Testing Library and DOM Testing Library:
+// https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/wait-for.js
 function waitForInternal<T>(
   expectation: () => T | Promise<T>,
   {
@@ -100,10 +97,8 @@ function waitForInternal<T>(
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
-        /**
-         * Not to the next timer: recursive timers in app code could then keep
-         * this loop from reaching the timeout.
-         */
+        // External fact: app code can have timers that start new timers. If this advanced to the next
+        // timer, not by one interval, such timers could keep the loop from reaching the timeout.
         await act(() => advanceFakeTimers(interval))
         check()
         await flushMicroTasks()

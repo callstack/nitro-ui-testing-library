@@ -84,7 +84,7 @@ expect(screen.getByPlaceholderText('Email')).toHaveDisplayValue('ada@')
 expect(element).toHaveProp(name: string, value?: unknown)
 ```
 
-Checks that the element has the prop, equal to `value` when given.
+Checks that the element has the prop, equal to `value` when given. An `undefined` `value` counts as not given, so it checks only that the prop exists.
 
 ```tsx
 expect(screen.getByText('Notes')).toHaveProp('color', 'black')

@@ -24,6 +24,7 @@ class Appearance {
   }
 }
 
+// oxlint-disable-next-line unicorn/no-static-only-class -- NitroUI's `Keyboard` is a class with only a static method
 class Keyboard {
   static async dismiss({ keepFocus = false }: KeyboardDismissOptions = {}): Promise<void> {
     if (!keepFocus) getFocusedTextInput()?.blur()
@@ -31,7 +32,6 @@ class Keyboard {
   }
 }
 
-/** Hybrid class names from nitro-ui-renderer's generated bindings. */
 export const fakeDeviceClasses: Record<string, unknown> = {
   'renderer.Appearance': Appearance,
   'renderer.Keyboard': Keyboard,

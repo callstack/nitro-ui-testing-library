@@ -5,12 +5,10 @@ import type { TouchRecognizer } from './touch-arbiter'
 type GestureProps = { gestureRecognizers?: TouchRecognizer[] | null }
 type GestureView = { testOnly_attachedGestureRecognizers?: TouchRecognizer[] }
 
-/** Whether `isUserInteractionEnabled={false}` keeps touches from `element`. */
 export function isTouchBlocked(element: TestInstance): boolean {
   return hostAncestorsOrSelf(element).some(isInteractionDisabled)
 }
 
-/** `element` and its host ancestors, deepest first, without the root container. */
 export function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
   const chain: TestInstance[] = []
   for (
@@ -24,7 +22,6 @@ export function hostAncestorsOrSelf(element: TestInstance): TestInstance[] {
   return chain
 }
 
-/** Recognizers from the `gestureRecognizers` prop, or attached through the ref. */
 export function getGestureRecognizers(host: TestInstance): TouchRecognizer[] {
   const { gestureRecognizers }: GestureProps = host.props
   if (gestureRecognizers !== undefined) return gestureRecognizers ?? []

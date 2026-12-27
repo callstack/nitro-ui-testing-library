@@ -4,6 +4,9 @@ declare global {
   var IS_REACT_ACT_ENVIRONMENT: boolean | undefined
 }
 
+// Ref: https://github.com/callstack/react-native-testing-library/blob/07df7ea96154a04051becb56039db696b31d20b0/src/act.ts
+// Adapted from React Native Testing Library.
+
 /**
  * Runs `callback` inside React's `act()` and flushes all resulting updates.
  * Always async: `await act(() => ...)`.

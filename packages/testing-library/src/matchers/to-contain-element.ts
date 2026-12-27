@@ -8,7 +8,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when `element` is a descendant of `container`. */
 export function toContainElement(
   this: MatcherContext,
   container: TestInstance,

@@ -11,7 +11,6 @@ import {
   type MatcherResult,
 } from './utils'
 
-/** Passes when a `TextInput`'s current text matches. See `getByDisplayValue`. */
 export function toHaveDisplayValue(
   this: MatcherContext,
   element: TestInstance,

@@ -11,21 +11,8 @@ import {
 } from './hit-test'
 import { isMounted } from './is-mounted'
 
-/**
- * How a recognizer takes part in one quick tap:
- *
- * - `press`: a long press that needs no hold. It begins on touch down and
- *   ends on touch up.
- * - `tap`: a tap needing one tap and one touch. It recognizes on touch up.
- * - `fails-on-up`: anything else the finger touches, such as a pan, a long
- *   press that needs a hold, or a scroll view's pan. It fails when the touch
- *   ends without moving.
- * - `fails-later`: a tap needing more taps. It waits for the next tap, and
- *   fails once the double-tap timeout passes.
- */
 export type TouchRole = 'press' | 'tap' | 'fails-on-up' | 'fails-later'
 
-/** The parts of NitroUI's gesture recognizer spec the arbiter reads. */
 export type TouchRecognizer = {
   isEnabled: boolean
   numberOfTouches: number
@@ -38,14 +25,10 @@ export type TouchRecognizer = {
   shouldBeRequiredToFailBy?: GestureRelation
 }
 
-/** The recognizers one touch reaches. */
 export type Touch = {
   participants: Participant[]
-  /** Whether a press or tap recognizer is reachable, enabled or not. */
   canRun: boolean
-  /** Whether a disposed press or tap recognizer was skipped. */
   skippedDisposed: boolean
-  /** Whether `isUserInteractionEnabled={false}` keeps the touch from `element`. */
   blocked: boolean
 }
 
@@ -55,12 +38,10 @@ type Phase = 'possible' | 'waiting' | 'began' | 'ended' | 'cancelled' | 'failed'
 
 export type Participant = {
   recognizer: TouchRecognizer
-  /** The host element the recognizer is attached to. */
   host: TestInstance
   view: unknown
   role: TouchRole
   phase: Phase
-  /** A scroll view's pan belongs to the scroll view, so nothing is notified. */
   notifies: boolean
 }
 
@@ -77,35 +58,8 @@ const STATE_BY_PHASE: Record<Phase, number> = {
   failed: GestureState.Failed,
 }
 
-/**
- * Runs one quick tap through the recognizers `collectTouch()` found. Like on
- * a device, gestures are exclusive by default:
- *
- * - On touch down, long presses that need no hold begin, innermost first.
- * - On touch up, presses end, taps recognize, innermost first, and the other
- *   recognizers fail. A recognizer a handler disabled, disposed or unmounted
- *   by then is cancelled: one that began gets `Cancelled`, unless its view is
- *   gone, and the others fail. Taps needing more taps fail after the touch.
- * - A press still waiting when the touch ends begins and ends as soon as the
- *   recognizers it waits for fail, even after the double-tap timeout.
- * - A recognizer that's ready fails while one it can't run with is active,
- *   and waits while one it requires to fail is still undecided. Once the
- *   arbiter lets it begin, it asks `gestureRecognizerShouldBegin`. A waiting
- *   recognizer tries again whenever another one fails.
- * - When one recognizes, the undecided ones that can't run with it fail. Two
- *   run together when either one's `shouldRecognizeSimultaneouslyWith`
- *   returns `true`. A tap never fails a tap that needs more taps, like UIKit.
- * - A requires B to fail when A's `shouldRequireFailureOf(B)` or B's
- *   `shouldBeRequiredToFailBy(A)` returns `true`.
- * - Each relation is asked once per pair in a touch, like on Android.
- * - Recognizers that wait for each other never begin.
- *
- * `notify` calls a recognizer's handler, its state set to the one it had
- * when the handler was queued.
- * Handlers run in order at the end of each phase, inside `act()`. A tap that
- * waits for a double tap recognizes right after the touch, not after the
- * double-tap timeout.
- */
+// Ref: https://github.com/margelo/nitro-ui/blob/77846d1f76127f5299903b752654e50d94bfb5ad/packages/nitro-ui-renderer/android/src/main/java/com/margelo/nitro/renderer/TouchArbiter.kt
+// NitroUI's Android arbiter copies UIKit's rules, and this function follows it.
 export async function runTouch(
   { participants }: Touch,
   notify: (recognizer: TouchRecognizer, view: unknown) => void,
@@ -140,6 +94,8 @@ export async function runTouch(
     endPressesThatBeganLate()
   }
 
+  // External fact: a tap that waits for a second tap outlives the touch. It fails only after the
+  // double-tap timeout, and then the gestures that wait for it can begin.
   function passDoubleTapTimeout() {
     cancelChangedByHandlers()
     for (const participant of participants) {
@@ -209,6 +165,8 @@ export async function runTouch(
     }
 
     const { recognizer, view } = participant
+    // External fact: Android asks `gestureRecognizerShouldBegin` only after the arbiter lets the
+    // recognizer begin, so an app sees no call for a gesture that lost.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each recognizer's callbacks take that recognizer's own class
     if (recognizer.gestureRecognizerShouldBegin?.(recognizer as never, view) === false) {
       fail(participant)
@@ -220,6 +178,8 @@ export async function runTouch(
     failPreventedBy(participant)
   }
 
+  // External fact: on a device, gestures are exclusive. One that is ready to begin waits while a
+  // gesture it requires to fail is undecided, and fails while one it can't run with is active.
   function decide(candidate: Participant): 'begin' | 'wait' | 'fail' {
     let waits = false
     for (const other of participants) {
@@ -236,6 +196,7 @@ export async function runTouch(
     return waits ? 'wait' : 'begin'
   }
 
+  // External fact: when a gesture begins, the undecided ones that can't run with it fail.
   function failPreventedBy(winner: Participant) {
     const prevented = participants.filter((other) => {
       if (other === winner || !isUndecided(other)) return false
@@ -278,6 +239,8 @@ export async function runTouch(
     return answers.waits
   }
 
+  // External fact: Android asks each relation once per pair in a touch, even when a recognizer has to
+  // wait and try again.
   function relationAnswers(a: TouchRecognizer, b: TouchRecognizer): RelationAnswers {
     let forA = relations.get(a)
     if (forA === undefined) relations.set(a, (forA = new Map<TouchRecognizer, RelationAnswers>()))
@@ -292,11 +255,8 @@ export async function runTouch(
       const { recognizer, view } = participant
       recognizer.state = stateWhenQueued
       try {
-        /**
-         * Native code ignores what handlers return. Passing a returned promise
-         * to `act()` would wait for it, deadlocking when it settles only after
-         * the gesture, e.g. an async submit the test resolves later.
-         */
+        // External fact: native code ignores what handlers return. If `act()` got a returned promise,
+        // the tap would wait for it, and hang when it settles only after the tap.
         await act(() => {
           notify(recognizer, view)
         })
@@ -307,13 +267,6 @@ export async function runTouch(
   }
 }
 
-/**
- * Finds the recognizers a touch on `element` reaches: the enabled ones on
- * `element` and its ancestors, and the pan of each scroll view around it,
- * innermost first. A view with `isUserInteractionEnabled={false}` and its
- * subtree get no touch. Disposed recognizers are detached on a device, so
- * they're left out.
- */
 export function collectTouch(
   element: TestInstance,
   roleOf: (recognizer: TouchRecognizer) => TouchRole,
@@ -372,10 +325,8 @@ function setPhase(participant: Participant, phase: Phase) {
   participant.recognizer.state = STATE_BY_PHASE[phase]
 }
 
-/**
- * A device cancels these: a detached view's gestures are cancelled, and
- * `dispose()` detaches a recognizer.
- */
+// External fact: a device cancels the gestures of a detached view, and `dispose()` detaches a
+// recognizer from its view.
 function isDisabledOrDetached(participant: Participant): boolean {
   const { phase, recognizer, host } = participant
   if (hasFailedOrCancelled(participant) || phase === 'ended') return false
@@ -390,6 +341,7 @@ function isUndecided(participant: Participant): boolean {
   return participant.phase === 'possible' || participant.phase === 'waiting'
 }
 
+// External fact: in UIKit, a tap doesn't fail a tap that needs more taps.
 function canPrevent(winner: Participant, other: Participant): boolean {
   const winnerTap = winner.recognizer
   const otherTap = other.recognizer

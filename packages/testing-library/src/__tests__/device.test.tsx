@@ -117,9 +117,9 @@ describe('color scheme', () => {
     await act(() => Appearance.setColorScheme('light'))
     expect(screen.getByText('Theme: light')).toBeInTheViewTree()
 
-    // The system scheme doesn't matter while the app forces one.
     await device.setColorScheme('dark')
-    expect(screen.getByText('Theme: light')).toBeInTheViewTree()
+    const themeForcedByApp = screen.getByText('Theme: light')
+    expect(themeForcedByApp).toBeInTheViewTree()
 
     await act(() => Appearance.setColorScheme('auto'))
     expect(screen.getByText('Theme: dark')).toBeInTheViewTree()

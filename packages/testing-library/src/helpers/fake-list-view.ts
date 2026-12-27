@@ -126,11 +126,8 @@ export function createFakeListView(
 }
 
 /* oxlint-disable no-console -- the filter has to replace `console.warn` itself */
-/**
- * In development, `List` warns when binding a row takes longer than a 120 Hz
- * frame. Under test, rows render on a cold JS engine (and through Babel on
- * Jest), so the timing says nothing about a device.
- */
+// External fact: in development, `List` warns when binding a row takes longer than a 120 Hz frame.
+// The cold JS engine in a test is slower than that, so the warning says nothing about a device.
 function bindCellWithoutTimingWarning(bindCell: BindCell, ...args: Parameters<BindCell>): void {
   const originalWarn = console.warn
   console.warn = (...data: unknown[]) => {

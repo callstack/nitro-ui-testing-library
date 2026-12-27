@@ -1,13 +1,9 @@
 import { createRequire } from 'node:module'
 
-/**
- * Resolves a package that `nitro-ui-renderer` depends on, such as `nitro-core`
- * or `nitro-ui-runtime`. They aren't our dependencies, so with strict installs
- * (Bun's isolated linker, pnpm) they only resolve from `nitro-ui-renderer`'s
- * location. Mocks must target the resolved path, because that's what
- * `nitro-ui-renderer`'s own imports load.
- */
+// External fact: strict installs (Bun's isolated linker, pnpm) resolve `nitro-core` and
+// `nitro-ui-runtime` only from `nitro-ui-renderer`. A mock must have the path that its imports load.
 export const requireFromRenderer = createRequire(require.resolve('nitro-ui-renderer/package.json'))
 
-/** Path `nitro-ui-renderer` loads `nitro-ui-runtime` from. */
+// External fact: `nitro-ui-runtime` replaces console, timers and microtasks with Hermes bindings,
+// which don't exist in a test runner. So each setup entry mocks it.
 export const nitroUIRuntimePath = requireFromRenderer.resolve('nitro-ui-runtime')

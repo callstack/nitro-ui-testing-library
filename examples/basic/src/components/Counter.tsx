@@ -3,7 +3,6 @@ import { useState } from 'react'
 
 import { Button } from './Button'
 
-/** Counts taps on its button. */
 export function Counter() {
   const [count, setCount] = useState(0)
 

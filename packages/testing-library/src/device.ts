@@ -48,7 +48,6 @@ export const device: Device = {
   setSize: async (size) => change({ size: toSize(size) }),
 }
 
-/** Applies `render()`'s `device` option before the first render. */
 export async function applyDeviceOptions(options: DeviceOptions) {
   const changes: Partial<DeviceState> = {}
   if (options.keyboardInset !== undefined) {

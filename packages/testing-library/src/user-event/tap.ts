@@ -3,19 +3,6 @@ import type { TestInstance } from 'test-renderer'
 import { FakeLongPressGestureRecognizer, FakeTapGestureRecognizer } from '../helpers/gestures'
 import { collectTouch, runTouch, type TouchRecognizer, type TouchRole } from './touch-arbiter'
 
-/**
- * Taps `element` once with one finger. It runs the recognizers a real tap
- * would, following NitroUI's rules for which gestures win (`runTouch`): a
- * `TapGestureRecognizer` needing one tap and one touch gets `Ended`, and a
- * `LongPressGestureRecognizer` with `minimumPressDuration = 0` (NitroUI's
- * pressable pattern) gets `Began` and then `Ended`. Without gesture
- * relations, the innermost one wins, except that a press begins on touch
- * down, before any tap recognizes.
- *
- * Does nothing when the recognizers are disabled, refuse to begin, lose to
- * another one, or are blocked by `isUserInteractionEnabled={false}`. Throws
- * when `element` and its ancestors have no recognizer a tap could trigger.
- */
 export async function tap(element: TestInstance): Promise<void> {
   checkHostElement(element)
   const touch = collectTouch(element, roleInTap)

@@ -18,13 +18,8 @@ const packageManagers: { name: string; icon: SvgWrapperProps['icon'] }[] = [
   { name: 'npm', icon: IconNpm },
 ]
 
-/**
- * Tabs with a command for each package manager, in the order bun, pnpm, yarn, npm.
- *
- * Adapted from Rspress's `PackageManagerTabs`, which lists npm, yarn, pnpm, bun and deno.
- * Changes: the tab order, no deno tab, and only a `command` string that is prefixed with
- * the package manager's name (no `exec`, `dlx`, `additionalTabs` or per-manager commands).
- */
+// Ref: https://github.com/web-infra-dev/rspress/blob/06ac19e675849fde7f20b4b5afa0212b69ed677e/packages/core/src/theme/components/PackageManagerTabs/index.tsx
+// Adapted from this component: bun is first, there is no deno tab, and it takes only a `command`.
 export function PackageManagerTabs({ command }: { command: string }) {
   const Pre = useMemo(() => getCustomMDXComponent().pre, [])
 
@@ -48,7 +43,6 @@ export function PackageManagerTabs({ command }: { command: string }) {
               color: 'var(--shiki-foreground)',
             }}
           >
-            {/* The command is highlighted by hand, like in Rspress's component. */}
             <code style={{ whiteSpace: 'pre' }}>
               <span className="line">
                 <span style={{ color: 'var(--shiki-token-function)' }}>{name}</span>

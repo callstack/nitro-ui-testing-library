@@ -6,10 +6,6 @@ type ComposerProps = {
   onSend: () => void
 }
 
-/**
- * A message bar pinned to the bottom of the screen. It sits above the home
- * indicator, or above the keyboard while it's shown.
- */
 export function Composer({ onSend }: ComposerProps) {
   const { bottom } = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()

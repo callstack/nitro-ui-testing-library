@@ -1,4 +1,3 @@
-// Checks that the setup entries let NitroUI load on every runner.
 import { GestureRecognizerState, TapGestureRecognizer } from 'nitro-ui-renderer'
 
 import { FakeTapGestureRecognizer, GestureState } from '../helpers/gestures'
@@ -6,9 +5,10 @@ import { createNativeStub } from '../helpers/native-stub'
 import { nitroUIRuntimePath } from '../setup/nitro-packages'
 
 test('replaces nitro-ui-runtime with an empty module', async () => {
-  // The real module exports this and swaps the runner's timers for Hermes ones.
+  // External fact: outside Hermes, the real module throws at import.
   const runtime = await import(nitroUIRuntimePath)
-  expect(Object.keys(runtime)).not.toContain('addConsoleWarningAndErrorListener')
+  const namedExports = Object.keys(runtime).filter((name) => name !== 'default')
+  expect(namedExports).toEqual([])
   await new Promise((resolve) => setTimeout(resolve, 0))
 })
 

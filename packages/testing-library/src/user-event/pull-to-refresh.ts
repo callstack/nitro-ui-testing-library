@@ -22,12 +22,6 @@ type RefreshableList = ListRefreshEvents & ScrollEvents
 
 const DEFAULT_PULL_DISTANCE = 120
 
-/**
- * Pulls a vertical `List` down past its top and releases it, like a user.
- * A list that's scrolled down first scrolls back to the top. The pull then
- * overscrolls to `-distance`, the refresh handler runs, and the list springs
- * back to the top.
- */
 export async function pullToRefresh(
   element: TestInstance,
   options: PullToRefreshOptions = {},

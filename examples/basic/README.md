@@ -34,7 +34,8 @@ generated app:
 - `.agents/` (the template's agent skills) and `src/assets/` are removed.
   `src/App.tsx` drops what used the assets: the logo `Image` and the Android
   tab icons (`android: undefined`). The iOS SF Symbol icons stay.
-- `src/App.tsx` uses NitroUI's default text rendering and line limits.
+- `src/App.tsx` uses NitroUI's default text rendering and line limits. Its
+  comment starts with `External fact:`, as the lint rules require.
 - `AGENTS.md`: a note at the top that this is a test fixture.
 - Added: `src/components/` with their tests, the runner configs
   (`jest.config.cjs`, `babel.config.cjs`, `vitest.config.ts`, `bunfig.toml`)

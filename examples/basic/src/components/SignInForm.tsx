@@ -4,11 +4,9 @@ import { useState } from 'react'
 import { Button } from './Button'
 
 type SignInFormProps = {
-  /** Resolves once signed in, or rejects with a message to show. */
   onSubmit: (credentials: { email: string; password: string }) => Promise<void>
 }
 
-/** An email and password form that hides the keyboard when submitted. */
 export function SignInForm({ onSubmit }: SignInFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -37,8 +35,7 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
     <View layout={{ gap: 12 }}>
       <TextInput
         placeholder="Email"
-        // Emails are case-insensitive, so keep them lowercase as the user types.
-        onBeforeTextChange={({ proposedText }) => proposedText.toLowerCase()}
+        onBeforeTextChange={({ proposedText }) => normalizeEmail(proposedText)}
         onTextChanged={({ text }) => setEmail(text)}
       />
       <TextInput placeholder="Password" onTextChanged={({ text }) => setPassword(text)} />
@@ -50,4 +47,8 @@ export function SignInForm({ onSubmit }: SignInFormProps) {
       />
     </View>
   )
+}
+
+function normalizeEmail(email: string) {
+  return email.toLowerCase()
 }

@@ -7,16 +7,14 @@ type ButtonProps = {
   disabled?: boolean
 }
 
-/** A tappable label. Disabled buttons ignore taps. */
 export function Button({ title, onPress, disabled = false }: ButtonProps) {
-  // Keep one recognizer across renders, calling the latest `onPress`.
-  const onPressRef = useRef(onPress)
+  const latestOnPress = useRef(onPress)
   useEffect(() => {
-    onPressRef.current = onPress
+    latestOnPress.current = onPress
   }, [onPress])
   const tap = useMemo(() => {
     const recognizer = new TapGestureRecognizer()
-    recognizer.onTap = () => onPressRef.current()
+    recognizer.onTap = () => latestOnPress.current()
     return recognizer
   }, [])
 

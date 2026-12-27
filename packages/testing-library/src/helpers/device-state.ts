@@ -4,12 +4,9 @@ export type EdgeInsets = { top: number; right: number; bottom: number; left: num
 export type Size = { width: number; height: number }
 
 export type DeviceState = {
-  /** The docked keyboard's height above the safe area, in points. */
   keyboardInset: number
   safeAreaInsets: EdgeInsets
-  /** The window's size, in points. */
   size: Size
-  /** The system color scheme. The app can override it with `Appearance.setColorScheme()`. */
   colorScheme: ColorSchemeName
 }
 
@@ -37,15 +34,10 @@ export function getDeviceState(): Readonly<DeviceState> {
   return state
 }
 
-/** The scheme the app uses: its override, or the system scheme with `'auto'`. */
 export function getColorScheme(): ColorSchemeName {
   return colorSchemeOverride === 'auto' ? state.colorScheme : colorSchemeOverride
 }
 
-/**
- * Applies `changes` and notifies the listeners of each value that changed, as
- * the native side does. Values equal to the current ones notify nobody.
- */
 export function updateDevice(changes: Partial<DeviceState>) {
   const colorSchemeBefore = getColorScheme()
   const previous = state
@@ -66,7 +58,6 @@ export function updateDevice(changes: Partial<DeviceState>) {
   if (getColorScheme() !== colorSchemeBefore) emit(listeners.colorScheme, getColorScheme())
 }
 
-/** What `Appearance.setColorScheme()` does: forces a scheme, or follows the system with `'auto'`. */
 export function setColorSchemeOverride(override: ColorSchemeOverride) {
   const before = getColorScheme()
   colorSchemeOverride = override
@@ -82,7 +73,6 @@ export function subscribeToDevice<Key extends keyof DeviceState>(
   return { remove: () => void set.delete(listener) }
 }
 
-/** Restores the defaults without notifying anyone, between tests. */
 export function resetDevice() {
   state = { ...PORTRAIT_IPHONE_17 }
   colorSchemeOverride = 'auto'

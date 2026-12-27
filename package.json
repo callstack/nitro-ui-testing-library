@@ -31,7 +31,7 @@
     "release": "release-it"
   },
   "devDependencies": {
-    "@callstack/oxlint-preset": "0.1.0",
+    "@callstack/oxlint-preset": "0.2.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "@stylistic/eslint-plugin": "^6.1.0",
     "@types/bun": "^1.5.0",

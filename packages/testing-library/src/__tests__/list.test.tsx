@@ -60,9 +60,9 @@ test('hides the slow row bind warning, but not warnings from rows', async () => 
   try {
     function SlowRow({ text }: { text: string }) {
       const start = performance.now()
-      while (performance.now() - start < 10) {
-        // Takes longer than a 120 Hz frame.
-      }
+      let elapsed = 0
+      // External fact: `List` warns only when a row takes longer than a 120 Hz frame (8.3 ms).
+      while (elapsed < 10) elapsed = performance.now() - start
 
       // oxlint-disable-next-line no-console -- the warning under test
       console.warn(`Row warning: ${text}`)

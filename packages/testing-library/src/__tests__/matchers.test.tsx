@@ -145,6 +145,8 @@ describe('toHaveProp', () => {
     expect(text).toHaveProp('numberOfLines', 1)
     expect(text).not.toHaveProp('numberOfLines', 2)
     expect(text).not.toHaveProp('fontSize')
+    expect(text).toHaveProp('numberOfLines', undefined)
+    expect(text).not.toHaveProp('fontSize', undefined)
   })
 
   test('explains failures', async () => {

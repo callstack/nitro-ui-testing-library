@@ -20,7 +20,10 @@ export interface NitroUIMatchers<R> {
   toHaveTextContent(expected: TextMatch, options?: TextMatchOptions): R
   /** Passes when a `TextInput`'s current text matches. See `getByDisplayValue`. */
   toHaveDisplayValue(expected: TextMatch, options?: TextMatchOptions): R
-  /** Passes when the element has the `name` prop, equal to `value` if given. */
+  /**
+   * Passes when the element has the `name` prop, equal to `value` if given. An `undefined`
+   * `value` counts as not given, so it checks only that the prop exists.
+   */
   toHaveProp(name: string, value?: unknown): R
   /** Passes when the element's NitroUI `style` prop has the given entries. */
   toHaveStyle(style: Record<string, unknown>): R

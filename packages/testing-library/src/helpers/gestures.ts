@@ -1,3 +1,5 @@
+import { getWindowCenter, type Point } from './device-state'
+
 export const GestureState = {
   Possible: 0,
   Began: 1,
@@ -7,7 +9,6 @@ export const GestureState = {
   Failed: 5,
 } as const
 
-type Point = { x: number; y: number }
 type Handler<Recognizer> = (recognizer: Recognizer, view: unknown) => void
 type ShouldBegin<Recognizer> = (recognizer: Recognizer, view: unknown) => boolean
 type Relation<Recognizer> = (recognizer: Recognizer, other: GestureRecognizer) => boolean
@@ -20,6 +21,10 @@ class GestureRecognizer {
 
   get testOnly_isDisposed(): boolean {
     return this.#disposed
+  }
+
+  location(_inView: unknown): Point {
+    return getWindowCenter()
   }
 
   dispose() {

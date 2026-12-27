@@ -4,7 +4,7 @@ What `nitro-ui-testing-library` supports, what's next and what's left out on
 purpose. Update it in the same change whenever a feature lands, a gap is found
 or a decision is made.
 
-Status as of 2026-12-22, with NitroUI 0.7.0 and Bun 1.5.0.
+Status as of 2026-12-25, with NitroUI 0.8.0 and Bun 1.5.0.
 
 The goal is rough parity with
 [React Native Testing Library](https://oss.callstack.com/react-native-testing-library/)
@@ -108,6 +108,7 @@ and `Label` take none.
 | --------------------------------------- | ------ | -------------------------------------------------------------------- |
 | `TextInput` ref (`MockTextInputRef`)    | ✅     | Holds text and selection; one input is focused at a time             |
 | Host view refs (native view)            | ✅     | Keeps assigned values and gesture recognizers                        |
+| `getFrame()`, `getFrameInWindow()`      | ✅     | The whole window for every view, since no layout runs                |
 | `setGestureRecognizers()` through a ref | ✅     |                                                                      |
 | `ScrollView` `panGestureRecognizer`     | ✅     | One per view; can't be attached elsewhere; disabling stops scrolling |
 
@@ -173,6 +174,7 @@ wait for `testID`?
 | [More `type` keys](#more-type-keys)               | 🟡     |                                            |
 | [Long press with a hold](#long-press-with-a-hold) | 🔧     |                                            |
 | [Pan](#pan)                                       | 🔧     |                                            |
+| [Touch position](#touch-position)                 | 🔧     | `location()` is always the window's center |
 | [Gesture relations](#gesture-relations)           | ✅     | `tap` follows them; pan doesn't exist yet  |
 | [Hardware key presses](#hardware-key-presses)     | 🔧     |                                            |
 | `userEvent.setup()`                               | ➖     |                                            |
@@ -212,6 +214,17 @@ wait for `testID`?
   `ScrollView` scrolls it. [Gesture relations](#gesture-relations) decide
   that: `runTouch` would need a moving phase where the scroll view's pan can
   begin.
+
+### Touch position
+
+NitroUI 0.8.0 added `location(view)` to every recognizer. Under test it's the
+center of the window, inside every view.
+
+- **Sketch:** `await userEvent.tap(el, { location: { x: 10, y: 5 } })`, and a
+  press released outside its view.
+- **Open:** without layout, what are the coordinates relative to, and how do
+  they map to an ancestor's `location(view)`? Solve it together with
+  [pan](#pan).
 
 ### Gesture relations
 
@@ -270,7 +283,7 @@ URLs, and its `addOnOpenURLListener` listeners never run.
 ### Scene activation state
 
 The window scene is always `'foreground-active'`, and its
-`addOnActivationStateChangedListener` listeners never run. NitroUI 0.7.0
+`addOnActivationStateChangedListener` listeners never run. NitroUI 0.8.0
 exposes activation state only per scene, not app-wide.
 
 - **Sketch:** `await device.setActivationState('background')`.
@@ -287,6 +300,7 @@ exposes activation state only per scene, not app-wide.
 | Item                                          | Status | Notes                                                      |
 | --------------------------------------------- | ------ | ---------------------------------------------------------- |
 | `View`, `Text`, `TextInput`, `ScrollView`     | ✅     |                                                            |
+| `useViewSize`                                 | ✅     | The window's size, follows `device.setSize`                |
 | `List`                                        | ✅     | Every row rendered, in `ListCell` portals                  |
 | `TapGestureRecognizer`                        | ✅     |                                                            |
 | [`nitro-ui-navigation`](#nitro-ui-navigation) | 🔧     |                                                            |

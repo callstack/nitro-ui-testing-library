@@ -1,3 +1,4 @@
+import { getWindowFrame } from './device-state'
 import { FakePanGestureRecognizer } from './gestures'
 import { HOST_SCROLL_VIEW } from './host-components'
 import { createNativeStub } from './native-stub'
@@ -18,6 +19,8 @@ export function createMockScrollViewRef(): object {
 
 function createViewTarget(): Record<string, unknown> {
   const view: Record<string, unknown> = {
+    getFrame: getWindowFrame,
+    getFrameInWindow: getWindowFrame,
     setGestureRecognizers(recognizers?: unknown[]) {
       checkAttachableRecognizers(recognizers)
       view.testOnly_attachedGestureRecognizers = recognizers

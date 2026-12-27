@@ -1,5 +1,6 @@
 import type { TestInstance } from 'test-renderer'
 
+import { type Frame, getWindowFrame } from './device-state'
 import { checkAttachableRecognizers, withMockNativeFallback } from './native-view'
 
 export type TextRange = { start: number; end: number }
@@ -44,6 +45,14 @@ export class MockTextInputRef {
         end: clamp(this.selectedTextRange.end),
       }
     }
+  }
+
+  getFrame(): Frame {
+    return getWindowFrame()
+  }
+
+  getFrameInWindow(): Frame {
+    return getWindowFrame()
   }
 
   setGestureRecognizers(recognizers?: unknown[]) {

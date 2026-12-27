@@ -7,6 +7,8 @@ latest NitroUI.
 
 `src/components/MessageList.tsx` and its test show how to render a `List`
 and update its rows through a data source.
+`src/components/SaveLabel.tsx` and its test show how `useViewSize()` follows
+`device.setSize()`.
 The `ThemedCard` and `Counter` tests show inline snapshots of
 `screen.toJSON()` and of one element, which print the same on all three
 runners.
@@ -21,7 +23,7 @@ bun run test        # Jest, then Vitest, then bun test
 
 ## What's from the template
 
-Created with `bunx create-nitro-ui@0.7.0 Basic --no-install`. Changed from the
+Created with `bunx create-nitro-ui@0.8.0 Basic --no-install`. Changed from the
 generated app:
 
 - `ios/` and `android/` are removed: tests don't need native projects, so the

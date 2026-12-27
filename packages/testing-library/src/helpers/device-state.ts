@@ -2,6 +2,8 @@ export type ColorSchemeName = 'light' | 'dark'
 export type ColorSchemeOverride = ColorSchemeName | 'auto'
 export type EdgeInsets = { top: number; right: number; bottom: number; left: number }
 export type Size = { width: number; height: number }
+export type Point = { x: number; y: number }
+export type Frame = Point & Size
 
 export type DeviceState = {
   keyboardInset: number
@@ -32,6 +34,14 @@ const listeners: Listeners = {
 
 export function getDeviceState(): Readonly<DeviceState> {
   return state
+}
+
+export function getWindowFrame(): Frame {
+  return { x: 0, y: 0, ...state.size }
+}
+
+export function getWindowCenter(): Point {
+  return { x: state.size.width / 2, y: state.size.height / 2 }
 }
 
 export function getColorScheme(): ColorSchemeName {

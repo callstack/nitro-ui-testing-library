@@ -404,25 +404,19 @@ no `userEvent.setup()` either, since there's no state or option to keep.
   `isUserInteractionEnabled={false}` sends the touch to the view below. It
   throws when no recognizer for the gesture exists at all, since that's almost
   always a test mistake, but does nothing when one exists and can't run.
-- `runTouch` follows these rules:
+- The comments in `touch-arbiter.ts` give the platform rules that `runTouch`
+  follows. Also:
   - `TouchRole` says how a recognizer takes part in one quick tap: a `press`
     begins on touch down and ends on touch up, a `tap` recognizes on touch up,
     `fails-on-up` fails when the touch ends without moving, and `fails-later`
     waits for another tap and fails after the double-tap timeout.
-  - A recognizer that's ready fails while one it can't run with is active, and
-    waits while one it requires to fail is undecided. It tries again whenever
-    another one fails. A press still waiting when the touch ends begins and
-    ends as soon as it can. Recognizers that wait for each other never begin.
-  - `gestureRecognizerShouldBegin` is asked only once the arbiter lets a
-    recognizer begin, and each relation once per pair in a touch, like on
-    Android.
-  - When one recognizes, the undecided ones that can't run with it fail, but a
-    tap never fails a tap that needs more taps, like UIKit.
+  - A waiting recognizer tries again whenever another one fails. A press still
+    waiting when the touch ends begins and ends as soon as it can. Recognizers
+    that wait for each other never begin.
   - A recognizer that a handler disables, disposes or unmounts is cancelled:
     one that began gets `Cancelled`, unless its view is gone, and others fail.
   - Handlers run in order at the end of each phase, inside `act()`, with the
-    state from when they were queued. Their return values are ignored, as in
-    native code: a promise passed to `act()` would block until it settles.
+    state from when they were queued.
   - A scroll view's pan belongs to the scroll view, so it notifies nobody.
 - `tap` also runs a `LongPressGestureRecognizer` with
   `minimumPressDuration = 0`, NitroUI's documented pressable pattern.

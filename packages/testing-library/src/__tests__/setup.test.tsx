@@ -6,7 +6,9 @@ import { nitroUIRuntimePath } from '../setup/nitro-packages'
 
 test('replaces nitro-ui-runtime with an empty module', async () => {
   // External fact: outside Hermes, the real module throws at import.
-  await expect(import(nitroUIRuntimePath)).resolves.toBeDefined()
+  const runtime = await import(nitroUIRuntimePath)
+  const namedExports = Object.keys(runtime).filter((name) => name !== 'default')
+  expect(namedExports).toEqual([])
   await new Promise((resolve) => setTimeout(resolve, 0))
 })
 

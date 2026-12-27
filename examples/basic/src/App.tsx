@@ -6,7 +6,8 @@ import { Linking } from 'nitro-links'
 import { TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 
 const Tab = createBottomTabNavigator()
-// External fact: Android and iOS before 26 have no glass, so buttons have no background there.
+// External fact: Android and iOS before 26 have no glass, so buttons need a plain background
+// there.
 const buttonBackground = isLiquidGlassSupported ? undefined : 'rgba(120, 120, 128, 0.16)'
 
 function HomeScreen() {

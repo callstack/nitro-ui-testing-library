@@ -94,6 +94,8 @@ export async function runTouch(
     endPressesThatBeganLate()
   }
 
+  // External fact: a tap that waits for a second tap outlives the touch. It fails only after the
+  // double-tap timeout, and then the gestures that wait for it can begin.
   function passDoubleTapTimeout() {
     cancelChangedByHandlers()
     for (const participant of participants) {
@@ -163,6 +165,8 @@ export async function runTouch(
     }
 
     const { recognizer, view } = participant
+    // External fact: Android asks `gestureRecognizerShouldBegin` only after the arbiter lets the
+    // recognizer begin, so an app sees no call for a gesture that lost.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- each recognizer's callbacks take that recognizer's own class
     if (recognizer.gestureRecognizerShouldBegin?.(recognizer as never, view) === false) {
       fail(participant)
@@ -174,6 +178,8 @@ export async function runTouch(
     failPreventedBy(participant)
   }
 
+  // External fact: on a device, gestures are exclusive. One that is ready to begin waits while a
+  // gesture it requires to fail is undecided, and fails while one it can't run with is active.
   function decide(candidate: Participant): 'begin' | 'wait' | 'fail' {
     let waits = false
     for (const other of participants) {
@@ -190,6 +196,7 @@ export async function runTouch(
     return waits ? 'wait' : 'begin'
   }
 
+  // External fact: when a gesture begins, the undecided ones that can't run with it fail.
   function failPreventedBy(winner: Participant) {
     const prevented = participants.filter((other) => {
       if (other === winner || !isUndecided(other)) return false
@@ -232,6 +239,8 @@ export async function runTouch(
     return answers.waits
   }
 
+  // External fact: Android asks each relation once per pair in a touch, even when a recognizer has to
+  // wait and try again.
   function relationAnswers(a: TouchRecognizer, b: TouchRecognizer): RelationAnswers {
     let forA = relations.get(a)
     if (forA === undefined) relations.set(a, (forA = new Map<TouchRecognizer, RelationAnswers>()))
@@ -246,6 +255,8 @@ export async function runTouch(
       const { recognizer, view } = participant
       recognizer.state = stateWhenQueued
       try {
+        // External fact: native code ignores what handlers return. If `act()` got a returned promise,
+        // the tap would wait for it, and hang when it settles only after the tap.
         await act(() => {
           notify(recognizer, view)
         })

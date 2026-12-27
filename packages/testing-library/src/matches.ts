@@ -3,7 +3,9 @@ export type NormalizerFn = (text: string) => string
 export type TextMatch = string | RegExp
 
 export type TextMatchOptions = {
-  /** Match the whole string, case-sensitively. Defaults to `true`. */
+  /**
+   * Match the whole string, case-sensitively. Defaults to `true`. Regular expressions ignore it.
+   */
   exact?: boolean
   /** Normalizes text before matching. Defaults to trimming and collapsing whitespace. */
   normalizer?: NormalizerFn

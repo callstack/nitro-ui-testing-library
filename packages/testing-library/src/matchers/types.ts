@@ -13,7 +13,10 @@ export interface NitroUIMatchers<R> {
   toBeEmptyElement(): R
   /** Passes when `element` is a descendant of the element passed to `expect()`. */
   toContainElement(element: TestInstance | null): R
-  /** Passes when the element's text matches, exactly unless `exact: false`. */
+  /**
+   * Passes when the element's text matches. A string must match the whole text, unless
+   * `exact: false`. Regular expressions ignore `exact`.
+   */
   toHaveTextContent(expected: TextMatch, options?: TextMatchOptions): R
   /** Passes when a `TextInput`'s current text matches. See `getByDisplayValue`. */
   toHaveDisplayValue(expected: TextMatch, options?: TextMatchOptions): R

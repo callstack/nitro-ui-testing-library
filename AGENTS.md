@@ -347,8 +347,6 @@ The setup entries (`src/setup/`) let NitroUI load without a device:
   Jest's legacy fake timers (`legacyFakeTimers: true`) aren't supported. Each
   setup entry registers its runner's timer API (`helpers/timers.ts`), so Vitest
   works without a global `jest`.
-  - It advances fake timers by `interval`, not to the next timer: recursive
-    timers in app code could then keep it from reaching the timeout.
   - It turns React's act environment off while it waits, and flushes the last
     attempt's updates before turning it back on.
   - Errors keep the stack of the call in the test, captured before anything

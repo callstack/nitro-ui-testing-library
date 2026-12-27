@@ -26,6 +26,8 @@ export function getDefaultNormalizer({
   }
 }
 
+// Ref: https://github.com/callstack/react-native-testing-library/blob/07df7ea96154a04051becb56039db696b31d20b0/src/matches.ts
+// Adapted from React Native Testing Library.
 export function matches(
   matcher: TextMatch,
   text: unknown,

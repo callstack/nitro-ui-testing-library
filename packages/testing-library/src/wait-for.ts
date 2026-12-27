@@ -48,6 +48,9 @@ export async function waitForWithStack<T>(
   }
 }
 
+// Ref: https://github.com/callstack/react-native-testing-library/blob/07df7ea96154a04051becb56039db696b31d20b0/src/wait-for.ts
+// Adapted from React Native Testing Library and DOM Testing Library:
+// https://github.com/testing-library/dom-testing-library/blob/6049cc0bc7cf2201625c476c95fa6299d0e2fa8b/src/wait-for.js
 function waitForInternal<T>(
   expectation: () => T | Promise<T>,
   {
@@ -94,6 +97,8 @@ function waitForInternal<T>(
         if (remaining <= 0) return handleTimeout()
         remaining -= interval
 
+        // External fact: app code can have timers that start new timers. If this advanced to the next
+        // timer, not by one interval, such timers could keep the loop from reaching the timeout.
         await act(() => advanceFakeTimers(interval))
         check()
         await flushMicroTasks()

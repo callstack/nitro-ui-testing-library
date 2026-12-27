@@ -36,9 +36,11 @@ class Keyboard {
 // oxlint-disable-next-line unicorn/no-static-only-class -- NitroUI's `ViewSizeObserver` is a class with only a static method
 class ViewSizeObserver {
   static subscribe(_view: unknown, listener: (size: Size) => void) {
-    return subscribeToDevice('size', listener)
+    return subscribeToDevice('size', (size) => listener({ ...size }))
   }
 }
+
+export { ViewSizeObserver as FakeViewSizeObserver }
 
 export const fakeDeviceClasses: Record<string, unknown> = {
   'renderer.Appearance': Appearance,

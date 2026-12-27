@@ -33,7 +33,8 @@ export const testViewController: DeviceViewController = withMockNativeFallback(
     },
     addOnKeyboardInsetChangedListener: (listener) => subscribeToDevice('keyboardInset', listener),
     addOnSafeAreaInsetsChangedListener: (listener) => subscribeToDevice('safeAreaInsets', listener),
-    addOnSizeChangedListener: (listener) => subscribeToDevice('size', listener),
+    addOnSizeChangedListener: (listener) =>
+      subscribeToDevice('size', (size) => listener({ ...size })),
     addOnKeyPressedListener: () => noSubscription,
   } satisfies DeviceViewController,
   'ViewController',

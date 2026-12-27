@@ -9,10 +9,12 @@ import {
   useRootContext,
   useSafeAreaInsets,
   View,
+  type ViewRef,
 } from 'nitro-ui-renderer'
 import { createRef, useEffect, useState } from 'react'
 
 import { act, device, render, screen, userEvent } from '..'
+import { FakeViewSizeObserver } from '../helpers/fake-device-hybrids'
 
 function KeyboardInset() {
   return <Text>{`Keyboard: ${useKeyboardInset()}`}</Text>
@@ -147,6 +149,36 @@ describe('size', () => {
     await device.setSize({ width: 874, height: 402 })
     expect(screen.getByText('Size: 874x402')).toBeInTheViewTree()
   })
+})
+
+test('a size listener that changes its size affects no other view, frame or listener', async () => {
+  const viewRef = createRef<ViewRef>()
+  const widths: number[] = []
+  function listen(size: { width: number }) {
+    widths.push(size.width)
+    size.width = 1
+  }
+
+  function ResizeListener() {
+    const viewController = useRootContext()
+    useEffect(() => {
+      const subscriptions = [
+        viewController.addOnSizeChangedListener(listen),
+        FakeViewSizeObserver.subscribe(viewRef.current, listen),
+        FakeViewSizeObserver.subscribe(viewRef.current, listen),
+      ]
+      return () => {
+        for (const subscription of subscriptions) subscription.remove()
+      }
+    }, [viewController])
+    return <View ref={viewRef} />
+  }
+
+  await render(<ResizeListener />)
+  await device.setSize({ width: 300, height: 600 })
+
+  expect(widths).toEqual([300, 300, 300])
+  expect(viewRef.current!.getFrame().width).toBe(300)
 })
 
 describe('between tests', () => {
